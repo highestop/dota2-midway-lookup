@@ -11,7 +11,6 @@
       shardShort: '魔晶',
       stackMult: '全部叠乘',
       stackAdd: '词条先加算',
-      demoBtn: '⚡ 演示配装',
       resetBtn: '清空',
       invTitle: '6 格装备栏',
       emptySlot: '点击选装',
@@ -39,7 +38,7 @@
       itemStatBoosted: (pct) => `属性×${(1 + pct / 100).toFixed(2).replace(/\.00$/, '')}`,
       extraChargeTag: (n) => `+${n} 充能`,
       activeBoostTag: (pct) => `主动 +${pct}%`,
-      noChangesHint: '选择装备并给槽位打上词条，或点击「⚡ 演示配装」快速体验。',
+      noChangesHint: '选择装备并给槽位打上强化词条，右侧将实时计算技能效果。',
     },
     en: {
       loading: 'Loading simulator data…',
@@ -50,7 +49,6 @@
       shardShort: 'Shard',
       stackMult: 'Multiplicative',
       stackAdd: 'Additive Augs',
-      demoBtn: '⚡ Load Demo',
       resetBtn: 'Reset',
       invTitle: '6-Slot Inventory',
       emptySlot: 'Add Item',
@@ -78,7 +76,7 @@
       itemStatBoosted: (pct) => `Stats ×${(1 + pct / 100).toFixed(2).replace(/\.00$/, '')}`,
       extraChargeTag: (n) => `+${n} Charge`,
       activeBoostTag: (pct) => `Active +${pct}%`,
-      noChangesHint: 'Equip items and socket augments, or click "⚡ Load Demo" for an instant example.',
+      noChangesHint: 'Equip items and socket augments to inspect live skill stat changes.',
     },
   };
 
@@ -387,57 +385,6 @@
 
     skillResults.sort((a, b) => Number(b.changed) - Number(a.changed));
     return { slotMeta, skillResults };
-  }
-
-  function loadDemoBuild(hero, lookupData, build) {
-    const itemsById = new Map(simData.items.map((x) => [x.id, x]));
-    const heroSkills = (lookupData.skillAugments && lookupData.skillAugments[hero.id]) || [];
-
-    let primaryCdAug = null;
-    let primaryLvlAug = null;
-    let primaryDmgAug = null;
-
-    const preferredSkills = hero.id === 'mars'
-      ? heroSkills.slice().sort((a, b) => (a.id === 'mars_arena_of_blood_dc' ? -1 : b.id === 'mars_arena_of_blood_dc' ? 1 : 0))
-      : heroSkills;
-
-    for (const sk of preferredSkills) {
-      for (const aug of sk.augments) {
-        const isCd = aug.stats.some((s) => s.key === 'AbilityCooldown' || (s.labelEn || '').toLowerCase() === 'cooldown');
-        const isLvl = aug.stats.some((s) => s.key === 'additional_levels' || (s.labelEn || '').toLowerCase() === 'ability level');
-        if (!primaryCdAug && isCd) primaryCdAug = aug.id;
-        if (!primaryLvlAug && isLvl) primaryLvlAug = aug.id;
-        if (!primaryDmgAug && !isCd && !isLvl) primaryDmgAug = aug.id;
-      }
-      if (primaryCdAug) break;
-    }
-
-    const oct = itemsById.get('item_octarine_core');
-    const prism = itemsById.get('item_dc_spell_prism');
-
-    build.slots = [null, null, null, null, null, null];
-    build.scepter = hero.id === 'mars';
-    build.shard = false;
-    build.pickerSlot = null;
-    build.augPickerSocket = null;
-    build.activeSlot = 0;
-
-    if (oct) {
-      const octSockets = new Array(oct.sockets).fill(null);
-      if (primaryCdAug) octSockets[0] = { kind: 'skill', id: primaryCdAug, tier: 3 };
-      if (octSockets.length > 1) octSockets[1] = { kind: 'support', id: 'support_adjacent', tier: 3 };
-      if (primaryCdAug && octSockets.length > 2) octSockets[2] = { kind: 'skill', id: primaryCdAug, tier: 3 };
-      if (octSockets.length > 3) octSockets[3] = { kind: 'item', id: 'item_stat_bonus', tier: 3 };
-      if (primaryLvlAug && octSockets.length > 4) octSockets[4] = { kind: 'skill', id: primaryLvlAug, tier: 3 };
-      build.slots[0] = { itemId: oct.id, socketCount: oct.sockets, sockets: octSockets };
-    }
-    if (prism) {
-      const pSockets = new Array(prism.sockets).fill(null);
-      if (primaryCdAug) pSockets[0] = { kind: 'skill', id: primaryCdAug, tier: 3 };
-      if (pSockets.length > 1) pSockets[1] = { kind: 'support', id: 'support_all', tier: 3 };
-      if (primaryDmgAug && pSockets.length > 2) pSockets[2] = { kind: 'skill', id: primaryDmgAug, tier: 3 };
-      build.slots[1] = { itemId: prism.id, socketCount: prism.sockets, sockets: pSockets };
-    }
   }
 
   function renderSimulator(container, ctx) {
@@ -793,7 +740,6 @@
             <div class="sim-col-head">
               <span class="sim-panel-title">${esc(tr.invTitle)}</span>
               <div class="sim-head-btns">
-                <button type="button" class="sim-demo-btn" data-sim-demo="1">${esc(tr.demoBtn)}</button>
                 <button type="button" class="sim-reset-btn" data-sim-reset="1">${esc(tr.resetBtn)}</button>
               </div>
             </div>
@@ -841,11 +787,6 @@
       }
       if (ev.target.closest('[data-sim-toggle-shard]')) {
         build.shard = !build.shard;
-        renderSimulator(container, c);
-        return;
-      }
-      if (ev.target.closest('[data-sim-demo]')) {
-        loadDemoBuild(c.hero, c.data, build);
         renderSimulator(container, c);
         return;
       }
@@ -988,9 +929,6 @@
 
   window.MidwaySim = {
     render: renderSimulator,
-    loadDemoForHero(hero, data) {
-      return loadSimData().then(() => loadDemoBuild(hero, data, getBuild(hero.id)));
-    },
     openAugPickerForTest(heroId, socketIdx) {
       getBuild(heroId).augPickerSocket = socketIdx;
     },
