@@ -649,3 +649,6 @@ body {
   .hero-roster { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; padding: 8px; }
   .souvenirs-grid { grid-template-columns: 1fr; }
 }
+/* Utility for zero-flicker visibility toggling without DOM destruction */
+.is-hidden { display: none !important; }
+.stage-content-host { min-height: 220px; }
