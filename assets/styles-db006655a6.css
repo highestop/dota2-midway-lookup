@@ -726,3 +726,98 @@ body {
   background: var(--gold-dim);
   color: var(--gold-bright);
 }
+/* Nested precursor antique tree styling */
+.ant-group {
+  display: flex;
+  flex-direction: column;
+}
+.ant-group.has-children > .ant-card {
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+.ant-children {
+  position: relative;
+  margin-left: 26px;
+  padding-left: 18px;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ant-children::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 24px;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(109, 190, 248, 0.55), rgba(109, 190, 248, 0.22));
+  border-radius: 2px;
+}
+.ant-child-wrap {
+  position: relative;
+}
+.ant-child-wrap::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 26px;
+  width: 16px;
+  height: 2px;
+  background: rgba(109, 190, 248, 0.5);
+}
+.ant-child-card {
+  background: linear-gradient(155deg, rgba(20, 25, 40, 0.96), rgba(19, 16, 30, 0.96));
+  border: 1px solid rgba(109, 190, 248, 0.34);
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: grid;
+  grid-template-columns: minmax(200px, 226px) minmax(290px, 1.15fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.child-rel-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #a8daff;
+  margin-bottom: 6px;
+}
+.shared-precursor-note {
+  margin-top: 6px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #ffe29a;
+  background: rgba(230, 194, 122, 0.12);
+  border: 1px solid rgba(230, 194, 122, 0.32);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.recipe-icon-wrap.is-ant {
+  border-color: rgba(109, 190, 248, 0.85);
+  box-shadow: 0 0 0 1px rgba(109, 190, 248, 0.32);
+}
+.precursor-dot {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  background: rgba(16, 26, 44, 0.92);
+  color: #8fd2ff;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 0 3px;
+  border-radius: 3px;
+  line-height: 1.3;
+}
+@media (max-width: 1040px) {
+  .ant-child-card { grid-template-columns: 1fr; gap: 10px; }
+}
+@media (max-width: 640px) {
+  .ant-children { margin-left: 12px; padding-left: 12px; }
+  .ant-child-wrap::before { left: -12px; width: 10px; }
+}
