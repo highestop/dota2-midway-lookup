@@ -55,9 +55,27 @@
     <footer class="site-footer" id="site-footer"></footer>
   </div>
 
+  <script>
+    // Hashed data files are renamed on every deploy. A page opened before a deploy (or a cached index.html)
+    // can point at a file that no longer exists, so on 404 look up the current file name and retry once.
+    window.__loadDataJson = async function (key) {
+      const name = '__' + key + '__';
+      const res = await fetch(window[name]);
+      if (res.ok) return res.json();
+      if (res.status === 404) {
+        const html = await (await fetch('./index.html', { cache: 'no-store' })).text();
+        const m = new RegExp(name + '\\s*=\\s*"([^"]+)"').exec(html);
+        if (m && m[1] !== window[name]) {
+          const retry = await fetch(m[1]);
+          if (retry.ok) { window[name] = m[1]; return retry.json(); }
+        }
+      }
+      throw new Error('HTTP ' + res.status);
+    };
+  </script>
   <script>window.__CODEX_DATA_URL__ = "./assets/lookup-data-f70837770d.json";</script>
   <script>window.__SIM_DATA_URL__ = "./assets/sim-data-15d8a77852.json";</script>
-  <script src="./assets/sim-e5d0aa22c0.js"></script>
-  <script src="./assets/app-e388b67b24.js"></script>
+  <script src="./assets/sim-07417438d5.js"></script>
+  <script src="./assets/app-b7148ca651.js"></script>
 </body>
 </html>
