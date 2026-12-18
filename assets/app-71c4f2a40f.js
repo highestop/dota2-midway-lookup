@@ -214,6 +214,7 @@
           <button type="button" class="mini-chip" data-sv-filter="hybrid">👥 共享 <span data-chip-count>0</span></button>
           <button type="button" class="mini-chip" data-sv-filter="flex">🌐 通用 <span data-chip-count>0</span></button>
         </div>
+        <button type="button" class="back-top-btn" id="back-top-btn" data-back-heroes="1">↑ 换英雄</button>
       </div>`;
 
     dom.stagePortrait = el('stage-hero-img');
@@ -411,12 +412,21 @@
         renderStage();
         return;
       }
+      const backBtn = ev.target.closest('[data-back-heroes]');
+      if (backBtn) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       const tabBtn = ev.target.closest('[data-subtab]');
       if (tabBtn) {
         const nextTab = tabBtn.dataset.subtab;
         if (nextTab === state.subtab) return;
         state.subtab = nextTab;
         renderStage();
+        const sentinel = el('stage-sentinel');
+        if (sentinel && sentinel.getBoundingClientRect().top < 0) {
+          sentinel.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
         return;
       }
       const af = ev.target.closest('[data-ant-filter]');
@@ -448,6 +458,28 @@
     });
   }
 
+
+  function setupStickyObserver() {
+    const sentinel = el('stage-sentinel');
+    const bar = el('stage-bar');
+    if (!sentinel || !bar) return;
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          const stuck = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+          bar.classList.toggle('is-stuck', stuck);
+        },
+        { threshold: 0 }
+      );
+      obs.observe(sentinel);
+    } else {
+      window.addEventListener('scroll', () => {
+        bar.classList.toggle('is-stuck', sentinel.getBoundingClientRect().top < 0);
+      }, { passive: true });
+    }
+  }
+
   async function init() {
     bindEvents();
     try {
@@ -457,6 +489,7 @@
       buildHeroRosterOnce();
       updateHeroRosterState();
       renderStage();
+      setupStickyObserver();
 
       // Warm up all antique + component icons in idle time so hero switching has zero decode lag
       const warm = () => preloadUrls(collectAntiqueUrls(state.data.antiques));
