@@ -821,3 +821,132 @@ body {
   .ant-children { margin-left: 12px; padding-left: 12px; }
   .ant-child-wrap::before { left: -12px; width: 10px; }
 }
+/* Skill Augments Tab & Rarity Tier Pills */
+.subtab-btn.active[data-subtab="augments"] {
+  background: linear-gradient(180deg, rgba(92, 212, 162, 0.24), rgba(92, 212, 162, 0.1));
+  border-color: rgba(92, 212, 162, 0.54);
+  color: #c2f9e0;
+}
+.rarity-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.rarity-dot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.rarity-dot-pill.t0 { color: #b7c0d0; background: rgba(154, 164, 182, 0.12); border-color: rgba(154, 164, 182, 0.3); }
+.rarity-dot-pill.t1 { color: #7ce6b7; background: rgba(95, 212, 160, 0.12); border-color: rgba(95, 212, 160, 0.34); }
+.rarity-dot-pill.t2 { color: #89c8ff; background: rgba(108, 184, 255, 0.13); border-color: rgba(108, 184, 255, 0.36); }
+.rarity-dot-pill.t3 { color: #ffda85; background: rgba(232, 179, 90, 0.15); border-color: rgba(232, 179, 90, 0.44); }
+
+.augments-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+  gap: 12px;
+}
+.skill-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(92, 212, 162, 0.22);
+  border-radius: 14px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+.skill-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.skill-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1.5px solid rgba(92, 212, 162, 0.45);
+  background: #0b0912;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+.skill-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.skill-head-text {
+  flex: 1;
+  min-width: 0;
+}
+.skill-count-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #a8f2d1;
+  background: var(--emerald-dim);
+  border: 1px solid rgba(92, 212, 162, 0.32);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.aug-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.aug-item {
+  background: var(--bg-slot);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.aug-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.aug-stat-label {
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.tier-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tier-pill {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  min-width: 36px;
+  text-align: center;
+}
+.tier-pill.t0 { color: #c4ccd9; background: rgba(154, 164, 182, 0.14); border-color: rgba(154, 164, 182, 0.28); }
+.tier-pill.t1 { color: #7ce6b7; background: rgba(95, 212, 160, 0.14); border-color: rgba(95, 212, 160, 0.34); }
+.tier-pill.t2 { color: #8cc9ff; background: rgba(108, 184, 255, 0.15); border-color: rgba(108, 184, 255, 0.36); }
+.tier-pill.t3 { color: #ffe08a; background: rgba(232, 179, 90, 0.18); border-color: rgba(232, 179, 90, 0.46); }
+@media (max-width: 640px) {
+  .augments-grid { grid-template-columns: 1fr; }
+}

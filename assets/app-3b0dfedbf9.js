@@ -16,6 +16,10 @@
       loadError: '数据加载失败：',
       tabAntiques: '🏺 古董',
       tabSouvenirs: '🎭 纪念品',
+      tabAugments: '✨ 技能强化',
+      rarities: ['普通', '罕见', '稀有', '传说'],
+      augCountFmt: (n) => `${n} 条`,
+      emptyAugments: '暂无技能强化词条',
       all: '全部',
       antHasPrecursor: '↳ 含低级古董',
       antDirect: '⚡ 直接合成',
@@ -38,7 +42,7 @@
       itemPriceFmt: (name, cost) => `${name}（${cost} 金）`,
       scrollTitleFmt: (cost) => `卷轴（${cost} 金）`,
       totalTitleFmt: (cost) => `合成总价 ${cost} 金`,
-      heroTitleFmt: (h) => `${h.name} (${h.nameEn}) · 古董 ${h.antiqueCount} / 纪念品 ${h.souvenirCount}`,
+      heroTitleFmt: (h) => `${h.name} (${h.nameEn}) · 古董 ${h.antiqueCount} / 纪念品 ${h.souvenirCount} / 技能强化 ${h.augmentCount}`,
     },
     en: {
       htmlLang: 'en',
@@ -52,6 +56,10 @@
       loadError: 'Failed to load data: ',
       tabAntiques: '🏺 Antiques',
       tabSouvenirs: '🎭 Souvenirs',
+      tabAugments: '✨ Augments',
+      rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
+      augCountFmt: (n) => `${n}`,
+      emptyAugments: 'No skill augments found',
       all: 'All',
       antHasPrecursor: '↳ With Precursor',
       antDirect: '⚡ Direct Craft',
@@ -74,7 +82,7 @@
       itemPriceFmt: (name, cost) => `${name} (${cost}g)`,
       scrollTitleFmt: (cost) => `Recipe (${cost}g)`,
       totalTitleFmt: (cost) => `Total Cost: ${cost}g`,
-      heroTitleFmt: (h) => `${h.nameEn} (${h.name}) · ${h.antiqueCount} Antiques / ${h.souvenirCount} Souvenirs`,
+      heroTitleFmt: (h) => `${h.nameEn} (${h.name}) · ${h.antiqueCount} Antiques / ${h.souvenirCount} Souvenirs / ${h.augmentCount} Augments`,
     },
   };
 
@@ -112,7 +120,11 @@
     tabSvBtn: null,
     tabSvLabel: null,
     tabSvCount: null,
+    tabAugBtn: null,
+    tabAugLabel: null,
+    tabAugCount: null,
     antChipGroup: null,
+    augLegend: null,
     svChipGroup: null,
     antChips: new Map(),    // filterKey -> { btn, labelEl, countEl }
     svChips: new Map(),     // filterKey -> { btn, labelEl, countEl }
@@ -326,6 +338,9 @@
           <button type="button" class="subtab-btn" data-subtab="souvenirs" id="tab-sv-btn">
             <span id="tab-sv-label"></span> <span class="subtab-num" id="tab-sv-count">0</span>
           </button>
+          <button type="button" class="subtab-btn" data-subtab="augments" id="tab-aug-btn">
+            <span id="tab-aug-label"></span> <span class="subtab-num" id="tab-aug-count">0</span>
+          </button>
         </div>
         <div class="mini-chips" id="ant-chip-group">
           <button type="button" class="mini-chip" data-ant-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
@@ -337,6 +352,12 @@
           <button type="button" class="mini-chip" data-sv-filter="specific"><span data-chip-label></span> <span data-chip-count>0</span></button>
           <button type="button" class="mini-chip" data-sv-filter="hybrid"><span data-chip-label></span> <span data-chip-count>0</span></button>
           <button type="button" class="mini-chip" data-sv-filter="flex"><span data-chip-label></span> <span data-chip-count>0</span></button>
+        </div>
+        <div class="rarity-legend is-hidden" id="aug-legend">
+          <span class="rarity-dot-pill t0" data-r-idx="0"></span>
+          <span class="rarity-dot-pill t1" data-r-idx="1"></span>
+          <span class="rarity-dot-pill t2" data-r-idx="2"></span>
+          <span class="rarity-dot-pill t3" data-r-idx="3"></span>
         </div>
         <button type="button" class="back-top-btn" id="back-top-btn" data-back-heroes="1"></button>
       </div>`;
@@ -350,7 +371,11 @@
     dom.tabSvBtn = el('tab-sv-btn');
     dom.tabSvLabel = el('tab-sv-label');
     dom.tabSvCount = el('tab-sv-count');
+    dom.tabAugBtn = el('tab-aug-btn');
+    dom.tabAugLabel = el('tab-aug-label');
+    dom.tabAugCount = el('tab-aug-count');
     dom.antChipGroup = el('ant-chip-group');
+    dom.augLegend = el('aug-legend');
     dom.svChipGroup = el('sv-chip-group');
     dom.backTopBtn = el('back-top-btn');
 
@@ -458,6 +483,49 @@
         root.appendChild(group);
       });
       root.appendChild(emptyEl);
+    } else if (subtab === 'augments') {
+      root.className = 'augments-grid';
+      emptyEl.style.gridColumn = '1 / -1';
+      emptyEl.textContent = tr.emptyAugments;
+      const skills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
+      skills.forEach((sk) => {
+        const card = document.createElement('article');
+        card.className = 'skill-card';
+        card.dataset.filterKey = 'all';
+
+        const augRowsHtml = sk.augments
+          .map((aug) => {
+            const statRows = aug.stats
+              .map((st) => {
+                const lbl = state.lang === 'en' ? st.labelEn : st.label;
+                const pills = st.tiers
+                  .map((val, idx) => {
+                    if (!val) return '';
+                    const rName = tr.rarities[idx] || '';
+                    return `<span class="tier-pill t${idx}" title="${esc(rName)}">${esc(val)}</span>`;
+                  })
+                  .join('');
+                return `<div class="aug-stat-row"><span class="aug-stat-label">${esc(lbl)}</span><div class="tier-pills">${pills}</div></div>`;
+              })
+              .join('');
+            return `<div class="aug-item">${statRows}</div>`;
+          })
+          .join('');
+
+        card.innerHTML = `
+          <div class="skill-head">
+            <div class="skill-icon"><img src="${esc(sk.icon)}" alt="${esc(primaryName(sk))}" decoding="async"></div>
+            <div class="skill-head-text">
+              <div class="item-title">${esc(primaryName(sk))}</div>
+              <div class="item-sub">${esc(secondaryName(sk))}</div>
+            </div>
+            <span class="skill-count-pill">${esc(tr.augCountFmt(sk.augments.length))}</span>
+          </div>
+          <div class="aug-list">${augRowsHtml}</div>`;
+        cards.push(card);
+        root.appendChild(card);
+      });
+      root.appendChild(emptyEl);
     } else {
       root.className = 'souvenirs-grid';
       emptyEl.style.gridColumn = '1 / -1';
@@ -502,7 +570,7 @@
   }
 
   function applyPanelFilter(entry) {
-    const activeFilter = state.subtab === 'antiques' ? state.antFilter : state.svFilter;
+    const activeFilter = state.subtab === 'antiques' ? state.antFilter : (state.subtab === 'souvenirs' ? state.svFilter : 'all');
     let visible = 0;
     entry.cards.forEach((card) => {
       const show = activeFilter === 'all' || card.dataset.filterKey === activeFilter;
@@ -525,6 +593,7 @@
 
     dom.tabAntLabel.textContent = tr.tabAntiques;
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
+    dom.tabAugLabel.textContent = tr.tabAugments;
     dom.backTopBtn.textContent = tr.backHeroes;
 
     const heroFinals = state.data.antiques.filter((a) => a.tier === 'final' && a.heroes.includes(hero.name));
@@ -540,14 +609,25 @@
     const svHyb = heroSvs.filter((s) => s.kind === 'hybrid').length;
     const svFlex = heroSvs.filter((s) => s.kind === 'flex').length;
 
+    const heroSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
+    const augTotal = heroSkills.reduce((acc, sk) => acc + sk.augments.length, 0);
+
     dom.tabAntCount.textContent = String(heroFinals.length);
     dom.tabSvCount.textContent = String(heroSvs.length);
+    dom.tabAugCount.textContent = String(augTotal);
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
+    dom.tabAugBtn.classList.toggle('active', state.subtab === 'augments');
     document.body.classList.toggle('sv-tab-active', state.subtab === 'souvenirs');
 
     dom.antChipGroup.classList.toggle('is-hidden', state.subtab !== 'antiques');
     dom.svChipGroup.classList.toggle('is-hidden', state.subtab !== 'souvenirs');
+    dom.augLegend.classList.toggle('is-hidden', state.subtab !== 'augments');
+    dom.augLegend.querySelectorAll('[data-r-idx]').forEach((pill) => {
+      const idx = Number(pill.dataset.rIdx);
+      pill.textContent = tr.rarities[idx] || '';
+    });
+    preloadUrls(heroSkills.map((sk) => sk.icon));
 
     const antLabels = { all: tr.all, nested: tr.antHasPrecursor, direct: tr.antDirect };
     const antCounts = { all: heroFinals.length, nested: antNested, direct: antDirect };
@@ -583,10 +663,13 @@
   }
 
   function readHash() {
-    const m = /hero=([a-z0-9-]+)/i.exec(window.location.hash || '');
-    if (m && state.data.heroes.some((h) => h.id === m[1])) {
+    const h = window.location.hash || '';
+    const m = /hero=([a-z0-9-]+)/i.exec(h);
+    if (m && state.data.heroes.some((x) => x.id === m[1])) {
       state.selectedHeroId = m[1];
     }
+    const tm = /tab=(antiques|souvenirs|augments)/i.exec(h);
+    if (tm) state.subtab = tm[1].toLowerCase();
   }
 
   function setLang(nextLang) {
