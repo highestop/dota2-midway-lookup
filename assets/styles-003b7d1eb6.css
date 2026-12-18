@@ -177,22 +177,60 @@ body {
 /* Selected Hero Bar + Sub-tabs */
 .hero-stage {
   margin-top: 18px;
+  min-height: calc(100vh - 20px);
+}
+.stage-sentinel {
+  height: 1px;
+  width: 100%;
+  pointer-events: none;
 }
 .stage-bar {
+  position: -webkit-sticky;
   position: sticky;
   top: 0;
-  z-index: 25;
+  z-index: 40;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   padding: 10px 14px;
   border-radius: 14px;
   background: rgba(19, 16, 29, 0.94);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  transition: border-radius 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.stage-bar.is-stuck {
+  border-radius: 0 0 14px 14px;
+  border-top-color: transparent;
+  border-color: rgba(230, 194, 122, 0.32);
+  border-top-color: transparent;
+  background: rgba(14, 12, 22, 0.98);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
+}
+.back-top-btn {
+  appearance: none;
+  border: 1px solid rgba(230, 194, 122, 0.36);
+  background: rgba(230, 194, 122, 0.1);
+  color: var(--gold-bright);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: none;
+}
+.back-top-btn:hover {
+  background: rgba(230, 194, 122, 0.2);
+}
+.stage-bar.is-stuck .back-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .stage-hero {
   display: flex;
@@ -648,6 +686,10 @@ body {
   .wrap { padding: 12px 10px 44px; }
   .hero-roster { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; padding: 8px; }
   .souvenirs-grid { grid-template-columns: 1fr; }
+  .stage-bar { padding: 8px 10px; gap: 8px; }
+  .stage-portrait { width: 56px; height: 32px; flex-basis: 56px; }
+  .stage-hero-name { font-size: 15.5px; }
+  .subtab-btn { padding: 6px 11px; font-size: 13px; }
 }
 /* Utility for zero-flicker visibility toggling without DOM destruction */
 .is-hidden { display: none !important; }
