@@ -13,14 +13,14 @@
       noHero: '没有匹配的英雄',
       loading: '正在加载英雄与物品图标…',
       loadError: '数据加载失败：',
-      tabAntiques: '🏺 古董',
-      tabSouvenirs: '🎭 纪念品',
-      tabAugments: '✨ 技能强化',
-      tabSimulator: '🧪 构筑模拟',
+      tabAntiques: '古董',
+      tabSouvenirs: '纪念品',
+      tabAugments: '技能强化',
+      tabSimulator: '构筑模拟',
       rarities: ['普通', '罕见', '稀有', '传说'],
       augCountFmt: (n) => `${n} 条`,
       emptyAugments: '暂无技能强化词条',
-      svAugTitle: '✨ 专属强化',
+      svAugTitle: '专属强化',
       footerSourceTitle: '公开数据来源：',
       footerSrcSteamDb: 'Valve 客户端解包追踪（SteamDB / Patch 7.42a）',
       footerSrcDotaApi: 'Dota 2 官网公开接口',
@@ -29,13 +29,13 @@
       footerDisclaimer: '免责声明：本站为非营利社区参考工具，与 Valve Corporation 无关。Dota 2 及所有相关游戏图像、英雄与物品名称版权均归 Valve Corporation 所有。',
       all: '全部',
       precursorRel: '↳ 包含低级古董',
-      sharedAlsoBuilds: (names) => `⚡ 亦可合成：${names}`,
+      sharedAlsoBuilds: (names) => `亦可合成：${names}`,
       svSpecific: '专属',
       svHybrid: '共享',
       svFlex: '通用',
       svKindLabel: { specific: '专属纪念品', hybrid: '共享纪念品', flex: '通用纪念品' },
       backHeroes: '↑ 换英雄',
-      badgeAch: '🏆 成就古董',
+      badgeAch: '成就古董',
       badgeInter: '⬆ 进阶前置',
       choicePickOne: '三选一',
       scroll: '卷轴',
@@ -58,14 +58,14 @@
       noHero: 'No matching heroes',
       loading: 'Loading hero portraits and item icons…',
       loadError: 'Failed to load data: ',
-      tabAntiques: '🏺 Antiques',
-      tabSouvenirs: '🎭 Souvenirs',
-      tabAugments: '✨ Augments',
-      tabSimulator: '🧪 Build Sim',
+      tabAntiques: 'Antiques',
+      tabSouvenirs: 'Souvenirs',
+      tabAugments: 'Augments',
+      tabSimulator: 'Build Sim',
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
       augCountFmt: (n) => `${n}`,
       emptyAugments: 'No skill augments found',
-      svAugTitle: '✨ Souvenir Augments',
+      svAugTitle: 'Souvenir Augments',
       footerSourceTitle: 'Public Data Sources:',
       footerSrcSteamDb: 'Valve Client Tracking (SteamDB / Patch 7.42a)',
       footerSrcDotaApi: 'Official Dota 2 Datafeed',
@@ -74,13 +74,13 @@
       footerDisclaimer: 'Disclaimer: Unofficial non-commercial fan reference tool, not affiliated with Valve Corporation. Dota 2 and all related imagery and names are copyright Valve Corporation.',
       all: 'All',
       precursorRel: '↳ Precursor Antique',
-      sharedAlsoBuilds: (names) => `⚡ Also builds: ${names}`,
+      sharedAlsoBuilds: (names) => `Also builds: ${names}`,
       svSpecific: 'Hero',
       svHybrid: 'Shared',
       svFlex: 'Flex',
       svKindLabel: { specific: 'Hero-Specific', hybrid: 'Shared', flex: 'Flex Pool' },
       backHeroes: '↑ Heroes',
-      badgeAch: '🏆 Achievement',
+      badgeAch: 'Achievement',
       badgeInter: '⬆ Precursor',
       choicePickOne: 'Pick 1',
       scroll: 'Recipe',
@@ -100,6 +100,11 @@
     specific: '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 1.4l1.95 3.95 4.36.63-3.15 3.07.74 4.34L8 11.34l-3.9 2.05.74-4.34-3.15-3.07 4.36-.63L8 1.4z"/></svg>',
     hybrid: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.3" r="2.2"/><path d="M1.8 13.2c.4-2.2 2-3.4 4.2-3.4s3.8 1.2 4.2 3.4"/><circle cx="11.2" cy="5.8" r="1.7"/><path d="M11.6 9.8c1.4.2 2.4 1.2 2.7 3.1"/></svg>',
     flex: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2.2 8h11.6M8 2a9.2 9.2 0 0 1 2.4 6A9.2 9.2 0 0 1 8 14a9.2 9.2 0 0 1-2.4-6A9.2 9.2 0 0 1 8 2z"/></svg>',
+  };
+
+  const UI_SVGS = {
+    trophy: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0V2.5z"/><path d="M5 3.8H3.2v.9A2 2 0 0 0 5.1 6.7M11 3.8h1.8v.9a2 2 0 0 1-1.9 2"/><path d="M8 8.7v2.6M5.6 13.5h4.8M6.4 13.5l.4-2.2h2.4l.4 2.2"/></svg>',
+    sparkle: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5l1.5 4 4 1.5-4 1.5L8 12.5l-1.5-4-4-1.5 4-1.5L8 1.5z"/><path d="M13 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z" opacity=".7"/></svg>',
   };
 
   function detectInitialLang() {
@@ -126,6 +131,7 @@
     stageBuilt: false,
     stagePortrait: null,
     stageName: null,
+    stageAlt: null,
     tabAntBtn: null,
     tabAntLabel: null,
     tabAntCount: null,
@@ -161,11 +167,19 @@
     return Number(n || 0).toLocaleString();
   }
 
+  // Render blank-line separated blocks as paragraphs; blocks led by an ability tag start a new group.
   function formatEffect(text) {
-    const safe = esc(text || '');
-    return state.lang === 'zh'
-      ? safe.replace(/(【[^】]+】)/g, '<span class="effect-tag">$1</span>')
-      : safe.replace(/(\[[^\]]+\])/g, '<span class="effect-tag">$1</span>');
+    const tagRe = state.lang === 'zh' ? /(【[^】]+】)/g : /(\[[^\]]+\])/g;
+    const leadRe = state.lang === 'zh' ? /^【/ : /^\[/;
+    return String(text || '')
+      .split(/\n\s*\n/)
+      .map((block) => block.trim())
+      .filter(Boolean)
+      .map((block) => {
+        const cls = leadRe.test(block) ? 'effect-p lead' : 'effect-p';
+        return `<p class="${cls}">${esc(block).replace(tagRe, '<span class="effect-tag">$1</span>')}</p>`;
+      })
+      .join('');
   }
 
   function primaryName(item) {
@@ -324,14 +338,25 @@
     });
   }
 
+  function revealActiveHero() {
+    const roster = el('hero-roster');
+    const tile = dom.heroTiles.get(state.selectedHeroId);
+    if (!roster || !tile || roster.scrollWidth <= roster.clientWidth) return;
+    const r = roster.getBoundingClientRect();
+    const b = tile.btn.getBoundingClientRect();
+    if (b.left >= r.left && b.right <= r.right) return;
+    roster.scrollTo({ left: roster.scrollLeft + (b.left - r.left) - (r.width - b.width) / 2, behavior: 'smooth' });
+  }
+
   function buildStageBarOnce() {
     if (dom.stageBuilt) return;
     const bar = el('stage-bar');
     bar.innerHTML = `
       <div class="stage-hero">
         <div class="stage-portrait"><img id="stage-hero-img" alt="" decoding="async"></div>
-        <div>
+        <div class="stage-hero-text">
           <div class="stage-hero-name" id="stage-hero-name"></div>
+          <div class="stage-hero-en" id="stage-hero-alt"></div>
         </div>
       </div>
       <div class="stage-controls">
@@ -352,6 +377,7 @@
 
     dom.stagePortrait = el('stage-hero-img');
     dom.stageName = el('stage-hero-name');
+    dom.stageAlt = el('stage-hero-alt');
     dom.tabAntBtn = el('tab-ant-btn');
     dom.tabAntLabel = el('tab-ant-label');
     dom.tabAntCount = el('tab-ant-count');
@@ -449,7 +475,7 @@
                 <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
                 <div>
                   <div class="item-title">${esc(primaryName(a))}</div>
-                  <div class="tag-line"><span class="pill ach">${esc(tr.badgeAch)}</span></div>
+                  <div class="tag-line"><span class="pill ach">${UI_SVGS.trophy}${esc(tr.badgeAch)}</span></div>
                 </div>
               </div>
             </div>
@@ -541,7 +567,7 @@
           ${(sv.augments && sv.augments.length) ? `
             <div class="sv-aug-section">
               <div class="sv-aug-head">
-                <span>${esc(tr.svAugTitle)}</span>
+                <span class="sv-aug-title">${UI_SVGS.sparkle}${esc(tr.svAugTitle)}</span>
                 <span class="sv-aug-legend"><span class="t2">${esc(tr.rarities[2])}</span> / <span class="t3">${esc(tr.rarities[3])}</span></span>
               </div>
               ${sv.augments.map((aug) => `
@@ -581,9 +607,12 @@
 
     if (dom.stagePortrait.getAttribute('src') !== hero.portrait) {
       dom.stagePortrait.setAttribute('src', hero.portrait);
+      // Resolve against the page: url() inside a custom property resolves relative to the stylesheet.
+      el('stage-bar').style.setProperty('--hero-art', `url("${new URL(hero.portrait, document.baseURI).href}")`);
     }
     dom.stagePortrait.alt = primaryName(hero);
     dom.stageName.textContent = primaryName(hero);
+    dom.stageAlt.textContent = state.lang === 'en' ? hero.name : hero.nameEn;
 
     dom.tabAntLabel.textContent = tr.tabAntiques;
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
@@ -690,6 +719,7 @@
         state.svFilter = 'all';
         history.replaceState(null, '', `#hero=${state.selectedHeroId}`);
         updateHeroRosterState();
+        revealActiveHero();
         renderStage();
         return;
       }
@@ -755,6 +785,7 @@
       updateHeroRosterState();
       renderStage();
       setupStickyObserver();
+      requestAnimationFrame(revealActiveHero);
 
       const warm = () => preloadUrls(collectAntiqueUrls(state.data.antiques));
       if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 1500 });
