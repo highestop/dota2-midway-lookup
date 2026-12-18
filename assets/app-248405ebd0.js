@@ -421,23 +421,6 @@
       </div>`;
   }
 
-  // "Builds into" entry: a full-width row; linked Antiques read as menu items.
-  function popRow(id) {
-    const a = antiqueById(id);
-    const it = a || (state.data.items || {})[id];
-    if (!it) return '';
-    const onPage = a && document.getElementById(`ant-${id}`);
-    const tag = onPage ? 'button' : 'div';
-    const attrs = onPage ? ` type="button" data-jump-antique="${esc(id)}"` : '';
-    return `
-      <${tag} class="pop-row${a ? ' is-ant' : ''}${onPage ? ' is-link' : ''}"${attrs}>
-        <span class="pop-row-icon"><img src="${esc(it.icon)}" alt="" decoding="async"></span>
-        <span class="pop-row-name">${esc(primaryName(it))}</span>
-        <span class="gold-tag"><span class="gold-dot"></span>${fmtGold(it.cost)}</span>
-        <span class="pop-row-go" aria-hidden="true">${onPage ? UI_SVGS.chevron : ''}</span>
-      </${tag}>`;
-  }
-
   function popScrollNode(cost) {
     const tr = t();
     const icon = state.data.antiques[0].recipe.recipeIcon;
@@ -484,7 +467,7 @@
       (it.upgrades || []).forEach((u) => targets.push(u));
     }
     const buildsHtml = targets.length
-      ? `<div class="pop-list">${targets.map((u) => popRow(u)).join('')}</div>`
+      ? `<div class="pop-flow">${targets.map((u) => popItemNode(u, 1)).join('<span class="pop-op is-gap" aria-hidden="true">+</span>')}</div>`
       : `<div class="pop-empty">${esc(tr.popNoUpgrade)}</div>`;
 
     return `
