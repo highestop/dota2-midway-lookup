@@ -4,7 +4,7 @@
   const SIM_I18N = {
     zh: {
       loading: '正在加载模拟器数据…',
-      loadError: '模拟器数据加载失败：',
+      loadError: '模拟器数据加载失败，请刷新页面重试：',
       scepter: '阿哈利姆神杖',
       scepterShort: 'A 杖',
       shard: '阿哈利姆魔晶',
@@ -40,7 +40,7 @@
     },
     en: {
       loading: 'Loading simulator data…',
-      loadError: 'Failed to load simulator data: ',
+      loadError: 'Failed to load simulator data. Please reload the page: ',
       scepter: "Aghanim's Scepter",
       scepterShort: 'Scepter',
       shard: "Aghanim's Shard",
@@ -139,11 +139,14 @@
   function loadSimData() {
     if (simData) return Promise.resolve(simData);
     if (!simDataPromise) {
-      simDataPromise = fetch(window.__SIM_DATA_URL__)
-        .then((r) => r.json())
+      simDataPromise = window.__loadDataJson('SIM_DATA_URL')
         .then((d) => {
           simData = d;
           return d;
+        })
+        .catch((e) => {
+          simDataPromise = null; // allow a retry on the next render instead of caching the failure
+          throw e;
         });
     }
     return simDataPromise;

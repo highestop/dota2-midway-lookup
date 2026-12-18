@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  const DATA_URL = window.__CODEX_DATA_URL__;
 
   const I18N = {
     zh: {
@@ -14,7 +13,7 @@
       rosterAria: '选择英雄',
       noHero: '没有匹配的英雄',
       loading: '正在加载英雄与物品图标…',
-      loadError: '数据加载失败：',
+      loadError: '数据加载失败，请刷新页面重试：',
       tabAntiques: '古董',
       tabSouvenirs: '纪念品',
       tabAugments: '技能强化',
@@ -57,7 +56,7 @@
       rosterAria: 'Select hero',
       noHero: 'No matching heroes',
       loading: 'Loading hero portraits and item icons…',
-      loadError: 'Failed to load data: ',
+      loadError: 'Failed to load data. Please reload the page: ',
       tabAntiques: 'Antiques',
       tabSouvenirs: 'Souvenirs',
       tabAugments: 'Augments',
@@ -981,8 +980,7 @@
     bindEvents();
     bindPopEvents();
     try {
-      const res = await fetch(DATA_URL);
-      state.data = await res.json();
+      state.data = await window.__loadDataJson('CODEX_DATA_URL');
       renderBuildPill();
       readHash();
       buildHeroRosterOnce();
