@@ -18,6 +18,8 @@ Hero-first visual lookup for **Dota 2 Dark Carnival: Midway of Madness** (Patch 
 
 Cross-verified from Valve's Dota 2 client data tracked in `SteamDatabase/GameTracking-Dota2` (Patch `7.42a`), official Dota 2 localization datafeed, and community compendium data.
 
+Current game data matches client build `7041` (2026-12-18, [GameTracking commit](https://github.com/SteamDatabase/GameTracking-Dota2/commit/6b7e8b19cf7bc6bec917a9c9b6a3adef253d7edc)). The header shows this build tag next to the patch number, since gameplay updates do not always bump the patch version.
+
 ## Local preview
 
 ```bash
