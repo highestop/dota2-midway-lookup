@@ -38,8 +38,6 @@
       svFlex: '通用',
       svKindLabel: { specific: '专属纪念品', hybrid: '共享纪念品', flex: '通用纪念品' },
       backHeroes: '↑ 换英雄',
-      badgeAch: '成就古董',
-      badgePrecursor: '低级古董',
       choicePickOne: '三选一',
       scroll: '卷轴',
       total: '总价',
@@ -82,8 +80,6 @@
       svFlex: 'Flex',
       svKindLabel: { specific: 'Hero-Specific', hybrid: 'Shared', flex: 'Flex Pool' },
       backHeroes: '↑ Heroes',
-      badgeAch: 'Achievement',
-      badgePrecursor: 'Precursor',
       choicePickOne: 'Pick 1',
       scroll: 'Recipe',
       total: 'Total',
@@ -102,8 +98,6 @@
 
   const UI_SVGS = {
     chevron: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>',
-    tier: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4M4.5 7.5 8 4l3.5 3.5"/></svg>',
-    trophy: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0V2.5z"/><path d="M5 3.8H3.2v.9A2 2 0 0 0 5.1 6.7M11 3.8h1.8v.9a2 2 0 0 1-1.9 2"/><path d="M8 8.7v2.6M5.6 13.5h4.8M6.4 13.5l.4-2.2h2.4l.4 2.2"/></svg>',
     sparkle: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5l1.5 4 4 1.5-4 1.5L8 12.5l-1.5-4-4-1.5 4-1.5L8 1.5z"/><path d="M13 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z" opacity=".7"/></svg>',
   };
 
@@ -648,9 +642,6 @@
       list.forEach((a) => {
         const isPrecursor = a.tier !== 'final';
         const effectText = state.lang === 'en' ? a.effectEn : a.effect;
-        const badge = isPrecursor
-          ? `<span class="pill inter">${UI_SVGS.tier}${esc(tr.badgePrecursor)}</span>`
-          : `<span class="pill ach">${UI_SVGS.trophy}${esc(tr.badgeAch)}</span>`;
         const buildsHtml = isPrecursor && (a.upgradesInto || []).length
           ? `<div class="ant-builds"><span class="ant-builds-label">${esc(tr.precursorBuilds)}</span>${a.upgradesInto
               .map((u) => (onPage.has(u.id)
@@ -666,10 +657,7 @@
           <div>
             <div class="ant-head">
               <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
-              <div>
-                <div class="item-title">${esc(primaryName(a))}</div>
-                <div class="tag-line">${badge}</div>
-              </div>
+              <div class="item-title">${esc(primaryName(a))}</div>
             </div>
             ${buildsHtml}
           </div>
