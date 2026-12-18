@@ -6,9 +6,10 @@
   const I18N = {
     zh: {
       htmlLang: 'zh-CN',
-      docTitle: 'DOTA 2 迷乱奇境速查 · 英雄古董与纪念品',
-      brandTitle: 'DOTA 2 迷乱奇境速查',
-      searchPlaceholder: '筛选英雄（中/英）…',
+      docTitle: '迷乱奇境速查 · 英雄古董、纪念品与技能强化',
+      brandTitle: '迷乱奇境速查',
+      patchBadge: '7.42a 版本',
+      searchPlaceholder: '筛选英雄…',
       searchClearAria: '清除',
       rosterAria: '选择英雄',
       noHero: '没有匹配的英雄',
@@ -43,13 +44,14 @@
       itemPriceFmt: (name, cost) => `${name}（${cost} 金）`,
       scrollTitleFmt: (cost) => `卷轴（${cost} 金）`,
       totalTitleFmt: (cost) => `合成总价 ${cost} 金`,
-      heroTitleFmt: (h) => `${h.name} (${h.nameEn}) · 古董 ${h.antiqueCount} / 纪念品 ${h.souvenirCount} / 技能强化 ${h.augmentCount}`,
+      heroTitleFmt: (h) => `${h.name} · 古董 ${h.antiqueCount} / 纪念品 ${h.souvenirCount} / 技能强化 ${h.augmentCount}`,
     },
     en: {
       htmlLang: 'en',
       docTitle: 'DOTA 2 Midway of Madness · Antiques & Souvenirs',
       brandTitle: 'DOTA 2 Midway of Madness',
-      searchPlaceholder: 'Filter hero (EN / ZH)…',
+      patchBadge: 'Patch 7.42a',
+      searchPlaceholder: 'Filter hero…',
       searchClearAria: 'Clear',
       rosterAria: 'Select hero',
       noHero: 'No matching heroes',
@@ -84,7 +86,7 @@
       itemPriceFmt: (name, cost) => `${name} (${cost}g)`,
       scrollTitleFmt: (cost) => `Recipe (${cost}g)`,
       totalTitleFmt: (cost) => `Total Cost: ${cost}g`,
-      heroTitleFmt: (h) => `${h.nameEn} (${h.name}) · ${h.antiqueCount} Antiques / ${h.souvenirCount} Souvenirs / ${h.augmentCount} Augments`,
+      heroTitleFmt: (h) => `${h.nameEn} · ${h.antiqueCount} Antiques / ${h.souvenirCount} Souvenirs / ${h.augmentCount} Augments`,
     },
   };
 
@@ -115,7 +117,6 @@
     stageBuilt: false,
     stagePortrait: null,
     stageName: null,
-    stageNameSub: null,
     tabAntBtn: null,
     tabAntLabel: null,
     tabAntCount: null,
@@ -161,9 +162,6 @@
     return state.lang === 'en' ? item.nameEn : item.name;
   }
 
-  function secondaryName(item) {
-    return state.lang === 'en' ? item.name : item.nameEn;
-  }
 
   function preloadUrls(urls) {
     urls.forEach((u) => {
@@ -256,6 +254,7 @@
     document.documentElement.lang = tr.htmlLang;
     document.title = tr.docTitle;
     el('brand-title').textContent = tr.brandTitle;
+    el('patch-pill').textContent = tr.patchBadge;
     el('hero-search-input').placeholder = tr.searchPlaceholder;
     el('hero-search-clear').setAttribute('aria-label', tr.searchClearAria);
     el('hero-roster').setAttribute('aria-label', tr.rosterAria);
@@ -329,7 +328,6 @@
         <div class="stage-portrait"><img id="stage-hero-img" alt="" decoding="async"></div>
         <div>
           <div class="stage-hero-name" id="stage-hero-name"></div>
-          <div class="stage-hero-en" id="stage-hero-sub"></div>
         </div>
       </div>
       <div class="stage-controls">
@@ -366,7 +364,6 @@
 
     dom.stagePortrait = el('stage-hero-img');
     dom.stageName = el('stage-hero-name');
-    dom.stageNameSub = el('stage-hero-sub');
     dom.tabAntBtn = el('tab-ant-btn');
     dom.tabAntLabel = el('tab-ant-label');
     dom.tabAntCount = el('tab-ant-count');
@@ -451,7 +448,6 @@
                           <div class="item-icon"><img src="${esc(child.icon)}" alt="${esc(primaryName(child))}" decoding="async"></div>
                           <div>
                             <div class="item-title">${esc(primaryName(child))}</div>
-                            <div class="item-sub">${esc(secondaryName(child))}</div>
                           </div>
                         </div>
                         ${sharedHtml}
@@ -471,7 +467,6 @@
                 <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
                 <div>
                   <div class="item-title">${esc(primaryName(a))}</div>
-                  <div class="item-sub">${esc(secondaryName(a))}</div>
                   <div class="tag-line"><span class="pill ach">${esc(tr.badgeAch)}</span></div>
                 </div>
               </div>
@@ -519,7 +514,6 @@
             <div class="skill-icon"><img src="${esc(sk.icon)}" alt="${esc(primaryName(sk))}" decoding="async"></div>
             <div class="skill-head-text">
               <div class="item-title">${esc(primaryName(sk))}</div>
-              <div class="item-sub">${esc(secondaryName(sk))}</div>
             </div>
             <span class="skill-count-pill">${esc(tr.augCountFmt(sk.augments.length))}</span>
           </div>
@@ -555,7 +549,6 @@
                 <div class="item-title">${esc(primaryName(sv))}</div>
                 <span class="pill ${sv.kind}">${esc(kindBadge)}</span>
               </div>
-              <div class="item-sub">${esc(secondaryName(sv))}</div>
             </div>
           </div>
           ${vals}
@@ -606,7 +599,6 @@
     }
     dom.stagePortrait.alt = primaryName(hero);
     dom.stageName.textContent = primaryName(hero);
-    dom.stageNameSub.textContent = secondaryName(hero);
 
     dom.tabAntLabel.textContent = tr.tabAntiques;
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
