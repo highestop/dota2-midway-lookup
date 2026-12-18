@@ -2080,3 +2080,16 @@ html[lang="en"] .rarity-dot-pill { width: 92px; }
 
 /* No hand cursor anywhere; hover glow signals interactivity */
 a[href], button, [role="link"], [role="button"] { cursor: default; }
+
+/* Recipe rows: every node's icon, name, and price sit on shared lines; operators center on the icon row.
+   The "Pick 1" group grows outward (negative margins) so its inner nodes line up with their neighbours. */
+.recipe-flow { align-items: flex-start; }
+.recipe-flow:has(.choice-group) { padding-top: 26px; padding-bottom: 16px; row-gap: 20px; }
+.recipe-result-group { align-self: center; }
+.op-sym, .choice-slash { display: inline-flex; align-items: center; height: 42px; margin-top: 0; padding-top: 0; }
+.choice-group { position: relative; padding: 20px 8px 8px; margin: -22px 0 -10px; }
+.choice-label { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); white-space: nowrap; line-height: 1.2; }
+.pop-op { display: inline-flex; align-items: center; height: 34px; padding-top: 0; }
+.pop-flow:has(.pop-choice) { padding-top: 18px; padding-bottom: 8px; row-gap: 14px; }
+.pop-choice { position: relative; padding: 16px 6px 6px; margin: -18px 0 -8px; }
+.pop-choice .choice-label { top: 2px; }
