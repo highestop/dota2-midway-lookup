@@ -2154,7 +2154,7 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 /* Recipe rows: every node's icon, name, and price sit on shared lines; operators center on the icon row.
    The "Pick 1" group grows outward (negative margins) so its inner nodes line up with their neighbours. */
 .recipe-flow { align-items: flex-start; }
-.recipe-flow:has(.choice-group) { padding-top: 26px; padding-bottom: 16px; row-gap: 20px; }
+.recipe-flow:has(.choice-group) { padding: 34px 12px 22px; row-gap: 32px; }
 .recipe-result-group { align-self: center; }
 .op-sym, .choice-slash { display: inline-flex; align-items: center; height: 42px; margin-top: 0; padding-top: 0; }
 .choice-group { position: relative; padding: 20px 8px 8px; margin: -22px 0 -10px; }
