@@ -70,35 +70,6 @@ body {
   padding: 2px 9px;
   border-radius: 999px;
 }
-.hero-search {
-  position: relative;
-  width: 230px;
-  max-width: 100%;
-}
-.hero-search input {
-  width: 100%;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 9px;
-  padding: 7px 28px 7px 11px;
-  font-size: 13px;
-  outline: none;
-}
-.hero-search input:focus { border-color: var(--gold); }
-.hero-search button {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 15px;
-  display: none;
-}
-.hero-search button.show { display: block; }
 
 /* 31 Hero Portrait Grid */
 .hero-roster {
@@ -697,8 +668,15 @@ body {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
+}
+.topbar .subtab-group {
+  background: var(--bg-elev);
+}
+.topbar .subtab-btn {
+  padding: 6px 13px;
+  font-size: 13.5px;
 }
 .lang-toggle {
   display: inline-flex;
