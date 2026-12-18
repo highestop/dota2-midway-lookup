@@ -788,11 +788,6 @@
       readHash();
       buildHeroRosterOnce();
       updateHeroRosterState();
-      const sp = new URLSearchParams(window.location.search);
-      if (sp.get('demo') === '1' && state.subtab === 'simulator' && window.MidwaySim) {
-        const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId) || state.data.heroes[0];
-        await window.MidwaySim.loadDemoForHero(hero, state.data);
-      }
       renderStage();
       setupStickyObserver();
 
