@@ -101,6 +101,7 @@
   };
 
   const UI_SVGS = {
+    chevron: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>',
     tier: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4M4.5 7.5 8 4l3.5 3.5"/></svg>',
     trophy: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0V2.5z"/><path d="M5 3.8H3.2v.9A2 2 0 0 0 5.1 6.7M11 3.8h1.8v.9a2 2 0 0 1-1.9 2"/><path d="M8 8.7v2.6M5.6 13.5h4.8M6.4 13.5l.4-2.2h2.4l.4 2.2"/></svg>',
     sparkle: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5l1.5 4 4 1.5-4 1.5L8 12.5l-1.5-4-4-1.5 4-1.5L8 1.5z"/><path d="M13 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z" opacity=".7"/></svg>',
@@ -426,6 +427,23 @@
       </div>`;
   }
 
+  // "Builds into" entry: a full-width row; linked Antiques read as menu items.
+  function popRow(id) {
+    const a = antiqueById(id);
+    const it = a || (state.data.items || {})[id];
+    if (!it) return '';
+    const onPage = a && document.getElementById(`ant-${id}`);
+    const tag = onPage ? 'button' : 'div';
+    const attrs = onPage ? ` type="button" data-jump-antique="${esc(id)}"` : '';
+    return `
+      <${tag} class="pop-row${a ? ' is-ant' : ''}${onPage ? ' is-link' : ''}"${attrs}>
+        <span class="pop-row-icon"><img src="${esc(it.icon)}" alt="" decoding="async"></span>
+        <span class="pop-row-name">${esc(primaryName(it))}</span>
+        <span class="gold-tag"><span class="gold-dot"></span>${fmtGold(it.cost)}</span>
+        <span class="pop-row-go" aria-hidden="true">${onPage ? UI_SVGS.chevron : ''}</span>
+      </${tag}>`;
+  }
+
   function popScrollNode(cost) {
     const tr = t();
     const icon = state.data.antiques[0].recipe.recipeIcon;
@@ -472,7 +490,7 @@
       (it.upgrades || []).forEach((u) => targets.push(u));
     }
     const buildsHtml = targets.length
-      ? `<div class="pop-grid">${targets.map((u) => popItemNode(u, 1)).join('')}</div>`
+      ? `<div class="pop-list">${targets.map((u) => popRow(u)).join('')}</div>`
       : `<div class="pop-empty">${esc(tr.popNoUpgrade)}</div>`;
 
     return `
