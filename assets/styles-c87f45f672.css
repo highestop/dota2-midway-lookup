@@ -641,8 +641,7 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   flex-direction: column;
   gap: 14px;
 }
-.ant-card,
-.ant-child-card {
+.ant-card {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   grid-template-areas:
@@ -652,12 +651,9 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   gap: 14px 24px;
   align-items: start;
 }
-.ant-card > :nth-child(1),
-.ant-child-card > :nth-child(1) { grid-area: head; }
-.ant-card > :nth-child(2),
-.ant-child-card > :nth-child(2) { grid-area: recipe; }
-.ant-card > :nth-child(3),
-.ant-child-card > :nth-child(3) { grid-area: effect; }
+.ant-card > :nth-child(1) { grid-area: head; }
+.ant-card > :nth-child(2) { grid-area: recipe; }
+.ant-card > :nth-child(3) { grid-area: effect; }
 .ant-card {
   position: relative;
   padding: 18px 20px;
@@ -726,18 +722,6 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   border-radius: 4px;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
-}
-.precursor-dot {
-  position: absolute;
-  left: 2px;
-  top: 2px;
-  background: rgba(12, 22, 38, 0.92);
-  color: #9bd6ff;
-  font-size: 9px;
-  font-weight: 800;
-  padding: 0 3px;
-  border-radius: 3px;
-  line-height: 1.35;
 }
 .recipe-node-name {
   font-size: 11px;
@@ -843,8 +827,7 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   white-space: pre-line;
   line-height: 1.68;
 }
-.ant-card > .effect-box,
-.ant-child-card > .effect-box {
+.ant-card > .effect-box {
   padding-left: 22px;
   border-left: 1px solid var(--line);
   align-self: stretch;
@@ -858,90 +841,161 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   font-weight: 700;
 }
 
-/* Nested precursor antique tree */
-.ant-group {
-  display: flex;
-  flex-direction: column;
+/* Precursor (low-tier) Antiques: same card, sky accent */
+.ant-card.precursor {
+  background:
+    radial-gradient(ellipse 50% 80% at 0% 0%, rgba(116, 191, 245, 0.07), transparent 70%),
+    var(--card-bg);
+  box-shadow: inset 0 0 0 1px rgba(116, 191, 245, 0.14), var(--card-shadow);
 }
-.ant-children {
-  position: relative;
-  margin-left: 30px;
-  padding-left: 22px;
-  padding-top: 10px;
+.ant-card.precursor::before { background: linear-gradient(90deg, transparent, rgba(150, 210, 250, 0.5), transparent); }
+.ant-card.precursor .item-icon { box-shadow: 0 0 0 1px rgba(116, 191, 245, 0.6), 0 8px 18px -6px rgba(0, 0, 0, 0.8); }
+.ant-builds {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ant-builds-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+.ant-builds-chip {
+  appearance: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 3px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--gold-bright);
+  background: rgba(226, 189, 120, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.28);
+  cursor: pointer;
+  transition: background 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+.ant-builds-chip:hover { background: rgba(226, 189, 120, 0.16); box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.5); }
+.ant-builds-chip.is-static { cursor: default; color: var(--text-soft); background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--line); }
+.ant-builds-chip img { width: 26px; height: 19px; border-radius: 5px; object-fit: cover; }
+
+/* Jump target highlight */
+.ant-card.is-flash { animation: ant-flash 1.6s var(--ease); }
+@keyframes ant-flash {
+  0%, 30% { box-shadow: inset 0 0 0 1px rgba(247, 223, 171, 0.9), 0 0 0 3px rgba(226, 189, 120, 0.28), 0 0 36px -4px rgba(226, 189, 120, 0.45); }
+  100% { box-shadow: inset 0 0 0 1px var(--line), var(--card-shadow); }
+}
+
+/* Recipe component interactions */
+.recipe-node[data-pop-item] { cursor: help; }
+.recipe-node[data-pop-item] .recipe-icon-wrap { transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease); }
+.recipe-node[data-pop-item]:hover .recipe-icon-wrap { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(247, 223, 171, 0.7), 0 8px 16px -6px rgba(0, 0, 0, 0.9); }
+.recipe-node.is-link { cursor: pointer; }
+.recipe-node.is-link:hover .recipe-icon-wrap { box-shadow: 0 0 0 1.5px rgba(150, 210, 250, 0.95), 0 0 14px -2px rgba(116, 191, 245, 0.6); }
+.recipe-node.is-link:hover .recipe-node-name { color: #bfe3ff; }
+
+/* Recipe popover */
+.item-pop {
+  position: fixed;
+  z-index: 100;
+  width: min(352px, calc(100vw - 16px));
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(22, 19, 30, 0.97);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 48px -12px rgba(0, 0, 0, 0.85);
   display: flex;
   flex-direction: column;
   gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.14s var(--ease), transform 0.14s var(--ease), visibility 0.14s;
 }
-.ant-children::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 30px;
-  width: 1.5px;
-  background: linear-gradient(180deg, rgba(116, 191, 245, 0.5), rgba(116, 191, 245, 0.18));
-  border-radius: 2px;
+.item-pop[data-placement="above"] { transform: translateY(-4px); }
+.item-pop.is-open { opacity: 1; visibility: visible; transform: none; }
+.pop-head { display: flex; align-items: center; gap: 10px; }
+.pop-head-icon {
+  width: 48px;
+  height: 35px;
+  flex: 0 0 48px;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
-.ant-child-wrap { position: relative; }
-.ant-child-wrap::before {
-  content: "";
-  position: absolute;
-  left: -22px;
-  top: 30px;
-  width: 18px;
-  height: 1.5px;
-  background: rgba(116, 191, 245, 0.42);
+.pop-head-icon.is-ant { box-shadow: 0 0 0 1px rgba(226, 189, 120, 0.6); }
+.pop-head-icon img, .pop-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pop-title { font-size: 14px; font-weight: 750; color: var(--text); line-height: 1.25; }
+.pop-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
 }
-.ant-child-wrap::after {
-  content: "";
-  position: absolute;
-  left: -5px;
-  top: 27.5px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sky);
-  box-shadow: 0 0 8px rgba(116, 191, 245, 0.7);
-}
-.ant-child-card {
-  padding: 14px 18px;
-  border-radius: 14px;
-  background:
-    radial-gradient(ellipse 50% 80% at 0% 0%, rgba(116, 191, 245, 0.06), transparent 70%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 40%),
-    #13121c;
-  box-shadow: inset 0 0 0 1px rgba(116, 191, 245, 0.16), 0 10px 26px -16px rgba(0, 0, 0, 0.8);
-}
-.ant-child-card .item-icon {
-  width: 60px;
-  height: 44px;
-  flex-basis: 60px;
-  box-shadow: 0 0 0 1px rgba(116, 191, 245, 0.5), 0 6px 14px -6px rgba(0, 0, 0, 0.8);
-}
-.ant-child-card .item-title { font-size: 14.5px; }
-.child-rel-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.pop-label {
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #9fd4fb;
-  margin-bottom: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
-.shared-precursor-note {
-  margin-top: 8px;
-  display: inline-flex;
-  flex-wrap: wrap;
+.pop-flow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 6px; }
+.pop-op { color: rgba(255, 255, 255, 0.3); font-weight: 600; padding-top: 7px; }
+.pop-choice {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: #f4dc9c;
-  background: rgba(226, 189, 120, 0.09);
-  box-shadow: inset 0 0 0 1px rgba(226, 189, 120, 0.24);
-  padding: 3px 8px;
-  border-radius: 6px;
+  gap: 3px;
+  padding: 3px 6px 5px;
+  border-radius: 9px;
+  border: 1px dashed rgba(226, 189, 120, 0.34);
 }
+.pop-choice-row { display: flex; align-items: flex-start; gap: 4px; }
+.pop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px 4px; }
+.pop-grid .pop-node { max-width: none; }
+.pop-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 52px;
+  max-width: 76px;
+  text-align: center;
+  border-radius: 8px;
+  padding: 2px;
+}
+.pop-icon {
+  position: relative;
+  width: 40px;
+  height: 29px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.pop-icon.is-scroll { box-shadow: 0 0 0 1px rgba(226, 189, 120, 0.5); }
+.pop-node.is-ant .pop-icon { box-shadow: 0 0 0 1px rgba(116, 191, 245, 0.75); }
+.pop-node-name {
+  font-size: 10.5px;
+  color: var(--text-soft);
+  line-height: 1.2;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pop-node .gold-tag { font-size: 10.5px; }
+.pop-node .gold-dot { width: 8px; height: 8px; flex-basis: 8px; }
+.pop-node.is-link { cursor: pointer; transition: background 0.14s var(--ease); }
+.pop-node.is-link:hover { background: rgba(116, 191, 245, 0.1); }
+.pop-node.is-link:hover .pop-icon { box-shadow: 0 0 0 1.5px rgba(150, 210, 250, 0.95); }
+.pop-node.is-link:hover .pop-node-name { color: #bfe3ff; }
+.pop-empty { font-size: 12px; color: var(--text-muted); }
 
 /* ==========================================================================
    Souvenirs
@@ -1872,14 +1926,12 @@ html[lang="en"] .rarity-dot-pill { width: 92px; }
    Responsive
    ========================================================================== */
 @media (max-width: 1100px) {
-  .ant-card,
-  .ant-child-card {
+  .ant-card {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "head" "recipe" "effect";
     grid-template-rows: auto;
   }
-  .ant-card > .effect-box,
-  .ant-child-card > .effect-box {
+  .ant-card > .effect-box {
     padding-left: 0;
     padding-top: 12px;
     border-left: 0;
@@ -1952,9 +2004,6 @@ html[lang="en"] .rarity-dot-pill { width: 92px; }
 
   .ant-card { padding: 14px; }
   .ant-card::before { left: 14px; right: 14px; }
-  .ant-child-card { padding: 12px; }
-  .ant-children { margin-left: 14px; padding-left: 14px; }
-  .ant-child-wrap::before { left: -14px; width: 10px; }
   .item-icon { width: 60px; height: 44px; flex-basis: 60px; }
   .recipe-flow { padding: 10px; gap: 6px; }
   .recipe-result-group { margin-left: 0; }

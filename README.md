@@ -9,7 +9,7 @@ Hero-first visual lookup for **Dota 2 Dark Carnival: Midway of Madness** (Patch 
 ## Highlights
 
 - **Single Hero-First Entry**: All `31` playable heroes displayed as a compact portrait roster with instant Chinese/English filtering and a pinned hero & filter bar while scrolling.
-- **Visual Antique Recipes & Nested Precursors**: Every Antique shows component icons, individual gold prices, scroll cost, and total cost (`component + ... + scroll = total`), with precursor low-tier Antiques nested directly beneath their parent Antiques.
+- **Visual Antique Recipes**: Every Antique, including low-tier precursor Antiques, is listed flat with component icons, individual gold prices, scroll cost, and total cost (`component + ... + scroll = total`). Hover any recipe icon to see its own recipe and what it builds into; click an Antique icon to jump to its card.
 - **Souvenirs & Dedicated Souvenir Augments**: All `184` active Souvenirs paired with their Rare/Legendary Souvenir Augments inline.
 - **Hero Skill Augments**: All `555` ability Augments across `183` hero skills with official skill icons and color-coded 4-tier rarity values (`Common`, `Uncommon`, `Rare`, `Legendary`).
 - **Full Bilingual (`中文 / EN`) Support**: Instant switcher backed by official Valve Patch `7.42a` localization and bundled static icons for zero-flicker browsing on GitHub Pages.

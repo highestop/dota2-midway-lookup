@@ -28,25 +28,24 @@
       footerSrcMomen: '迷乱奇境中文社区图鉴',
       footerDisclaimer: '免责声明：本站为非营利社区参考工具，与 Valve Corporation 无关。Dota 2 及所有相关游戏图像、英雄与物品名称版权均归 Valve Corporation 所有。',
       all: '全部',
-      precursorRel: '↳ 包含低级古董',
-      sharedAlsoBuilds: (names) => `亦可合成：${names}`,
+      popRecipe: '合成配方',
+      popBuildsInto: '可合成',
+      popBasic: '基础物品，无需合成',
+      popNoUpgrade: '本模式中无可合成的物品',
+      precursorBuilds: '可合成',
       svSpecific: '专属',
       svHybrid: '共享',
       svFlex: '通用',
       svKindLabel: { specific: '专属纪念品', hybrid: '共享纪念品', flex: '通用纪念品' },
       backHeroes: '↑ 换英雄',
       badgeAch: '成就古董',
-      badgeInter: '⬆ 进阶前置',
+      badgePrecursor: '低级古董',
       choicePickOne: '三选一',
       scroll: '卷轴',
       total: '总价',
       emptyAntiques: '该分类下暂无古董',
       emptySouvenirs: '该分类下暂无纪念品',
       goldUnit: '金',
-      unitPriceFmt: (name, qty, unit, total) => `${name} ×${qty}（单价 ${unit}，共 ${total} 金）`,
-      itemPriceFmt: (name, cost) => `${name}（${cost} 金）`,
-      scrollTitleFmt: (cost) => `卷轴（${cost} 金）`,
-      totalTitleFmt: (cost) => `合成总价 ${cost} 金`,
       heroTitleFmt: (h) => `${h.name} · 古董 ${h.antiqueCount} / 纪念品 ${h.souvenirCount} / 技能强化 ${h.augmentCount}`,
     },
     en: {
@@ -73,25 +72,24 @@
       footerSrcMomen: 'Midway Community Guide',
       footerDisclaimer: 'Disclaimer: Unofficial non-commercial fan reference tool, not affiliated with Valve Corporation. Dota 2 and all related imagery and names are copyright Valve Corporation.',
       all: 'All',
-      precursorRel: '↳ Precursor Antique',
-      sharedAlsoBuilds: (names) => `Also builds: ${names}`,
+      popRecipe: 'Recipe',
+      popBuildsInto: 'Builds into',
+      popBasic: 'Basic item, no recipe',
+      popNoUpgrade: 'Builds into nothing in this mode',
+      precursorBuilds: 'Builds into',
       svSpecific: 'Hero',
       svHybrid: 'Shared',
       svFlex: 'Flex',
       svKindLabel: { specific: 'Hero-Specific', hybrid: 'Shared', flex: 'Flex Pool' },
       backHeroes: '↑ Heroes',
       badgeAch: 'Achievement',
-      badgeInter: '⬆ Precursor',
+      badgePrecursor: 'Precursor',
       choicePickOne: 'Pick 1',
       scroll: 'Recipe',
       total: 'Total',
       emptyAntiques: 'No Antiques in this filter',
       emptySouvenirs: 'No Souvenirs in this filter',
       goldUnit: 'g',
-      unitPriceFmt: (name, qty, unit, total) => `${name} ×${qty} (${unit}g each, ${total}g total)`,
-      itemPriceFmt: (name, cost) => `${name} (${cost}g)`,
-      scrollTitleFmt: (cost) => `Recipe (${cost}g)`,
-      totalTitleFmt: (cost) => `Total Cost: ${cost}g`,
       heroTitleFmt: (h) => `${h.nameEn} · ${h.antiqueCount} Antiques / ${h.souvenirCount} Souvenirs / ${h.augmentCount} Augments`,
     },
   };
@@ -103,6 +101,7 @@
   };
 
   const UI_SVGS = {
+    tier: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4M4.5 7.5 8 4l3.5 3.5"/></svg>',
     trophy: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0V2.5z"/><path d="M5 3.8H3.2v.9A2 2 0 0 0 5.1 6.7M11 3.8h1.8v.9a2 2 0 0 1-1.9 2"/><path d="M8 8.7v2.6M5.6 13.5h4.8M6.4 13.5l.4-2.2h2.4l.4 2.2"/></svg>',
     sparkle: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5l1.5 4 4 1.5-4 1.5L8 12.5l-1.5-4-4-1.5 4-1.5L8 1.5z"/><path d="M13 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z" opacity=".7"/></svg>',
   };
@@ -210,19 +209,16 @@
     return urls;
   }
 
+  // Recipe component inside a card: hover shows the item's recipe tree; antiques also jump to their card.
   function renderCompNode(item) {
-    const tr = t();
     const label = primaryName(item);
     const qtyTag = item.qty > 1 ? `<span class="qty-badge">×${item.qty}</span>` : '';
     const cls = item.isAntique ? 'recipe-icon-wrap is-ant' : 'recipe-icon-wrap';
-    const title = item.qty > 1
-      ? tr.unitPriceFmt(label, item.qty, fmtGold(item.unitCost), fmtGold(item.cost))
-      : tr.itemPriceFmt(label, fmtGold(item.cost));
+    const jump = item.isAntique ? ` data-jump-antique="${esc(item.id)}" role="link" tabindex="0"` : '';
     return `
-      <div class="recipe-node" title="${esc(title)}">
+      <div class="recipe-node${item.isAntique ? ' is-link' : ''}" data-pop-item="${esc(item.id)}"${jump}>
         <div class="${cls}">
           <img src="${esc(item.icon)}" alt="${esc(label)}" decoding="async">
-          ${item.isAntique ? '<span class="precursor-dot">↓</span>' : ''}
           ${qtyTag}
         </div>
         <div class="recipe-node-name">${esc(label)}</div>
@@ -250,7 +246,7 @@
 
     if (rec.recipeCost > 0) {
       parts.push(`
-        <div class="recipe-node" title="${esc(tr.scrollTitleFmt(fmtGold(rec.recipeCost)))}">
+        <div class="recipe-node">
           <div class="recipe-icon-wrap is-scroll">
             <img src="${esc(rec.recipeIcon)}" alt="${esc(tr.scroll)}" decoding="async">
           </div>
@@ -265,7 +261,7 @@
         ${chain}
         <div class="recipe-result-group">
           <span class="op-sym">=</span>
-          <div class="recipe-total-box" title="${esc(tr.totalTitleFmt(fmtGold(rec.totalCost)))}">
+          <div class="recipe-total-box">
             <span class="recipe-total-label">${esc(tr.total)}</span>
             <span class="recipe-total-val"><span class="gold-dot"></span>${fmtGold(rec.totalCost)}</span>
           </div>
@@ -403,6 +399,219 @@
     dom.stageBuilt = true;
   }
 
+  // ---------------------------------------------------------------------------
+  // Recipe popover: hovering a recipe component shows its own recipe and what it builds into.
+  // Icons inside the popover are static (no nested hover); Antique icons there jump to their card.
+  // ---------------------------------------------------------------------------
+  const pop = { el: null, anchor: null, showTimer: 0, hideTimer: 0 };
+
+  function antiqueById(id) {
+    if (!state.antById) state.antById = new Map(state.data.antiques.map((a) => [a.id, a]));
+    return state.antById.get(id);
+  }
+
+  function popItemNode(id, qty) {
+    const a = antiqueById(id);
+    const it = a || (state.data.items || {})[id];
+    if (!it) return '';
+    const label = primaryName(it);
+    const unit = a ? a.cost : it.cost;
+    const onPage = a && document.getElementById(`ant-${id}`);
+    const attrs = onPage ? ` data-jump-antique="${esc(id)}" role="link" tabindex="0"` : '';
+    return `
+      <div class="pop-node${a ? ' is-ant' : ''}${onPage ? ' is-link' : ''}"${attrs}>
+        <div class="pop-icon"><img src="${esc(it.icon)}" alt="" decoding="async">${qty > 1 ? `<span class="qty-badge">×${qty}</span>` : ''}</div>
+        <div class="pop-node-name">${esc(label)}</div>
+        <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(unit * (qty || 1))}</div>
+      </div>`;
+  }
+
+  function popScrollNode(cost) {
+    const tr = t();
+    const icon = state.data.antiques[0].recipe.recipeIcon;
+    return `
+      <div class="pop-node">
+        <div class="pop-icon is-scroll"><img src="${esc(icon)}" alt="" decoding="async"></div>
+        <div class="pop-node-name">${esc(tr.scroll)}</div>
+        <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(cost)}</div>
+      </div>`;
+  }
+
+  function buildPopHtml(id) {
+    const tr = t();
+    const a = antiqueById(id);
+    const it = a || (state.data.items || {})[id];
+    if (!it) return '';
+    const plus = '<span class="pop-op">+</span>';
+
+    let recipeHtml = '';
+    if (a) {
+      const parts = a.recipe.slots.map((sl) => (sl.type === 'item'
+        ? popItemNode(sl.item.id, sl.item.qty)
+        : `<div class="pop-choice"><div class="choice-label">${esc(tr.choicePickOne)}</div><div class="pop-choice-row">${sl.options
+            .map((o) => popItemNode(o.id, o.qty))
+            .join('<span class="pop-op">/</span>')}</div></div>`));
+      if (a.recipe.recipeCost > 0) parts.push(popScrollNode(a.recipe.recipeCost));
+      recipeHtml = `<div class="pop-flow">${parts.join(plus)}</div>`;
+    } else if (it.recipe) {
+      const parts = it.recipe.parts.map((pt) => popItemNode(pt.id, pt.qty));
+      if (it.recipe.recipeCost > 0) parts.push(popScrollNode(it.recipe.recipeCost));
+      recipeHtml = `<div class="pop-flow">${parts.join(plus)}</div>`;
+    } else {
+      recipeHtml = `<div class="pop-empty">${esc(tr.popBasic)}</div>`;
+    }
+
+    const targets = [];
+    if (a) {
+      (a.upgradesInto || []).forEach((u) => targets.push(u.id));
+    } else {
+      state.data.antiques.forEach((x) => {
+        const uses = x.recipe.slots.some((sl) => (sl.type === 'item' ? [sl.item] : sl.options).some((o) => o.id === id));
+        if (uses) targets.push(x.id);
+      });
+      (it.upgrades || []).forEach((u) => targets.push(u));
+    }
+    const buildsHtml = targets.length
+      ? `<div class="pop-grid">${targets.map((u) => popItemNode(u, 1)).join('')}</div>`
+      : `<div class="pop-empty">${esc(tr.popNoUpgrade)}</div>`;
+
+    return `
+      <div class="pop-head">
+        <div class="pop-head-icon${a ? ' is-ant' : ''}"><img src="${esc(it.icon)}" alt="" decoding="async"></div>
+        <div class="pop-head-text">
+          <div class="pop-title">${esc(primaryName(it))}</div>
+          <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(it.cost)}</div>
+        </div>
+      </div>
+      <div class="pop-section">
+        <div class="pop-label">${esc(tr.popRecipe)}</div>
+        ${recipeHtml}
+      </div>
+      <div class="pop-section">
+        <div class="pop-label">${esc(tr.popBuildsInto)}</div>
+        ${buildsHtml}
+      </div>`;
+  }
+
+  function positionPop(anchor) {
+    const box = (anchor.querySelector('.recipe-icon-wrap') || anchor).getBoundingClientRect();
+    const p = pop.el;
+    const w = p.offsetWidth;
+    const h = p.offsetHeight;
+    const gap = 8;
+    let top = box.bottom + gap;
+    let placement = 'below';
+    if (top + h > window.innerHeight - gap && box.top - gap - h >= gap) {
+      top = box.top - gap - h;
+      placement = 'above';
+    }
+    top = Math.max(gap, Math.min(top, window.innerHeight - h - gap));
+    const left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, window.innerWidth - w - gap));
+    p.style.left = `${Math.round(left)}px`;
+    p.style.top = `${Math.round(top)}px`;
+    p.dataset.placement = placement;
+  }
+
+  function showPop(anchor) {
+    const html = buildPopHtml(anchor.dataset.popItem);
+    if (!html) return;
+    if (!pop.el) {
+      pop.el = document.createElement('div');
+      pop.el.id = 'item-pop';
+      pop.el.className = 'item-pop';
+      pop.el.setAttribute('role', 'tooltip');
+      document.body.appendChild(pop.el);
+    }
+    pop.anchor = anchor;
+    pop.el.innerHTML = html;
+    pop.el.classList.add('is-open');
+    positionPop(anchor);
+  }
+
+  function hidePop() {
+    clearTimeout(pop.showTimer);
+    clearTimeout(pop.hideTimer);
+    pop.anchor = null;
+    if (pop.el) pop.el.classList.remove('is-open');
+  }
+
+  function jumpToAntique(id) {
+    const card = document.getElementById(`ant-${id}`);
+    if (!card || !el('stage-content').contains(card)) return;
+    hidePop();
+    const bar = el('stage-bar');
+    const offset = stickyMetrics.stageTop + (bar ? bar.offsetHeight : 0) + 12;
+    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+    card.classList.remove('is-flash');
+    void card.offsetWidth;
+    card.classList.add('is-flash');
+    clearTimeout(card._flashTimer);
+    card._flashTimer = setTimeout(() => card.classList.remove('is-flash'), 1600);
+  }
+
+  function bindPopEvents() {
+    const isInPop = (node) => pop.el && pop.el.contains(node);
+    document.addEventListener('pointerover', (ev) => {
+      const anchor = ev.target.closest('[data-pop-item]');
+      if (anchor && !isInPop(anchor)) {
+        clearTimeout(pop.hideTimer);
+        if (pop.anchor === anchor) return;
+        clearTimeout(pop.showTimer);
+        if (ev.pointerType === 'touch') showPop(anchor);
+        else pop.showTimer = setTimeout(() => showPop(anchor), 90);
+      } else if (isInPop(ev.target)) {
+        clearTimeout(pop.hideTimer);
+      }
+    });
+    document.addEventListener('pointerout', (ev) => {
+      // Touch fires pointerout on lift; touch popovers close on an outside tap instead.
+      if (ev.pointerType === 'touch') return;
+      const from = ev.target.closest('[data-pop-item]') || (isInPop(ev.target) ? pop.el : null);
+      if (!from) return;
+      const to = ev.relatedTarget;
+      if (to && (from.contains(to) || isInPop(to) || (pop.anchor && pop.anchor.contains(to)))) return;
+      clearTimeout(pop.showTimer);
+      pop.hideTimer = setTimeout(hidePop, 140);
+    });
+    document.addEventListener('pointerdown', (ev) => {
+      if (!pop.anchor) return;
+      if (isInPop(ev.target) || ev.target.closest('[data-pop-item]')) return;
+      hidePop();
+    });
+    document.addEventListener('focusin', (ev) => {
+      const anchor = ev.target.closest && ev.target.closest('[data-pop-item]');
+      if (anchor && !isInPop(anchor)) showPop(anchor);
+    });
+    document.addEventListener('focusout', (ev) => {
+      if (ev.target.closest && ev.target.closest('[data-pop-item]') && !isInPop(ev.relatedTarget)) hidePop();
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { hidePop(); return; }
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const j = ev.target.closest && ev.target.closest('[data-jump-antique][role="link"]');
+      if (j) { ev.preventDefault(); jumpToAntique(j.dataset.jumpAntique); }
+    });
+    window.addEventListener('scroll', () => { if (pop.anchor) hidePop(); }, { passive: true });
+    window.addEventListener('resize', () => { if (pop.anchor) hidePop(); });
+  }
+
+  // All Antiques shown for a hero: its final Antiques plus every precursor Antique their recipes use, by cost.
+  function heroAntiques(hero) {
+    const byId = new Map(state.data.antiques.map((x) => [x.id, x]));
+    const out = new Map();
+    state.data.antiques
+      .filter((a) => a.tier === 'final' && a.heroes.includes(hero.name))
+      .forEach((a) => {
+        out.set(a.id, a);
+        a.recipe.slots.forEach((sl) => {
+          (sl.type === 'item' ? [sl.item] : sl.options).forEach((it) => {
+            if (it.isAntique && byId.has(it.id)) out.set(it.id, byId.get(it.id));
+          });
+        });
+      });
+    return [...out.values()].sort((x, y) => y.cost - x.cost);
+  }
+
   function getOrBuildPanel(hero, subtab) {
     const key = `${state.lang}:${hero.id}:${subtab}`;
     if (dom.panelCache.has(key)) return dom.panelCache.get(key);
@@ -416,76 +625,40 @@
     if (subtab === 'antiques') {
       root.className = 'antiques-list';
       emptyEl.textContent = tr.emptyAntiques;
-      const byId = new Map(state.data.antiques.map((x) => [x.id, x]));
-      const heroFinals = state.data.antiques.filter((a) => a.tier === 'final' && a.heroes.includes(hero.name));
-
-      heroFinals.forEach((a) => {
-        // Find any low-tier precursor antiques referenced in this antique's recipe
-        const precursorIds = [];
-        a.recipe.slots.forEach((sl) => {
-          if (sl.type === 'item' && sl.item.isAntique && byId.has(sl.item.id)) {
-            precursorIds.push(sl.item.id);
-          } else if (sl.type === 'choice') {
-            sl.options.forEach((opt) => {
-              if (opt.isAntique && byId.has(opt.id)) precursorIds.push(opt.id);
-            });
-          }
-        });
-        const precursors = precursorIds.map((pid) => byId.get(pid));
-        const hasChildren = precursors.length > 0;
-
-        const group = document.createElement('div');
-        group.className = hasChildren ? 'ant-group has-children' : 'ant-group';
-        group.dataset.filterKey = hasChildren ? 'nested' : 'direct';
-
+      const list = heroAntiques(hero);
+      const onPage = new Set(list.map((x) => x.id));
+      list.forEach((a) => {
+        const isPrecursor = a.tier !== 'final';
         const effectText = state.lang === 'en' ? a.effectEn : a.effect;
-        const childrenHtml = hasChildren
-          ? `<div class="ant-children">${precursors
-              .map((child) => {
-                const cEffect = state.lang === 'en' ? child.effectEn : child.effect;
-                const otherTargets = (child.upgradesInto || []).filter((u) => u.id !== a.id);
-                const sharedHtml = otherTargets.length
-                  ? `<div class="shared-precursor-note">${esc(tr.sharedAlsoBuilds(otherTargets.map((u) => primaryName(u)).join(' / ')))}</div>`
-                  : '';
-                return `
-                  <div class="ant-child-wrap">
-                    <article class="ant-child-card">
-                      <div>
-                        <div class="child-rel-tag">${esc(tr.precursorRel)}</div>
-                        <div class="ant-head">
-                          <div class="item-icon"><img src="${esc(child.icon)}" alt="${esc(primaryName(child))}" decoding="async"></div>
-                          <div>
-                            <div class="item-title">${esc(primaryName(child))}</div>
-                          </div>
-                        </div>
-                        ${sharedHtml}
-                      </div>
-                      <div>${renderRecipeFlow(child.recipe)}</div>
-                      <div class="effect-box">${formatEffect(cEffect)}</div>
-                    </article>
-                  </div>`;
-              })
+        const badge = isPrecursor
+          ? `<span class="pill inter">${UI_SVGS.tier}${esc(tr.badgePrecursor)}</span>`
+          : `<span class="pill ach">${UI_SVGS.trophy}${esc(tr.badgeAch)}</span>`;
+        const buildsHtml = isPrecursor && (a.upgradesInto || []).length
+          ? `<div class="ant-builds"><span class="ant-builds-label">${esc(tr.precursorBuilds)}</span>${a.upgradesInto
+              .map((u) => (onPage.has(u.id)
+                ? `<button type="button" class="ant-builds-chip" data-jump-antique="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</button>`
+                : `<span class="ant-builds-chip is-static"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</span>`))
               .join('')}</div>`
           : '';
-
-        group.innerHTML = `
-          <article class="ant-card final">
-            <div>
-              <div class="ant-head">
-                <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
-                <div>
-                  <div class="item-title">${esc(primaryName(a))}</div>
-                  <div class="tag-line"><span class="pill ach">${UI_SVGS.trophy}${esc(tr.badgeAch)}</span></div>
-                </div>
+        const card = document.createElement('article');
+        card.className = isPrecursor ? 'ant-card precursor' : 'ant-card final';
+        card.id = `ant-${a.id}`;
+        card.dataset.filterKey = 'all';
+        card.innerHTML = `
+          <div>
+            <div class="ant-head">
+              <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
+              <div>
+                <div class="item-title">${esc(primaryName(a))}</div>
+                <div class="tag-line">${badge}</div>
               </div>
             </div>
-            <div>${renderRecipeFlow(a.recipe)}</div>
-            <div class="effect-box">${formatEffect(effectText)}</div>
-          </article>
-          ${childrenHtml}`;
-
-        cards.push(group);
-        root.appendChild(group);
+            ${buildsHtml}
+          </div>
+          <div>${renderRecipeFlow(a.recipe)}</div>
+          <div class="effect-box">${formatEffect(effectText)}</div>`;
+        cards.push(card);
+        root.appendChild(card);
       });
       root.appendChild(emptyEl);
     } else if (subtab === 'augments') {
@@ -620,7 +793,7 @@
     dom.tabSimLabel.textContent = tr.tabSimulator;
     dom.backTopBtn.textContent = tr.backHeroes;
 
-    const heroFinals = state.data.antiques.filter((a) => a.tier === 'final' && a.heroes.includes(hero.name));
+    const heroAnts = heroAntiques(hero);
     const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
 
     const svSpec = heroSvs.filter((s) => s.kind === 'specific').length;
@@ -630,7 +803,7 @@
     const heroSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
     const augTotal = heroSkills.reduce((acc, sk) => acc + sk.augments.length, 0);
 
-    dom.tabAntCount.textContent = String(heroFinals.length);
+    dom.tabAntCount.textContent = String(heroAnts.length);
     dom.tabSvCount.textContent = String(heroSvs.length);
     dom.tabAugCount.textContent = String(augTotal);
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
@@ -659,6 +832,7 @@
   }
 
   function renderStage() {
+    hidePop();
     const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId) || state.data.heroes[0];
     if (!hero) return;
 
@@ -706,6 +880,11 @@
 
   function bindEvents() {
     document.addEventListener('click', (ev) => {
+      const jump = ev.target.closest('[data-jump-antique]');
+      if (jump) {
+        jumpToAntique(jump.dataset.jumpAntique);
+        return;
+      }
       const langBtn = ev.target.closest('[data-lang]');
       if (langBtn) {
         setLang(langBtn.dataset.lang);
@@ -799,6 +978,7 @@
   async function init() {
     applyStaticChromeLanguage();
     bindEvents();
+    bindPopEvents();
     try {
       const res = await fetch(DATA_URL);
       state.data = await res.json();
