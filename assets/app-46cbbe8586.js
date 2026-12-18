@@ -9,8 +9,6 @@
       docTitle: '迷乱奇境速查 · 英雄古董、纪念品与技能强化',
       brandTitle: '迷乱奇境速查',
       patchBadge: '7.42a 版本',
-      searchPlaceholder: '筛选英雄…',
-      searchClearAria: '清除',
       rosterAria: '选择英雄',
       noHero: '没有匹配的英雄',
       loading: '正在加载英雄与物品图标…',
@@ -58,8 +56,6 @@
       docTitle: 'DOTA 2 Midway of Madness · Antiques & Souvenirs',
       brandTitle: 'DOTA 2 Midway of Madness',
       patchBadge: 'Patch 7.42a',
-      searchPlaceholder: 'Filter hero…',
-      searchClearAria: 'Clear',
       rosterAria: 'Select hero',
       noHero: 'No matching heroes',
       loading: 'Loading hero portraits and item icons…',
@@ -118,7 +114,6 @@
   const state = {
     data: null,
     lang: detectInitialLang(),
-    heroQuery: '',
     selectedHeroId: 'legion-commander',
     subtab: 'antiques',
     antFilter: 'all',
@@ -127,7 +122,6 @@
 
   const dom = {
     heroTiles: new Map(),   // heroId -> { btn, nameEl, imgEl, hero }
-    heroEmpty: null,
     stageBuilt: false,
     stagePortrait: null,
     stageName: null,
@@ -272,8 +266,6 @@
     document.title = tr.docTitle;
     el('brand-title').textContent = tr.brandTitle;
     el('patch-pill').textContent = tr.patchBadge;
-    el('hero-search-input').placeholder = tr.searchPlaceholder;
-    el('hero-search-clear').setAttribute('aria-label', tr.searchClearAria);
     el('hero-roster').setAttribute('aria-label', tr.rosterAria);
     const ft = el('site-footer');
     if (ft) {
@@ -319,37 +311,18 @@
       frag.appendChild(btn);
     });
 
-    const empty = document.createElement('div');
-    empty.className = 'empty-box is-hidden';
-    empty.style.gridColumn = '1 / -1';
-    empty.style.margin = '0';
-    dom.heroEmpty = empty;
-    frag.appendChild(empty);
-
     roster.replaceChildren(frag);
   }
 
   function updateHeroRosterState() {
     const tr = t();
-    const q = state.heroQuery.trim().toLowerCase();
-    el('hero-search-clear').classList.toggle('show', Boolean(state.heroQuery));
-
-    let visibleCount = 0;
     dom.heroTiles.forEach(({ btn, nameEl, imgEl, hero }, hid) => {
       const label = primaryName(hero);
       if (nameEl.textContent !== label) nameEl.textContent = label;
       imgEl.alt = label;
       btn.title = tr.heroTitleFmt(hero);
-
-      const matches = !q || btn.dataset.search.includes(q);
-      btn.classList.toggle('is-hidden', !matches);
       btn.classList.toggle('active', hid === state.selectedHeroId);
-      if (matches) visibleCount += 1;
     });
-    if (dom.heroEmpty) {
-      dom.heroEmpty.textContent = tr.noHero;
-      dom.heroEmpty.classList.toggle('is-hidden', visibleCount > 0);
-    }
   }
 
   function buildStageBarOnce() {
@@ -363,20 +336,6 @@
         </div>
       </div>
       <div class="stage-controls">
-        <div class="subtab-group" role="tablist">
-          <button type="button" class="subtab-btn" data-subtab="antiques" id="tab-ant-btn">
-            <span id="tab-ant-label"></span> <span class="subtab-num" id="tab-ant-count">0</span>
-          </button>
-          <button type="button" class="subtab-btn" data-subtab="souvenirs" id="tab-sv-btn">
-            <span id="tab-sv-label"></span> <span class="subtab-num" id="tab-sv-count">0</span>
-          </button>
-          <button type="button" class="subtab-btn" data-subtab="augments" id="tab-aug-btn">
-            <span id="tab-aug-label"></span> <span class="subtab-num" id="tab-aug-count">0</span>
-          </button>
-          <button type="button" class="subtab-btn" data-subtab="simulator" id="tab-sim-btn">
-            <span id="tab-sim-label"></span>
-          </button>
-        </div>
         <div class="mini-chips" id="ant-chip-group">
           <button type="button" class="mini-chip" data-ant-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
           <button type="button" class="mini-chip" data-ant-filter="nested"><span data-chip-label></span> <span data-chip-count>0</span></button>
@@ -796,15 +755,7 @@
       }
     });
 
-    el('hero-search-input').addEventListener('input', (ev) => {
-      state.heroQuery = ev.target.value;
-      updateHeroRosterState();
-    });
-    el('hero-search-clear').addEventListener('click', () => {
-      state.heroQuery = '';
-      el('hero-search-input').value = '';
-      updateHeroRosterState();
-    });
+
   }
 
   function setupStickyObserver() {
