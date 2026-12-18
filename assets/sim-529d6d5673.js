@@ -389,6 +389,7 @@
       return;
     }
 
+    if (window.__hideItemPop) window.__hideItemPop();
     const res = evaluateBuild(hero, lookupData, build, lang);
     const heroSkills = (lookupData.skillAugments && lookupData.skillAugments[hero.id]) || [];
     const supportById = new Map(simData.supportAugments.map((x) => [x.id, x]));
@@ -411,7 +412,7 @@
         const meta = res.slotMeta[idx];
         const filled = slot.sockets.filter(Boolean).length;
         return `
-          <button type="button" class="sim-inv-slot filled ${isSelected ? 'selected' : ''}" data-sim-slot="${idx}" title="${esc(iName(meta.item))}">
+          <button type="button" class="sim-inv-slot filled ${isSelected ? 'selected' : ''}" data-sim-slot="${idx}" data-pop-item="${esc(meta.item.id)}">
             <div class="sim-inv-icon"><img src="${esc(meta.item.icon)}" alt="${esc(iName(meta.item))}"></div>
             <div class="sim-inv-name">${esc(iName(meta.item))}</div>
             <div class="sim-inv-dots">${filled}/${slot.socketCount}${esc(tr.socketUnit)}</div>
@@ -421,12 +422,12 @@
 
     const aghsColHtml = `
       <div class="sim-aghs-col">
-        <button type="button" class="sim-aghs-slot ${build.scepter ? 'active' : ''}" data-sim-toggle-scepter="1" title="${esc(tr.scepter)}">
+        <button type="button" class="sim-aghs-slot ${build.scepter ? 'active' : ''}" data-sim-toggle-scepter="1" data-pop-item="item_ultimate_scepter">
           <div class="sim-aghs-icon"><img src="${esc(simData.scepterIcon)}" alt="${esc(tr.scepter)}"></div>
           <span class="sim-aghs-lbl">${esc(tr.scepterShort)}</span>
           <span class="sim-aghs-check">${build.scepter ? '✓' : ''}</span>
         </button>
-        <button type="button" class="sim-aghs-slot shard ${build.shard ? 'active' : ''}" data-sim-toggle-shard="1" title="${esc(tr.shard)}">
+        <button type="button" class="sim-aghs-slot shard ${build.shard ? 'active' : ''}" data-sim-toggle-shard="1" data-pop-item="item_aghanims_shard">
           <div class="sim-aghs-icon"><img src="${esc(simData.shardIcon)}" alt="${esc(tr.shard)}"></div>
           <span class="sim-aghs-lbl">${esc(tr.shardShort)}</span>
           <span class="sim-aghs-check">${build.shard ? '✓' : ''}</span>
@@ -450,7 +451,7 @@
           if (it.mods && it.mods.cdrPct) badges.push(`CD -${it.mods.cdrPct}%`);
           if (it.mods && it.mods.castRange) badges.push(`+${it.mods.castRange}`);
           return `
-            <button type="button" class="sim-pick-item" data-sim-pick-item="${esc(it.id)}">
+            <button type="button" class="sim-pick-item" data-sim-pick-item="${esc(it.id)}" data-pop-item="${esc(it.id)}">
               <img src="${esc(it.icon)}" alt="${esc(iName(it))}">
               <div class="sim-pick-info">
                 <div class="sim-pick-name">${esc(iName(it))}</div>
@@ -634,7 +635,7 @@
       workbenchHtml = `
         <div class="sim-workbench">
           <div class="sim-wb-head">
-            <div class="sim-wb-item">
+            <div class="sim-wb-item" data-pop-item="${esc(item.id)}">
               <img src="${esc(item.icon)}" alt="${esc(iName(item))}">
               <div>
                 <div class="item-title">${esc(iName(item))}</div>
