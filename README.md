@@ -23,3 +23,7 @@ Cross-verified from Valve's Dota 2 client data tracked in `SteamDatabase/GameTra
 ```bash
 python3 -m http.server 8080
 ```
+
+## Disclaimer
+
+Unofficial non-commercial fan reference tool, not affiliated with or endorsed by Valve Corporation. Dota 2 and all related imagery, icons, and names are copyright Valve Corporation. Data is compiled strictly from public sources (`SteamDatabase/GameTracking-Dota2`, official `dota2.com` public datafeed, Steam static CDN, and `dota2-event-guide.momen.vip`).
