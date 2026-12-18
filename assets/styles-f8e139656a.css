@@ -950,3 +950,41 @@ body {
 @media (max-width: 640px) {
   .augments-grid { grid-template-columns: 1fr; }
 }
+/* Inline Souvenir Augments inside Souvenir cards */
+.sv-aug-section {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(181, 148, 250, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sv-aug-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #d4beff;
+}
+.sv-aug-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.sv-aug-legend .t2 { color: #8cc9ff; }
+.sv-aug-legend .t3 { color: #ffe08a; }
+.sv-aug-item {
+  background: rgba(11, 10, 18, 0.72);
+  border: 1px solid rgba(181, 148, 250, 0.16);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sv-aug-item .aug-stat-label { font-size: 12px; }
+.sv-aug-item .tier-pill { font-size: 11.5px; padding: 1px 6px; min-width: 32px; }

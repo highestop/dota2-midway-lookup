@@ -1,6 +1,6 @@
 # Dota 2: Midway of Madness
 
-Hero-first visual lookup for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Pick any hero portrait to switch between craftable Antiques (with icon-based recipes, component gold prices, and totals) and eligible Souvenirs.
+Hero-first visual lookup for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Pick any hero portrait to switch between craftable Antiques, eligible Souvenirs (with dedicated Souvenir Augments), and Hero Skill Augments — available in both Chinese and English.
 
 **Live site:** https://highestop.github.io/dota2-midway-of-madness/
 
@@ -8,14 +8,15 @@ Hero-first visual lookup for **Dota 2 Dark Carnival: Midway of Madness** (Patch 
 
 ## Highlights
 
-- **Single Hero-First Entry**: All `31` playable heroes displayed as a compact portrait roster with instant search.
-- **Per-Hero Antiques & Souvenirs Tabs**: Selecting a hero switches cleanly between their craftable Antiques and eligible Souvenirs.
-- **Visual Recipe Equations**: Every Antique displays component icons, individual gold prices, scroll cost, and total gold cost (`component + ... + scroll = total`), plus visual upgrade targets for intermediate Antiques.
-- **Bundled Static Assets**: All `31` hero portraits, `52` recipe component/scroll icons, and `217` Antique/Souvenir icons are bundled locally for fast loading on GitHub Pages.
+- **Single Hero-First Entry**: All `31` playable heroes displayed as a compact portrait roster with instant Chinese/English filtering and a pinned hero & filter bar while scrolling.
+- **Visual Antique Recipes & Nested Precursors**: Every Antique shows component icons, individual gold prices, scroll cost, and total cost (`component + ... + scroll = total`), with precursor low-tier Antiques nested directly beneath their parent Antiques.
+- **Souvenirs & Dedicated Souvenir Augments**: All `184` active Souvenirs paired with their Rare/Legendary Souvenir Augments inline.
+- **Hero Skill Augments**: All `555` ability Augments across `183` hero skills with official skill icons and color-coded 4-tier rarity values (`Common`, `Uncommon`, `Rare`, `Legendary`).
+- **Full Bilingual (`中文 / EN`) Support**: Instant switcher backed by official Valve Patch `7.42a` localization and bundled static icons for zero-flicker browsing on GitHub Pages.
 
 ## Data sources
 
-Cross-verified from Valve's Dota 2 client data tracked in `SteamDatabase/GameTracking-Dota2` (Patch `7.42a`) and community compendium data.
+Cross-verified from Valve's Dota 2 client data tracked in `SteamDatabase/GameTracking-Dota2` (Patch `7.42a`), official Dota 2 localization datafeed, and community compendium data.
 
 ## Local preview
 

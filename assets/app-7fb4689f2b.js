@@ -20,6 +20,7 @@
       rarities: ['普通', '罕见', '稀有', '传说'],
       augCountFmt: (n) => `${n} 条`,
       emptyAugments: '暂无技能强化词条',
+      svAugTitle: '✨ 专属强化',
       all: '全部',
       antHasPrecursor: '↳ 含低级古董',
       antDirect: '⚡ 直接合成',
@@ -60,6 +61,7 @@
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
       augCountFmt: (n) => `${n}`,
       emptyAugments: 'No skill augments found',
+      svAugTitle: '✨ Souvenir Augments',
       all: 'All',
       antHasPrecursor: '↳ With Precursor',
       antDirect: '⚡ Direct Craft',
@@ -557,7 +559,22 @@
             </div>
           </div>
           ${vals}
-          <div class="effect-box">${formatEffect(effectText)}</div>`;
+          <div class="effect-box">${formatEffect(effectText)}</div>
+          ${(sv.augments && sv.augments.length) ? `
+            <div class="sv-aug-section">
+              <div class="sv-aug-head">
+                <span>${esc(tr.svAugTitle)}</span>
+                <span class="sv-aug-legend"><span class="t2">${esc(tr.rarities[2])}</span> / <span class="t3">${esc(tr.rarities[3])}</span></span>
+              </div>
+              ${sv.augments.map((aug) => `
+                <div class="sv-aug-item">
+                  ${aug.stats.map((st) => {
+                    const lbl = state.lang === 'en' ? st.labelEn : st.label;
+                    const pills = st.tiers.map((val, idx) => val ? `<span class="tier-pill t${idx}" title="${esc(tr.rarities[idx] || '')}">${esc(val)}</span>` : '').join('');
+                    return `<div class="aug-stat-row"><span class="aug-stat-label">${esc(lbl)}</span><div class="tier-pills">${pills}</div></div>`;
+                  }).join('')}
+                </div>`).join('')}
+            </div>` : ''}`;
         cards.push(art);
         root.appendChild(art);
       });
