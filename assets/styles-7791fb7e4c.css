@@ -1025,6 +1025,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 28px;
   margin-bottom: 9px;
 }
 .sim-panel-title {

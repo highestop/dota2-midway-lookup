@@ -9,8 +9,6 @@
       scepterShort: 'A 杖',
       shard: '阿哈利姆魔晶',
       shardShort: '魔晶',
-      stackMult: '全部叠乘',
-      stackAdd: '词条先加算',
       resetBtn: '清空',
       invTitle: '6 格装备栏',
       emptySlot: '点击选装',
@@ -47,8 +45,6 @@
       scepterShort: 'Scepter',
       shard: "Aghanim's Shard",
       shardShort: 'Shard',
-      stackMult: 'Multiplicative',
-      stackAdd: 'Additive Augs',
       resetBtn: 'Reset',
       invTitle: '6-Slot Inventory',
       emptySlot: 'Add Item',
@@ -103,7 +99,6 @@
       buildsByHero.set(heroId, {
         scepter: false,
         shard: false,
-        stackMode: 'mult',
         slots: [null, null, null, null, null, null],
         activeSlot: 0,
         pickerSlot: null,
@@ -310,17 +305,11 @@
           cdParts.push(`× (1 - ${fmtNum(src.pct)}% ${src.name})`);
         });
         if (sm.cdrPcts.length) {
-          if (build.stackMode === 'add_augs') {
-            const sumPct = Math.min(90, sm.cdrPcts.reduce((acc, x) => acc + x.pct, 0));
-            finalCd *= Math.max(0.05, 1 - sumPct / 100);
-            cdParts.push(`× (1 - ${fmtNum(sumPct)}% [${sm.cdrPcts.length}×])`);
-          } else {
-            sm.cdrPcts.forEach((x) => {
-              const clamped = Math.min(85, x.pct);
-              finalCd *= Math.max(0.05, 1 - clamped / 100);
-              cdParts.push(`× (1 - ${fmtNum(clamped)}%${x.mult > 1 ? `[×${fmtNum(x.mult, 2)}]` : ''})`);
-            });
-          }
+          sm.cdrPcts.forEach((x) => {
+            const clamped = Math.min(85, x.pct);
+            finalCd *= Math.max(0.05, 1 - clamped / 100);
+            cdParts.push(`× (1 - ${fmtNum(clamped)}%${x.mult > 1 ? `[×${fmtNum(x.mult, 2)}]` : ''})`);
+          });
         }
       }
 
@@ -330,12 +319,7 @@
         if (build.scepter && base.scepter && base.scepter.AbilityManaCost) finalMana = Math.max(0, finalMana + (parseFloat(base.scepter.AbilityManaCost) || 0));
         if (build.shard && base.shard && base.shard.AbilityManaCost) finalMana = Math.max(0, finalMana + (parseFloat(base.shard.AbilityManaCost) || 0));
         if (totalManaCostRed > 0) finalMana *= (1 - totalManaCostRed / 100);
-        if (build.stackMode === 'add_augs') {
-          const sumM = Math.min(85, sm.manaPcts.reduce((a, x) => a + x.pct, 0));
-          finalMana *= (1 - sumM / 100);
-        } else {
-          sm.manaPcts.forEach((x) => { finalMana *= Math.max(0.1, 1 - x.pct / 100); });
-        }
+        sm.manaPcts.forEach((x) => { finalMana *= Math.max(0.1, 1 - x.pct / 100); });
       }
 
       const rawBaseRange = evalArray(base.castRanges, baseLvl);
@@ -754,10 +738,6 @@
           <section class="sim-right-col">
             <div class="sim-col-head">
               <span class="sim-panel-title">${esc(tr.skillsTitle)}</span>
-              <div class="sim-head-btns">
-                <button type="button" class="mini-chip ${build.stackMode === 'mult' ? 'active' : ''}" data-sim-stack="mult">${esc(tr.stackMult)}</button>
-                <button type="button" class="mini-chip ${build.stackMode === 'add_augs' ? 'active' : ''}" data-sim-stack="add_augs">${esc(tr.stackAdd)}</button>
-              </div>
             </div>
             ${!hasAny ? `<div class="sim-hint-banner">${esc(tr.noChangesHint)}</div>` : ''}
             <div class="sim-skills-grid">${skillCardsHtml}</div>
@@ -797,12 +777,6 @@
         build.pickerSlot = null;
         build.augPickerSocket = null;
         build.activeSlot = 0;
-        renderSimulator(container, c);
-        return;
-      }
-      const stackBtn = ev.target.closest('[data-sim-stack]');
-      if (stackBtn) {
-        build.stackMode = stackBtn.dataset.simStack;
         renderSimulator(container, c);
         return;
       }
