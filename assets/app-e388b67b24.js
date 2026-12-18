@@ -9,6 +9,8 @@
       docTitle: '迷乱奇境速查 · 英雄古董、纪念品与技能强化',
       brandTitle: '迷乱奇境速查',
       patchBadge: '7.42a 版本',
+      buildBadge: (m) => `数据 ${m.buildDate} · #${m.build}`,
+      buildTitle: (m) => `游戏数据对应客户端构建 ${m.build}（${m.buildDate} 更新），点击查看该次更新记录`,
       rosterAria: '选择英雄',
       noHero: '没有匹配的英雄',
       loading: '正在加载英雄与物品图标…',
@@ -50,6 +52,8 @@
       docTitle: 'DOTA 2 Midway of Madness · Antiques & Souvenirs',
       brandTitle: 'DOTA 2 Midway of Madness',
       patchBadge: 'Patch 7.42a',
+      buildBadge: (m) => `Data ${m.buildDate} · #${m.build}`,
+      buildTitle: (m) => `Game data matches client build ${m.build} (updated ${m.buildDate}). Click to view that update.`,
       rosterAria: 'Select hero',
       noHero: 'No matching heroes',
       loading: 'Loading hero portraits and item icons…',
@@ -262,12 +266,25 @@
       </div>`;
   }
 
+  // Data build tag: client build number + date, linking to the tracked game-file update it was taken from.
+  function renderBuildPill() {
+    const pill = el('build-pill');
+    const m = state.data && state.data.meta;
+    if (!pill || !m || !m.build) return;
+    const tr = t();
+    pill.textContent = tr.buildBadge(m);
+    pill.title = tr.buildTitle(m);
+    pill.href = m.buildUrl;
+    pill.hidden = false;
+  }
+
   function applyStaticChromeLanguage() {
     const tr = t();
     document.documentElement.lang = tr.htmlLang;
     document.title = tr.docTitle;
     el('brand-title').textContent = tr.brandTitle;
     el('patch-pill').textContent = tr.patchBadge;
+    renderBuildPill();
     el('hero-roster').setAttribute('aria-label', tr.rosterAria);
     const ft = el('site-footer');
     if (ft) {
@@ -966,6 +983,7 @@
     try {
       const res = await fetch(DATA_URL);
       state.data = await res.json();
+      renderBuildPill();
       readHash();
       buildHeroRosterOnce();
       updateHeroRosterState();
