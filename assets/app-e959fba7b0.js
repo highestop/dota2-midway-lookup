@@ -2,36 +2,123 @@
   'use strict';
 
   const DATA_URL = window.__CODEX_DATA_URL__;
-  const state = {
-    data: null,
-    heroQuery: '',
-    selectedHeroId: 'legion-commander',
-    subtab: 'antiques', // antiques | souvenirs
-    antFilter: 'all',   // all | final | intermediate
-    svFilter: 'all',    // all | specific | hybrid | flex
+
+  const I18N = {
+    zh: {
+      htmlLang: 'zh-CN',
+      docTitle: 'DOTA 2 迷乱奇境速查 · 英雄古董与纪念品',
+      brandTitle: 'DOTA 2 迷乱奇境速查',
+      searchPlaceholder: '筛选英雄（中/英）…',
+      searchClearAria: '清除',
+      rosterAria: '选择英雄',
+      noHero: '没有匹配的英雄',
+      loading: '正在加载英雄与物品图标…',
+      loadError: '数据加载失败：',
+      tabAntiques: '🏺 古董',
+      tabSouvenirs: '🎭 纪念品',
+      all: '全部',
+      antFinal: '🏆 终极',
+      antInter: '⬆ 前置',
+      svSpecific: '⭐ 专属',
+      svHybrid: '👥 共享',
+      svFlex: '🌐 通用',
+      svKindLabel: { specific: '专属', hybrid: '共享', flex: '通用' },
+      backHeroes: '↑ 换英雄',
+      badgeAch: '🏆 成就古董',
+      badgeInter: '⬆ 进阶前置',
+      choicePickOne: '三选一',
+      scroll: '卷轴',
+      total: '总价',
+      emptyAntiques: '该分类下暂无古董',
+      emptySouvenirs: '该分类下暂无纪念品',
+      goldUnit: '金',
+      unitPriceFmt: (name, qty, unit, total) => `${name} ×${qty}（单价 ${unit}，共 ${total} 金）`,
+      itemPriceFmt: (name, cost) => `${name}（${cost} 金）`,
+      scrollTitleFmt: (cost) => `卷轴（${cost} 金）`,
+      totalTitleFmt: (cost) => `合成总价 ${cost} 金`,
+      heroTitleFmt: (h) => `${h.name} (${h.nameEn}) · 古董 ${h.antiqueCount} / 纪念品 ${h.souvenirCount}`,
+    },
+    en: {
+      htmlLang: 'en',
+      docTitle: 'DOTA 2 Midway of Madness · Antiques & Souvenirs',
+      brandTitle: 'DOTA 2 Midway of Madness',
+      searchPlaceholder: 'Filter hero (EN / ZH)…',
+      searchClearAria: 'Clear',
+      rosterAria: 'Select hero',
+      noHero: 'No matching heroes',
+      loading: 'Loading hero portraits and item icons…',
+      loadError: 'Failed to load data: ',
+      tabAntiques: '🏺 Antiques',
+      tabSouvenirs: '🎭 Souvenirs',
+      all: 'All',
+      antFinal: '🏆 Final',
+      antInter: '⬆ Precursor',
+      svSpecific: '⭐ Hero',
+      svHybrid: '👥 Shared',
+      svFlex: '🌐 Flex',
+      svKindLabel: { specific: 'Hero', hybrid: 'Shared', flex: 'Flex' },
+      backHeroes: '↑ Heroes',
+      badgeAch: '🏆 Achievement',
+      badgeInter: '⬆ Precursor',
+      choicePickOne: 'Pick 1',
+      scroll: 'Recipe',
+      total: 'Total',
+      emptyAntiques: 'No Antiques in this filter',
+      emptySouvenirs: 'No Souvenirs in this filter',
+      goldUnit: 'g',
+      unitPriceFmt: (name, qty, unit, total) => `${name} ×${qty} (${unit}g each, ${total}g total)`,
+      itemPriceFmt: (name, cost) => `${name} (${cost}g)`,
+      scrollTitleFmt: (cost) => `Recipe (${cost}g)`,
+      totalTitleFmt: (cost) => `Total Cost: ${cost}g`,
+      heroTitleFmt: (h) => `${h.nameEn} (${h.name}) · ${h.antiqueCount} Antiques / ${h.souvenirCount} Souvenirs`,
+    },
   };
 
-  // Persistent DOM references to avoid tearing down and re-decoding images
+  function detectInitialLang() {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const q = (sp.get('lang') || '').toLowerCase();
+      if (q === 'en' || q === 'zh') return q;
+      const saved = window.localStorage.getItem('midway_lang');
+      if (saved === 'en' || saved === 'zh') return saved;
+    } catch (_) {}
+    return 'zh';
+  }
+
+  const state = {
+    data: null,
+    lang: detectInitialLang(),
+    heroQuery: '',
+    selectedHeroId: 'legion-commander',
+    subtab: 'antiques',
+    antFilter: 'all',
+    svFilter: 'all',
+  };
+
   const dom = {
-    heroTiles: new Map(),   // heroId -> HTMLButtonElement
+    heroTiles: new Map(),   // heroId -> { btn, nameEl, imgEl, hero }
     heroEmpty: null,
     stageBuilt: false,
     stagePortrait: null,
     stageName: null,
-    stageNameEn: null,
+    stageNameSub: null,
     tabAntBtn: null,
+    tabAntLabel: null,
     tabAntCount: null,
     tabSvBtn: null,
+    tabSvLabel: null,
     tabSvCount: null,
     antChipGroup: null,
     svChipGroup: null,
-    antChips: new Map(),    // filterKey -> { btn, countEl }
-    svChips: new Map(),     // filterKey -> { btn, countEl }
-    panelCache: new Map(),  // `${heroId}:${subtab}` -> { root, cards, emptyEl }
+    antChips: new Map(),    // filterKey -> { btn, labelEl, countEl }
+    svChips: new Map(),     // filterKey -> { btn, labelEl, countEl }
+    backTopBtn: null,
+    panelCache: new Map(),  // `${lang}:${heroId}:${subtab}` -> { root, cards, emptyEl }
   };
 
   const preloadedUrls = new Set();
   const el = (id) => document.getElementById(id);
+  const t = () => I18N[state.lang] || I18N.zh;
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -46,7 +133,18 @@
   }
 
   function formatEffect(text) {
-    return esc(text || '').replace(/(【[^】]+】)/g, '<span class="effect-tag">$1</span>');
+    const safe = esc(text || '');
+    return state.lang === 'zh'
+      ? safe.replace(/(【[^】]+】)/g, '<span class="effect-tag">$1</span>')
+      : safe.replace(/(\[[^\]]+\])/g, '<span class="effect-tag">$1</span>');
+  }
+
+  function primaryName(item) {
+    return state.lang === 'en' ? item.nameEn : item.name;
+  }
+
+  function secondaryName(item) {
+    return state.lang === 'en' ? item.name : item.nameEn;
   }
 
   function preloadUrls(urls) {
@@ -67,29 +165,32 @@
         if (sl.type === 'item') urls.push(sl.item.icon);
         else sl.options.forEach((opt) => urls.push(opt.icon));
       });
-      (a.upgradesInto || []).forEach((t) => urls.push(t.icon));
+      (a.upgradesInto || []).forEach((u) => urls.push(u.icon));
     });
     return urls;
   }
 
   function renderCompNode(item) {
+    const tr = t();
+    const label = primaryName(item);
     const qtyTag = item.qty > 1 ? `<span class="qty-badge">×${item.qty}</span>` : '';
     const cls = item.isAntique ? 'recipe-icon-wrap is-ant' : 'recipe-icon-wrap';
     const title = item.qty > 1
-      ? `${item.name} ×${item.qty}（单价 ${fmtGold(item.unitCost)}，共 ${fmtGold(item.cost)} 金）`
-      : `${item.name}（${fmtGold(item.cost)} 金）`;
+      ? tr.unitPriceFmt(label, item.qty, fmtGold(item.unitCost), fmtGold(item.cost))
+      : tr.itemPriceFmt(label, fmtGold(item.cost));
     return `
       <div class="recipe-node" title="${esc(title)}">
         <div class="${cls}">
-          <img src="${esc(item.icon)}" alt="${esc(item.name)}" decoding="async">
+          <img src="${esc(item.icon)}" alt="${esc(label)}" decoding="async">
           ${qtyTag}
         </div>
-        <div class="recipe-node-name">${esc(item.name)}</div>
+        <div class="recipe-node-name">${esc(label)}</div>
         <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(item.cost)}</div>
       </div>`;
   }
 
   function renderRecipeFlow(rec) {
+    const tr = t();
     const parts = [];
     rec.slots.forEach((slot) => {
       if (slot.type === 'item') {
@@ -100,7 +201,7 @@
           .join('<span class="choice-slash">/</span>');
         parts.push(`
           <div class="choice-group">
-            <div class="choice-label">三选一</div>
+            <div class="choice-label">${esc(tr.choicePickOne)}</div>
             <div class="choice-row">${optsHtml}</div>
           </div>`);
       }
@@ -108,11 +209,11 @@
 
     if (rec.recipeCost > 0) {
       parts.push(`
-        <div class="recipe-node" title="卷轴（${fmtGold(rec.recipeCost)} 金）">
+        <div class="recipe-node" title="${esc(tr.scrollTitleFmt(fmtGold(rec.recipeCost)))}">
           <div class="recipe-icon-wrap is-scroll">
-            <img src="${esc(rec.recipeIcon)}" alt="卷轴" decoding="async">
+            <img src="${esc(rec.recipeIcon)}" alt="${esc(tr.scroll)}" decoding="async">
           </div>
-          <div class="recipe-node-name">卷轴</div>
+          <div class="recipe-node-name">${esc(tr.scroll)}</div>
           <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(rec.recipeCost)}</div>
         </div>`);
     }
@@ -123,15 +224,27 @@
         ${chain}
         <div class="recipe-result-group">
           <span class="op-sym">=</span>
-          <div class="recipe-total-box" title="合成总价 ${fmtGold(rec.totalCost)} 金">
-            <span class="recipe-total-label">总价</span>
+          <div class="recipe-total-box" title="${esc(tr.totalTitleFmt(fmtGold(rec.totalCost)))}">
+            <span class="recipe-total-label">${esc(tr.total)}</span>
             <span class="recipe-total-val"><span class="gold-dot"></span>${fmtGold(rec.totalCost)}</span>
           </div>
         </div>
       </div>`;
   }
 
-  // Build hero portrait roster ONCE so selecting or filtering heroes never recreates portrait <img> nodes
+  function applyStaticChromeLanguage() {
+    const tr = t();
+    document.documentElement.lang = tr.htmlLang;
+    document.title = tr.docTitle;
+    el('brand-title').textContent = tr.brandTitle;
+    el('hero-search-input').placeholder = tr.searchPlaceholder;
+    el('hero-search-clear').setAttribute('aria-label', tr.searchClearAria);
+    el('hero-roster').setAttribute('aria-label', tr.rosterAria);
+    document.querySelectorAll('[data-lang]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.lang === state.lang);
+    });
+  }
+
   function buildHeroRosterOnce() {
     const roster = el('hero-roster');
     const frag = document.createDocumentFragment();
@@ -142,16 +255,17 @@
       btn.className = 'hero-tile';
       btn.dataset.heroId = h.id;
       btn.dataset.search = `${h.name} ${h.nameEn}`.toLowerCase();
-      btn.title = `${h.name} (${h.nameEn}) · 古董 ${h.antiqueCount} / 纪念品 ${h.souvenirCount}`;
       btn.innerHTML = `
         <div class="hero-tile-img">
           <img src="${esc(h.portrait)}" alt="${esc(h.name)}" decoding="async">
         </div>
         <div class="hero-tile-meta">
-          <span class="hero-tile-name">${esc(h.name)}</span>
+          <span class="hero-tile-name"></span>
           <span class="hero-tile-counts">${h.antiqueCount}/${h.souvenirCount}</span>
         </div>`;
-      dom.heroTiles.set(h.id, btn);
+      const nameEl = btn.querySelector('.hero-tile-name');
+      const imgEl = btn.querySelector('img');
+      dom.heroTiles.set(h.id, { btn, nameEl, imgEl, hero: h });
       frag.appendChild(btn);
     });
 
@@ -159,7 +273,6 @@
     empty.className = 'empty-box is-hidden';
     empty.style.gridColumn = '1 / -1';
     empty.style.margin = '0';
-    empty.textContent = '没有匹配的英雄';
     dom.heroEmpty = empty;
     frag.appendChild(empty);
 
@@ -167,22 +280,28 @@
   }
 
   function updateHeroRosterState() {
+    const tr = t();
     const q = state.heroQuery.trim().toLowerCase();
     el('hero-search-clear').classList.toggle('show', Boolean(state.heroQuery));
 
     let visibleCount = 0;
-    dom.heroTiles.forEach((btn, hid) => {
+    dom.heroTiles.forEach(({ btn, nameEl, imgEl, hero }, hid) => {
+      const label = primaryName(hero);
+      if (nameEl.textContent !== label) nameEl.textContent = label;
+      imgEl.alt = label;
+      btn.title = tr.heroTitleFmt(hero);
+
       const matches = !q || btn.dataset.search.includes(q);
       btn.classList.toggle('is-hidden', !matches);
       btn.classList.toggle('active', hid === state.selectedHeroId);
       if (matches) visibleCount += 1;
     });
     if (dom.heroEmpty) {
+      dom.heroEmpty.textContent = tr.noHero;
       dom.heroEmpty.classList.toggle('is-hidden', visibleCount > 0);
     }
   }
 
-  // Build stage bar DOM ONCE so switching heroes, tabs, or filters never flickers the portrait or controls
   function buildStageBarOnce() {
     if (dom.stageBuilt) return;
     const bar = el('stage-bar');
@@ -191,56 +310,67 @@
         <div class="stage-portrait"><img id="stage-hero-img" alt="" decoding="async"></div>
         <div>
           <div class="stage-hero-name" id="stage-hero-name"></div>
-          <div class="stage-hero-en" id="stage-hero-en"></div>
+          <div class="stage-hero-en" id="stage-hero-sub"></div>
         </div>
       </div>
       <div class="stage-controls">
         <div class="subtab-group" role="tablist">
           <button type="button" class="subtab-btn" data-subtab="antiques" id="tab-ant-btn">
-            🏺 古董 <span class="subtab-num" id="tab-ant-count">0</span>
+            <span id="tab-ant-label"></span> <span class="subtab-num" id="tab-ant-count">0</span>
           </button>
           <button type="button" class="subtab-btn" data-subtab="souvenirs" id="tab-sv-btn">
-            🎭 纪念品 <span class="subtab-num" id="tab-sv-count">0</span>
+            <span id="tab-sv-label"></span> <span class="subtab-num" id="tab-sv-count">0</span>
           </button>
         </div>
         <div class="mini-chips" id="ant-chip-group">
-          <button type="button" class="mini-chip" data-ant-filter="all">全部 <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-ant-filter="final">🏆 终极 <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-ant-filter="intermediate">⬆ 前置 <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-ant-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-ant-filter="final"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-ant-filter="intermediate"><span data-chip-label></span> <span data-chip-count>0</span></button>
         </div>
         <div class="mini-chips is-hidden" id="sv-chip-group">
-          <button type="button" class="mini-chip" data-sv-filter="all">全部 <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-sv-filter="specific">⭐ 专属 <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-sv-filter="hybrid">👥 共享 <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-sv-filter="flex">🌐 通用 <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-sv-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-sv-filter="specific"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-sv-filter="hybrid"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-sv-filter="flex"><span data-chip-label></span> <span data-chip-count>0</span></button>
         </div>
-        <button type="button" class="back-top-btn" id="back-top-btn" data-back-heroes="1">↑ 换英雄</button>
+        <button type="button" class="back-top-btn" id="back-top-btn" data-back-heroes="1"></button>
       </div>`;
 
     dom.stagePortrait = el('stage-hero-img');
     dom.stageName = el('stage-hero-name');
-    dom.stageNameEn = el('stage-hero-en');
+    dom.stageNameSub = el('stage-hero-sub');
     dom.tabAntBtn = el('tab-ant-btn');
+    dom.tabAntLabel = el('tab-ant-label');
     dom.tabAntCount = el('tab-ant-count');
     dom.tabSvBtn = el('tab-sv-btn');
+    dom.tabSvLabel = el('tab-sv-label');
     dom.tabSvCount = el('tab-sv-count');
     dom.antChipGroup = el('ant-chip-group');
     dom.svChipGroup = el('sv-chip-group');
+    dom.backTopBtn = el('back-top-btn');
 
     dom.antChipGroup.querySelectorAll('[data-ant-filter]').forEach((btn) => {
-      dom.antChips.set(btn.dataset.antFilter, { btn, countEl: btn.querySelector('[data-chip-count]') });
+      dom.antChips.set(btn.dataset.antFilter, {
+        btn,
+        labelEl: btn.querySelector('[data-chip-label]'),
+        countEl: btn.querySelector('[data-chip-count]'),
+      });
     });
     dom.svChipGroup.querySelectorAll('[data-sv-filter]').forEach((btn) => {
-      dom.svChips.set(btn.dataset.svFilter, { btn, countEl: btn.querySelector('[data-chip-count]') });
+      dom.svChips.set(btn.dataset.svFilter, {
+        btn,
+        labelEl: btn.querySelector('[data-chip-label]'),
+        countEl: btn.querySelector('[data-chip-count]'),
+      });
     });
     dom.stageBuilt = true;
   }
 
-  // Create and cache a live DOM panel per (heroId, subtab) so icons stay decoded and filters toggle CSS only
   function getOrBuildPanel(hero, subtab) {
-    const key = `${hero.id}:${subtab}`;
+    const key = `${state.lang}:${hero.id}:${subtab}`;
     if (dom.panelCache.has(key)) return dom.panelCache.get(key);
 
+    const tr = t();
     const root = document.createElement('div');
     const cards = [];
     const emptyEl = document.createElement('div');
@@ -248,7 +378,7 @@
 
     if (subtab === 'antiques') {
       root.className = 'antiques-list';
-      emptyEl.textContent = '该分类下暂无古董';
+      emptyEl.textContent = tr.emptyAntiques;
       const heroAnts = state.data.antiques.filter((a) => a.heroes.includes(hero.name));
       heroAnts.forEach((a) => {
         const art = document.createElement('article');
@@ -256,28 +386,29 @@
         art.dataset.filterKey = a.tier;
 
         const badges = a.tier === 'final'
-          ? '<span class="pill ach">🏆 成就古董</span>'
-          : '<span class="pill inter">⬆ 进阶前置</span>';
+          ? `<span class="pill ach">${esc(tr.badgeAch)}</span>`
+          : `<span class="pill inter">${esc(tr.badgeInter)}</span>`;
         const upStrip = a.upgradesInto && a.upgradesInto.length
           ? `<div class="upgrade-strip"><span>→</span>${a.upgradesInto
-              .map((t) => `<span class="upgrade-chip"><img src="${esc(t.icon)}" alt="${esc(t.name)}" decoding="async">${esc(t.name)}</span>`)
+              .map((u) => `<span class="upgrade-chip"><img src="${esc(u.icon)}" alt="${esc(primaryName(u))}" decoding="async">${esc(primaryName(u))}</span>`)
               .join('')}</div>`
           : '';
+        const effectText = state.lang === 'en' ? a.effectEn : a.effect;
 
         art.innerHTML = `
           <div>
             <div class="ant-head">
-              <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(a.name)}" decoding="async"></div>
+              <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
               <div>
-                <div class="item-title">${esc(a.name)}</div>
-                <div class="item-sub">${esc(a.nameEn)}</div>
+                <div class="item-title">${esc(primaryName(a))}</div>
+                <div class="item-sub">${esc(secondaryName(a))}</div>
                 <div class="tag-line">${badges}</div>
               </div>
             </div>
             ${upStrip}
           </div>
           <div>${renderRecipeFlow(a.recipe)}</div>
-          <div class="effect-box">${formatEffect(a.effect)}</div>`;
+          <div class="effect-box">${formatEffect(effectText)}</div>`;
         cards.push(art);
         root.appendChild(art);
       });
@@ -285,32 +416,35 @@
     } else {
       root.className = 'souvenirs-grid';
       emptyEl.style.gridColumn = '1 / -1';
-      emptyEl.textContent = '该分类下暂无纪念品';
+      emptyEl.textContent = tr.emptySouvenirs;
       const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
       heroSvs.forEach((sv) => {
         const art = document.createElement('article');
         art.className = `sv-card ${sv.kind}`;
         art.dataset.filterKey = sv.kind;
 
-        const vals = (sv.values || []).length
+        // Show structured stat chips in ZH (in EN, Valve's official description embeds exact values inline)
+        const vals = state.lang === 'zh' && (sv.values || []).length
           ? `<div class="stat-chips">${sv.values
               .map((v) => `<span class="stat-chip">${esc(v.label)} <strong>${esc(v.value)}</strong></span>`)
               .join('')}</div>`
           : '';
+        const kindBadge = tr.svKindLabel[sv.kind] || sv.kindLabel;
+        const effectText = state.lang === 'en' ? sv.effectEn : sv.effect;
 
         art.innerHTML = `
           <div class="sv-head">
-            <div class="sv-icon"><img src="${esc(sv.icon)}" alt="${esc(sv.name)}" decoding="async"></div>
+            <div class="sv-icon"><img src="${esc(sv.icon)}" alt="${esc(primaryName(sv))}" decoding="async"></div>
             <div class="sv-head-text">
               <div class="sv-head-top">
-                <div class="item-title">${esc(sv.name)}</div>
-                <span class="pill ${sv.kind}">${esc(sv.kindLabel)}</span>
+                <div class="item-title">${esc(primaryName(sv))}</div>
+                <span class="pill ${sv.kind}">${esc(kindBadge)}</span>
               </div>
-              <div class="item-sub">${esc(sv.nameEn)}</div>
+              <div class="item-sub">${esc(secondaryName(sv))}</div>
             </div>
           </div>
           ${vals}
-          <div class="effect-box">${formatEffect(sv.effect)}</div>`;
+          <div class="effect-box">${formatEffect(effectText)}</div>`;
         cards.push(art);
         root.appendChild(art);
       });
@@ -335,13 +469,18 @@
 
   function updateStageBar(hero) {
     buildStageBarOnce();
+    const tr = t();
 
     if (dom.stagePortrait.getAttribute('src') !== hero.portrait) {
       dom.stagePortrait.setAttribute('src', hero.portrait);
-      dom.stagePortrait.alt = hero.name;
     }
-    dom.stageName.textContent = hero.name;
-    dom.stageNameEn.textContent = hero.nameEn;
+    dom.stagePortrait.alt = primaryName(hero);
+    dom.stageName.textContent = primaryName(hero);
+    dom.stageNameSub.textContent = secondaryName(hero);
+
+    dom.tabAntLabel.textContent = tr.tabAntiques;
+    dom.tabSvLabel.textContent = tr.tabSouvenirs;
+    dom.backTopBtn.textContent = tr.backHeroes;
 
     const heroAnts = state.data.antiques.filter((a) => a.heroes.includes(hero.name));
     const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
@@ -361,19 +500,22 @@
     dom.antChipGroup.classList.toggle('is-hidden', state.subtab !== 'antiques');
     dom.svChipGroup.classList.toggle('is-hidden', state.subtab !== 'souvenirs');
 
+    const antLabels = { all: tr.all, final: tr.antFinal, intermediate: tr.antInter };
     const antCounts = { all: heroAnts.length, final: antFinal, intermediate: antInter };
-    dom.antChips.forEach(({ btn, countEl }, k) => {
+    dom.antChips.forEach(({ btn, labelEl, countEl }, k) => {
+      labelEl.textContent = antLabels[k];
       countEl.textContent = String(antCounts[k] || 0);
       btn.classList.toggle('active', state.antFilter === k);
     });
 
+    const svLabels = { all: tr.all, specific: tr.svSpecific, hybrid: tr.svHybrid, flex: tr.svFlex };
     const svCounts = { all: heroSvs.length, specific: svSpec, hybrid: svHyb, flex: svFlex };
-    dom.svChips.forEach(({ btn, countEl }, k) => {
+    dom.svChips.forEach(({ btn, labelEl, countEl }, k) => {
+      labelEl.textContent = svLabels[k];
       countEl.textContent = String(svCounts[k] || 0);
       btn.classList.toggle('active', state.svFilter === k);
     });
 
-    // Warm up the other tab's icons for the selected hero in background
     preloadUrls(heroSvs.map((sv) => sv.icon));
   }
 
@@ -398,8 +540,23 @@
     }
   }
 
+  function setLang(nextLang) {
+    if (nextLang !== 'zh' && nextLang !== 'en') return;
+    if (nextLang === state.lang) return;
+    state.lang = nextLang;
+    try { window.localStorage.setItem('midway_lang', nextLang); } catch (_) {}
+    applyStaticChromeLanguage();
+    updateHeroRosterState();
+    renderStage();
+  }
+
   function bindEvents() {
     document.addEventListener('click', (ev) => {
+      const langBtn = ev.target.closest('[data-lang]');
+      if (langBtn) {
+        setLang(langBtn.dataset.lang);
+        return;
+      }
       const hBtn = ev.target.closest('[data-hero-id]');
       if (hBtn) {
         const nextId = hBtn.dataset.heroId;
@@ -458,7 +615,6 @@
     });
   }
 
-
   function setupStickyObserver() {
     const sentinel = el('stage-sentinel');
     const bar = el('stage-bar');
@@ -481,6 +637,7 @@
   }
 
   async function init() {
+    applyStaticChromeLanguage();
     bindEvents();
     try {
       const res = await fetch(DATA_URL);
@@ -491,12 +648,11 @@
       renderStage();
       setupStickyObserver();
 
-      // Warm up all antique + component icons in idle time so hero switching has zero decode lag
       const warm = () => preloadUrls(collectAntiqueUrls(state.data.antiques));
       if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 1500 });
       else setTimeout(warm, 200);
     } catch (err) {
-      el('stage-content').innerHTML = `<div class="empty-box">数据加载失败：${esc(err.message)}</div>`;
+      el('stage-content').innerHTML = `<div class="empty-box">${esc(t().loadError + err.message)}</div>`;
     }
   }
 
