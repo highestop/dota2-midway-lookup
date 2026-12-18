@@ -29,9 +29,8 @@
       footerDisclaimer: '免责声明：本站为非营利社区参考工具，与 Valve Corporation 无关。Dota 2 及所有相关游戏图像、英雄与物品名称版权均归 Valve Corporation 所有。',
       all: '全部',
       popRecipe: '合成配方',
-      popBuildsInto: '可合成',
+      popBuildsInto: '还可合成',
       popBasic: '基础物品，无需合成',
-      popNoUpgrade: '本模式中无可合成的物品',
       precursorBuilds: '可合成',
       svSpecific: '专属',
       svHybrid: '共享',
@@ -71,9 +70,8 @@
       footerDisclaimer: 'Disclaimer: Unofficial non-commercial fan reference tool, not affiliated with Valve Corporation. Dota 2 and all related imagery and names are copyright Valve Corporation.',
       all: 'All',
       popRecipe: 'Recipe',
-      popBuildsInto: 'Builds into',
+      popBuildsInto: 'Also builds into',
       popBasic: 'Basic item, no recipe',
-      popNoUpgrade: 'Builds into nothing in this mode',
       precursorBuilds: 'Builds into',
       svSpecific: 'Hero',
       svHybrid: 'Shared',
@@ -432,7 +430,8 @@
       </div>`;
   }
 
-  function buildPopHtml(id) {
+  // ownerId: the Antique whose recipe the hovered icon sits in; it is left out of "Also builds into".
+  function buildPopHtml(id, ownerId) {
     const tr = t();
     const a = antiqueById(id);
     const it = a || (state.data.items || {})[id];
@@ -456,19 +455,17 @@
       recipeHtml = `<div class="pop-empty">${esc(tr.popBasic)}</div>`;
     }
 
-    const targets = [];
-    if (a) {
-      (a.upgradesInto || []).forEach((u) => targets.push(u.id));
-    } else {
-      state.data.antiques.forEach((x) => {
-        const uses = x.recipe.slots.some((sl) => (sl.type === 'item' ? [sl.item] : sl.options).some((o) => o.id === id));
-        if (uses) targets.push(x.id);
-      });
-      (it.upgrades || []).forEach((u) => targets.push(u));
-    }
-    const buildsHtml = targets.length
-      ? `<div class="pop-flow">${targets.map((u) => popItemNode(u, 1)).join('<span class="pop-op is-gap" aria-hidden="true">+</span>')}</div>`
-      : `<div class="pop-empty">${esc(tr.popNoUpgrade)}</div>`;
+    // Other Antiques this item goes into (regular-item upgrades are not listed).
+    const others = state.data.antiques
+      .filter((x) => x.id !== ownerId && x.recipe.slots.some((sl) => (sl.type === 'item' ? [sl.item] : sl.options).some((o) => o.id === id)))
+      .map((x) => x.id);
+    const buildsHtml = others.length
+      ? `
+      <div class="pop-section">
+        <div class="pop-label">${esc(tr.popBuildsInto)}</div>
+        <div class="pop-flow">${others.map((u) => popItemNode(u, 1)).join('<span class="pop-op is-gap" aria-hidden="true">+</span>')}</div>
+      </div>`
+      : '';
 
     return `
       <div class="pop-head">
@@ -482,10 +479,7 @@
         <div class="pop-label">${esc(tr.popRecipe)}</div>
         ${recipeHtml}
       </div>
-      <div class="pop-section">
-        <div class="pop-label">${esc(tr.popBuildsInto)}</div>
-        ${buildsHtml}
-      </div>`;
+      ${buildsHtml}`;
   }
 
   function positionPop(anchor) {
@@ -508,7 +502,8 @@
   }
 
   function showPop(anchor) {
-    const html = buildPopHtml(anchor.dataset.popItem);
+    const owner = anchor.closest('.ant-card');
+    const html = buildPopHtml(anchor.dataset.popItem, owner ? owner.id.replace(/^ant-/, '') : null);
     if (!html) return;
     if (!pop.el) {
       pop.el = document.createElement('div');
