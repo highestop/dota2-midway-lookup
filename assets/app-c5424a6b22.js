@@ -17,8 +17,10 @@
       tabAntiques: '🏺 古董',
       tabSouvenirs: '🎭 纪念品',
       all: '全部',
-      antFinal: '🏆 终极',
-      antInter: '⬆ 前置',
+      antHasPrecursor: '↳ 含低级古董',
+      antDirect: '⚡ 直接合成',
+      precursorRel: '↳ 包含低级古董',
+      sharedAlsoBuilds: (names) => `⚡ 亦可合成：${names}`,
       svSpecific: '⭐ 专属',
       svHybrid: '👥 共享',
       svFlex: '🌐 通用',
@@ -51,8 +53,10 @@
       tabAntiques: '🏺 Antiques',
       tabSouvenirs: '🎭 Souvenirs',
       all: 'All',
-      antFinal: '🏆 Final',
-      antInter: '⬆ Precursor',
+      antHasPrecursor: '↳ With Precursor',
+      antDirect: '⚡ Direct Craft',
+      precursorRel: '↳ Precursor Antique',
+      sharedAlsoBuilds: (names) => `⚡ Also builds: ${names}`,
       svSpecific: '⭐ Hero',
       svHybrid: '👥 Shared',
       svFlex: '🌐 Flex',
@@ -182,6 +186,7 @@
       <div class="recipe-node" title="${esc(title)}">
         <div class="${cls}">
           <img src="${esc(item.icon)}" alt="${esc(label)}" decoding="async">
+          ${item.isAntique ? '<span class="precursor-dot">↓</span>' : ''}
           ${qtyTag}
         </div>
         <div class="recipe-node-name">${esc(label)}</div>
@@ -324,8 +329,8 @@
         </div>
         <div class="mini-chips" id="ant-chip-group">
           <button type="button" class="mini-chip" data-ant-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-ant-filter="final"><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-ant-filter="intermediate"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-ant-filter="nested"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip" data-ant-filter="direct"><span data-chip-label></span> <span data-chip-count>0</span></button>
         </div>
         <div class="mini-chips is-hidden" id="sv-chip-group">
           <button type="button" class="mini-chip" data-sv-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
@@ -379,38 +384,78 @@
     if (subtab === 'antiques') {
       root.className = 'antiques-list';
       emptyEl.textContent = tr.emptyAntiques;
-      const heroAnts = state.data.antiques.filter((a) => a.heroes.includes(hero.name));
-      heroAnts.forEach((a) => {
-        const art = document.createElement('article');
-        art.className = `ant-card ${a.tier}`;
-        art.dataset.filterKey = a.tier;
+      const byId = new Map(state.data.antiques.map((x) => [x.id, x]));
+      const heroFinals = state.data.antiques.filter((a) => a.tier === 'final' && a.heroes.includes(hero.name));
 
-        const badges = a.tier === 'final'
-          ? `<span class="pill ach">${esc(tr.badgeAch)}</span>`
-          : `<span class="pill inter">${esc(tr.badgeInter)}</span>`;
-        const upStrip = a.upgradesInto && a.upgradesInto.length
-          ? `<div class="upgrade-strip"><span>→</span>${a.upgradesInto
-              .map((u) => `<span class="upgrade-chip"><img src="${esc(u.icon)}" alt="${esc(primaryName(u))}" decoding="async">${esc(primaryName(u))}</span>`)
+      heroFinals.forEach((a) => {
+        // Find any low-tier precursor antiques referenced in this antique's recipe
+        const precursorIds = [];
+        a.recipe.slots.forEach((sl) => {
+          if (sl.type === 'item' && sl.item.isAntique && byId.has(sl.item.id)) {
+            precursorIds.push(sl.item.id);
+          } else if (sl.type === 'choice') {
+            sl.options.forEach((opt) => {
+              if (opt.isAntique && byId.has(opt.id)) precursorIds.push(opt.id);
+            });
+          }
+        });
+        const precursors = precursorIds.map((pid) => byId.get(pid));
+        const hasChildren = precursors.length > 0;
+
+        const group = document.createElement('div');
+        group.className = hasChildren ? 'ant-group has-children' : 'ant-group';
+        group.dataset.filterKey = hasChildren ? 'nested' : 'direct';
+
+        const effectText = state.lang === 'en' ? a.effectEn : a.effect;
+        const childrenHtml = hasChildren
+          ? `<div class="ant-children">${precursors
+              .map((child) => {
+                const cEffect = state.lang === 'en' ? child.effectEn : child.effect;
+                const otherTargets = (child.upgradesInto || []).filter((u) => u.id !== a.id);
+                const sharedHtml = otherTargets.length
+                  ? `<div class="shared-precursor-note">${esc(tr.sharedAlsoBuilds(otherTargets.map((u) => primaryName(u)).join(' / ')))}</div>`
+                  : '';
+                return `
+                  <div class="ant-child-wrap">
+                    <article class="ant-child-card">
+                      <div>
+                        <div class="child-rel-tag">${esc(tr.precursorRel)}</div>
+                        <div class="ant-head">
+                          <div class="item-icon"><img src="${esc(child.icon)}" alt="${esc(primaryName(child))}" decoding="async"></div>
+                          <div>
+                            <div class="item-title">${esc(primaryName(child))}</div>
+                            <div class="item-sub">${esc(secondaryName(child))}</div>
+                          </div>
+                        </div>
+                        ${sharedHtml}
+                      </div>
+                      <div>${renderRecipeFlow(child.recipe)}</div>
+                      <div class="effect-box">${formatEffect(cEffect)}</div>
+                    </article>
+                  </div>`;
+              })
               .join('')}</div>`
           : '';
-        const effectText = state.lang === 'en' ? a.effectEn : a.effect;
 
-        art.innerHTML = `
-          <div>
-            <div class="ant-head">
-              <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
-              <div>
-                <div class="item-title">${esc(primaryName(a))}</div>
-                <div class="item-sub">${esc(secondaryName(a))}</div>
-                <div class="tag-line">${badges}</div>
+        group.innerHTML = `
+          <article class="ant-card final">
+            <div>
+              <div class="ant-head">
+                <div class="item-icon"><img src="${esc(a.icon)}" alt="${esc(primaryName(a))}" decoding="async"></div>
+                <div>
+                  <div class="item-title">${esc(primaryName(a))}</div>
+                  <div class="item-sub">${esc(secondaryName(a))}</div>
+                  <div class="tag-line"><span class="pill ach">${esc(tr.badgeAch)}</span></div>
+                </div>
               </div>
             </div>
-            ${upStrip}
-          </div>
-          <div>${renderRecipeFlow(a.recipe)}</div>
-          <div class="effect-box">${formatEffect(effectText)}</div>`;
-        cards.push(art);
-        root.appendChild(art);
+            <div>${renderRecipeFlow(a.recipe)}</div>
+            <div class="effect-box">${formatEffect(effectText)}</div>
+          </article>
+          ${childrenHtml}`;
+
+        cards.push(group);
+        root.appendChild(group);
       });
       root.appendChild(emptyEl);
     } else {
@@ -482,16 +527,20 @@
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
     dom.backTopBtn.textContent = tr.backHeroes;
 
-    const heroAnts = state.data.antiques.filter((a) => a.heroes.includes(hero.name));
+    const heroFinals = state.data.antiques.filter((a) => a.tier === 'final' && a.heroes.includes(hero.name));
     const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
 
-    const antFinal = heroAnts.filter((a) => a.tier === 'final').length;
-    const antInter = heroAnts.length - antFinal;
+    const hasPrecursor = (a) => a.recipe.slots.some((sl) =>
+      (sl.type === 'item' && sl.item.isAntique) ||
+      (sl.type === 'choice' && sl.options.some((opt) => opt.isAntique))
+    );
+    const antNested = heroFinals.filter(hasPrecursor).length;
+    const antDirect = heroFinals.length - antNested;
     const svSpec = heroSvs.filter((s) => s.kind === 'specific').length;
     const svHyb = heroSvs.filter((s) => s.kind === 'hybrid').length;
     const svFlex = heroSvs.filter((s) => s.kind === 'flex').length;
 
-    dom.tabAntCount.textContent = String(heroAnts.length);
+    dom.tabAntCount.textContent = String(heroFinals.length);
     dom.tabSvCount.textContent = String(heroSvs.length);
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
@@ -500,8 +549,8 @@
     dom.antChipGroup.classList.toggle('is-hidden', state.subtab !== 'antiques');
     dom.svChipGroup.classList.toggle('is-hidden', state.subtab !== 'souvenirs');
 
-    const antLabels = { all: tr.all, final: tr.antFinal, intermediate: tr.antInter };
-    const antCounts = { all: heroAnts.length, final: antFinal, intermediate: antInter };
+    const antLabels = { all: tr.all, nested: tr.antHasPrecursor, direct: tr.antDirect };
+    const antCounts = { all: heroFinals.length, nested: antNested, direct: antDirect };
     dom.antChips.forEach(({ btn, labelEl, countEl }, k) => {
       labelEl.textContent = antLabels[k];
       countEl.textContent = String(antCounts[k] || 0);
