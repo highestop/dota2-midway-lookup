@@ -545,7 +545,7 @@
               <span class="sim-sock-idx">#${sIdx + 1}</span>
               <button type="button" class="sim-sock-trigger" data-sim-open-aug="${sIdx}">
                 ${iconHtml}
-                <span class="sim-sock-title ${sock ? '' : 'placeholder'}">${esc(titleText)}</span>
+                <span class="sim-sock-title ${sock ? '' : 'placeholder'}" title="${esc(titleText)}">${esc(titleText)}</span>
               </button>
               <div class="sim-sock-right">
                 ${rarityBtns ? `<div class="sim-r-group">${rarityBtns}</div>` : ''}
