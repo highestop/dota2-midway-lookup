@@ -22,6 +22,12 @@
       augCountFmt: (n) => `${n} 条`,
       emptyAugments: '暂无技能强化词条',
       svAugTitle: '✨ 专属强化',
+      footerSourceTitle: '公开数据来源：',
+      footerSrcSteamDb: 'Valve 客户端解包追踪（SteamDB / Patch 7.42a）',
+      footerSrcDotaApi: 'Dota 2 官网公开接口',
+      footerSrcSteamCdn: 'Steam 公开静态图源',
+      footerSrcMomen: '迷乱奇境中文社区图鉴',
+      footerDisclaimer: '免责声明：本站为非营利社区参考工具，与 Valve Corporation 无关。Dota 2 及所有相关游戏图像、英雄与物品名称版权均归 Valve Corporation 所有。',
       all: '全部',
       antHasPrecursor: '↳ 含低级古董',
       antDirect: '⚡ 直接合成',
@@ -64,6 +70,12 @@
       augCountFmt: (n) => `${n}`,
       emptyAugments: 'No skill augments found',
       svAugTitle: '✨ Souvenir Augments',
+      footerSourceTitle: 'Public Data Sources:',
+      footerSrcSteamDb: 'Valve Client Tracking (SteamDB / Patch 7.42a)',
+      footerSrcDotaApi: 'Official Dota 2 Datafeed',
+      footerSrcSteamCdn: 'Steam Static Image CDN',
+      footerSrcMomen: 'Midway Community Guide',
+      footerDisclaimer: 'Disclaimer: Unofficial non-commercial fan reference tool, not affiliated with Valve Corporation. Dota 2 and all related imagery and names are copyright Valve Corporation.',
       all: 'All',
       antHasPrecursor: '↳ With Precursor',
       antDirect: '⚡ Direct Craft',
@@ -258,6 +270,21 @@
     el('hero-search-input').placeholder = tr.searchPlaceholder;
     el('hero-search-clear').setAttribute('aria-label', tr.searchClearAria);
     el('hero-roster').setAttribute('aria-label', tr.rosterAria);
+    const ft = el('site-footer');
+    if (ft) {
+      ft.innerHTML = `
+        <div class="footer-sources">
+          <strong>${esc(tr.footerSourceTitle)}</strong>
+          <a href="https://github.com/SteamDatabase/GameTracking-Dota2" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcSteamDb)}</a>
+          <span>·</span>
+          <a href="https://www.dota2.com/" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcDotaApi)}</a>
+          <span>·</span>
+          <a href="https://store.steampowered.com/app/570/Dota_2/" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcSteamCdn)}</a>
+          <span>·</span>
+          <a href="https://dota2-event-guide.momen.vip/" target="_blank" rel="noopener noreferrer">${esc(tr.footerSrcMomen)}</a>
+        </div>
+        <div class="footer-disclaimer">${esc(tr.footerDisclaimer)}</div>`;
+    }
     document.querySelectorAll('[data-lang]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lang === state.lang);
     });
