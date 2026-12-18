@@ -523,7 +523,7 @@
             <div class="skill-head-text">
               <div class="item-title">${esc(primaryName(sk))}</div>
             </div>
-            <span class="skill-count-pill">${esc(tr.augCountFmt(sk.augments.length))}</span>
+            <span class="skill-count-pill card-corner">${esc(tr.augCountFmt(sk.augments.length))}</span>
           </div>
           <div class="aug-list">${augRowsHtml}</div>`;
         cards.push(card);
@@ -555,7 +555,7 @@
             <div class="sv-head-text">
               <div class="sv-head-top">
                 <div class="item-title">${esc(primaryName(sv))}</div>
-                <span class="sv-type-ico ${sv.kind}" tabindex="0" role="note" aria-label="${esc(kindBadge)}">
+                <span class="sv-type-ico ${sv.kind} card-corner" tabindex="0" role="note" aria-label="${esc(kindBadge)}">
                   ${SV_KIND_SVGS[sv.kind] || ''}
                   <span class="sv-type-tip" role="tooltip">${esc(kindBadge)}</span>
                 </span>

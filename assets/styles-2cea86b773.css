@@ -523,6 +523,28 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
 }
 
 /* ==========================================================================
+   Card corner actions: badges and buttons pinned to the card's top-right corner
+   ========================================================================== */
+.sv-card,
+.skill-card,
+.sim-skill-card,
+.sim-workbench { position: relative; }
+.card-corner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+}
+/* Simulator cards draw a 1px border instead of an inset ring; offset by 1px to match */
+.sim-skill-card .card-corner,
+.sim-workbench .card-corner { top: 11px; right: 11px; }
+/* Reserve room so titles never run under the corner element */
+.sv-head-top { padding-right: 34px; }
+.skill-head { padding-right: 56px; }
+.sim-skill-head { padding-right: 92px; }
+.sim-wb-head { padding-right: 64px; min-height: 36px; }
+
+/* ==========================================================================
    Shared item heading & pills
    ========================================================================== */
 .ant-head {
@@ -958,7 +980,6 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   gap: 8px;
 }
 .sv-type-ico {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1561,21 +1582,6 @@ html[lang="en"] .rarity-dot-pill { width: 92px; }
 .sim-wb-item { display: flex; align-items: center; gap: 10px; }
 .sim-wb-item img { width: 48px; height: 35px; border-radius: 7px; object-fit: cover; border: 1px solid var(--gold); }
 .sim-wb-sub { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
-.sim-fixed-sock-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--sky);
-  background: var(--sky-dim);
-  border: 1px solid rgba(109, 190, 248, 0.34);
-  padding: 1px 7px;
-  border-radius: 6px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
 
 .sim-socket-list { display: flex; flex-direction: column; gap: 6px; }
 .sim-socket-row {
