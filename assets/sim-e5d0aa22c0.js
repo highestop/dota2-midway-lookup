@@ -479,7 +479,7 @@
       const meta = res.slotMeta[build.activeSlot];
       const item = meta.item;
 
-      const itemBadges = [`<span class="sim-fixed-sock-pill">${activeSlotObj.socketCount} ${esc(tr.socketUnit)}</span>`];
+      const itemBadges = [];
       if (meta.itemStatBonusPct > 0) itemBadges.push(`<span class="pill ach">${esc(tr.itemStatBoosted(meta.itemStatBonusPct))}</span>`);
       if (meta.itemActiveBonusPct > 0) itemBadges.push(`<span class="pill inter">${esc(tr.activeBoostTag(Math.round(meta.itemActiveBonusPct)))}</span>`);
       if (meta.itemExtraCharges > 0) itemBadges.push(`<span class="pill flex">${esc(tr.extraChargeTag(meta.itemExtraCharges))}</span>`);
@@ -635,10 +635,10 @@
               <img src="${esc(item.icon)}" alt="${esc(iName(item))}">
               <div>
                 <div class="item-title">${esc(iName(item))}</div>
-                <div class="sim-wb-sub">${itemBadges.join(' ')}</div>
+                ${itemBadges.length ? `<div class="sim-wb-sub">${itemBadges.join(' ')}</div>` : ''}
               </div>
             </div>
-            <button type="button" class="sim-remove-btn" data-sim-remove-slot="${build.activeSlot}">${esc(tr.removeItem)}</button>
+            <button type="button" class="sim-remove-btn card-corner" data-sim-remove-slot="${build.activeSlot}">${esc(tr.removeItem)}</button>
           </div>
           <div class="sim-socket-list">${sockRows}</div>
           ${augPickerHtml}
@@ -700,8 +700,8 @@
         });
 
         const lvlBadge = sr.effLvl > sr.baseLvl
-          ? `<span class="pill ach">${esc(tr.level)} ${sr.baseLvl} → ${sr.effLvl}</span>`
-          : `<span class="sim-lvl-tag">${esc(tr.level)} ${sr.baseLvl}</span>`;
+          ? `<span class="pill ach card-corner">${esc(tr.level)} ${sr.baseLvl} → ${sr.effLvl}</span>`
+          : `<span class="sim-lvl-tag card-corner">${esc(tr.level)} ${sr.baseLvl}</span>`;
 
         return `
           <article class="sim-skill-card ${sr.changed ? 'changed' : ''}">
