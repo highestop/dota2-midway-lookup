@@ -1456,10 +1456,13 @@ html[lang="en"] .rarity-dot-pill { width: 92px; }
   transition: color 0.14s ease, background 0.14s ease;
 }
 .sim-info-tip:hover,
+.sim-info-tip:focus,
 .sim-info-tip:focus-visible {
+  z-index: 40;
   color: var(--gold-bright);
-  filter: drop-shadow(0 0 5px rgba(226, 189, 120, 0.7));
 }
+.sim-info-tip:hover > svg,
+.sim-info-tip:focus-visible > svg { filter: drop-shadow(0 0 5px rgba(226, 189, 120, 0.7)); }
 .sim-info-bubble {
   position: absolute;
   top: calc(100% + 8px);
