@@ -735,7 +735,7 @@
         state.subtab = nextTab;
         renderStage();
         const sentinel = el('stage-sentinel');
-        if (sentinel && sentinel.getBoundingClientRect().top < 0) {
+        if (sentinel && sentinel.getBoundingClientRect().top < stickyMetrics.stageTop) {
           sentinel.scrollIntoView({ behavior: 'instant', block: 'start' });
         }
         return;
@@ -753,25 +753,47 @@
 
   }
 
+  // Top bar and stage bar are both sticky; the stage bar pins right below the visible part of the top bar.
+  const stickyMetrics = { stageTop: 0 };
+
+  function measureStickyTopbar() {
+    const topbar = document.querySelector('.topbar');
+    const tabs = el('main-tabs');
+    const brand = document.querySelector('.brand');
+    if (!topbar || !tabs || !brand) return;
+    // When tabs wrap below the brand row (phones), let the brand row scroll away and keep only the tabs.
+    const wrapped = tabs.offsetTop >= brand.offsetTop + brand.offsetHeight;
+    const hidden = wrapped ? Math.max(0, tabs.offsetTop - 8) : 0;
+    stickyMetrics.stageTop = topbar.offsetHeight - hidden;
+    const root = document.documentElement.style;
+    root.setProperty('--topbar-top', `${-hidden}px`);
+    root.setProperty('--stage-top', `${stickyMetrics.stageTop}px`);
+  }
+
   function setupStickyObserver() {
+    const topbar = document.querySelector('.topbar');
     const sentinel = el('stage-sentinel');
     const bar = el('stage-bar');
-    if (!sentinel || !bar) return;
-    if ('IntersectionObserver' in window) {
-      const obs = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          const stuck = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-          bar.classList.toggle('is-stuck', stuck);
-        },
-        { threshold: 0 }
-      );
-      obs.observe(sentinel);
+    if (!topbar || !sentinel || !bar) return;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      topbar.classList.toggle('is-stuck', window.scrollY > 2);
+      bar.classList.toggle('is-stuck', sentinel.getBoundingClientRect().top < stickyMetrics.stageTop);
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    measureStickyTopbar();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => { measureStickyTopbar(); schedule(); }).observe(topbar);
     } else {
-      window.addEventListener('scroll', () => {
-        bar.classList.toggle('is-stuck', sentinel.getBoundingClientRect().top < 0);
-      }, { passive: true });
+      window.addEventListener('resize', () => { measureStickyTopbar(); schedule(); });
     }
+    window.addEventListener('scroll', schedule, { passive: true });
+    update();
   }
 
   async function init() {
