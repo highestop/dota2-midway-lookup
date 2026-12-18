@@ -1,8 +1,8 @@
-# Dota 2: Midway of Madness Lookup
+# Dota 2: Midway of Madness
 
-Hero-first visual lookup tool for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Pick any hero portrait to switch between craftable Antiques (with icon-based recipes, component gold prices, and totals) and eligible Souvenirs.
+Hero-first visual lookup for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Pick any hero portrait to switch between craftable Antiques (with icon-based recipes, component gold prices, and totals) and eligible Souvenirs.
 
-**Live site:** https://highestop.github.io/dota2-midway-lookup/
+**Live site:** https://highestop.github.io/dota2-midway-of-madness/
 
 ![Preview](./docs/preview.png)
 
