@@ -961,6 +961,28 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
 .item-pop[data-placement="left"] { transform: translateX(4px); }
 .item-pop.is-open { opacity: 1; visibility: visible; transform: none; }
 .pop-head { display: flex; align-items: center; gap: 10px; }
+.pop-head-text { flex: 1; min-width: 0; }
+.pop-close {
+  display: none;
+  appearance: none;
+  border: 0;
+  margin-left: auto;
+  align-self: flex-start;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), transform 0.16s var(--ease);
+}
+.item-pop.is-pinned .pop-close { display: inline-flex; }
+.pop-close:hover { background: rgba(255, 255, 255, 0.14); color: var(--text); transform: translateY(-1px); }
 .pop-head-icon {
   width: 40px;
   height: 40px;

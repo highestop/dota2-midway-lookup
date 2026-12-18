@@ -32,6 +32,7 @@
       popRecipe: '合成配方',
       popBuildsInto: '还可合成',
       popBasic: '基础物品，无需合成',
+      popClose: '关闭',
       precursorBuilds: '可合成',
       svSpecific: '专属',
       svHybrid: '共享',
@@ -75,6 +76,7 @@
       popRecipe: 'Recipe',
       popBuildsInto: 'Also builds into',
       popBasic: 'Basic item, no recipe',
+      popClose: 'Close',
       precursorBuilds: 'Builds into',
       svSpecific: 'Hero',
       svHybrid: 'Shared',
@@ -409,13 +411,14 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Cascading item popovers: hovering any non-scroll item (on cards, in the
-  // simulator, or inside an open popover) shows its attributes, recipe, and
-  // what else it builds into (both Antiques and regular items, excluding the
-  // item hovered from). Antiques on the current page remain clickable to jump.
+  // Cascading item popovers: hovering a page item shows a quick preview of its
+  // attributes, recipe, and upgrades. Clicking a non-jump item inside a popover
+  // (or on a card/workbench) opens the next level and pins the stack so it will
+  // not close accidentally on mouseout. Antiques on the current page still jump
+  // directly to their card on click.
   // ---------------------------------------------------------------------------
   const MAX_POP_DEPTH = 6;
-  const pop = { levels: [], showTimer: 0, hideTimer: 0, trimTimer: 0 };
+  const pop = { levels: [], pinned: false, showTimer: 0, hideTimer: 0 };
 
   function antiqueById(id) {
     if (!state.antById) state.antById = new Map(state.data.antiques.map((a) => [a.id, a]));
@@ -429,9 +432,11 @@
     const label = primaryName(it);
     const unit = a ? a.cost : it.cost;
     const onPage = a && document.getElementById(`ant-${id}`);
-    const jump = onPage ? ` data-jump-antique="${esc(id)}" role="link" tabindex="0"` : '';
+    const interactive = onPage
+      ? ` data-jump-antique="${esc(id)}" role="link" tabindex="0"`
+      : ' role="button" tabindex="0"';
     return `
-      <div class="pop-node${a ? ' is-ant' : ''}${onPage ? ' is-link' : ''}" data-pop-item="${esc(id)}"${jump}>
+      <div class="pop-node${a ? ' is-ant' : ''}${onPage ? ' is-link' : ''}" data-pop-item="${esc(id)}"${interactive}>
         <div class="pop-icon"><img src="${esc(it.icon)}" alt="" decoding="async">${qty > 1 ? `<span class="qty-badge">×${qty}</span>` : ''}</div>
         <div class="pop-node-name">${esc(label)}</div>
         <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(unit * (qty || 1))}</div>
@@ -515,6 +520,7 @@
           <div class="pop-title">${esc(primaryName(it))}</div>
           <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(it.cost)}</div>
         </div>
+        <button type="button" class="pop-close" data-pop-close="1" aria-label="${esc(tr.popClose)}">×</button>
       </div>
       ${attrsHtml}
       <div class="pop-section">
@@ -532,6 +538,11 @@
     return -1;
   }
 
+  function setPopPinned(flag) {
+    pop.pinned = Boolean(flag);
+    pop.levels.forEach((lvl) => lvl.el.classList.toggle('is-pinned', pop.pinned));
+  }
+
   function closePopFrom(startLevel) {
     for (let i = pop.levels.length - 1; i >= startLevel; i -= 1) {
       const lvl = pop.levels[i];
@@ -539,6 +550,7 @@
       lvl.el.remove();
     }
     if (startLevel < pop.levels.length) pop.levels.length = startLevel;
+    if (!pop.levels.length) pop.pinned = false;
   }
 
   function positionPopLevel(levelIdx, anchor, pEl) {
@@ -604,9 +616,9 @@
     pEl.dataset.placement = placement;
   }
 
-  function showPopLevel(levelIdx, anchor) {
+  function showPopLevel(levelIdx, anchor, pin) {
     clearTimeout(pop.hideTimer);
-    clearTimeout(pop.trimTimer);
+    clearTimeout(pop.showTimer);
     if (levelIdx >= MAX_POP_DEPTH) levelIdx = MAX_POP_DEPTH - 1;
     const itemId = anchor.dataset.popItem;
     if (!itemId) return;
@@ -620,7 +632,7 @@
     }
 
     if (pop.levels[levelIdx] && pop.levels[levelIdx].anchor === anchor) {
-      closePopFrom(levelIdx + 1);
+      if (pin) setPopPinned(true);
       return;
     }
 
@@ -638,6 +650,7 @@
 
     if (levelIdx > 0) anchor.classList.add('is-pop-active');
     pop.levels.push({ el: pEl, anchor, itemId, sourceId });
+    if (pin || pop.pinned) setPopPinned(true);
     positionPopLevel(levelIdx, anchor, pEl);
     pEl.classList.add('is-open');
   }
@@ -645,7 +658,6 @@
   function hidePop() {
     clearTimeout(pop.showTimer);
     clearTimeout(pop.hideTimer);
-    clearTimeout(pop.trimTimer);
     closePopFrom(0);
   }
 
@@ -665,78 +677,91 @@
     card._flashTimer = setTimeout(() => card.classList.remove('is-flash'), 1600);
   }
 
+  function isPinnablePageAnchor(node) {
+    if (!node || !node.hasAttribute('data-pop-item') || node.hasAttribute('data-jump-antique')) return false;
+    return node.matches('.recipe-node, .ant-builds-chip.is-static, .sim-wb-item');
+  }
+
+  function activatePopNode(inLvl, anchor) {
+    setPopPinned(true);
+    if (pop.levels[inLvl + 1] && pop.levels[inLvl + 1].anchor === anchor) {
+      closePopFrom(inLvl + 1);
+    } else {
+      showPopLevel(inLvl + 1, anchor, true);
+    }
+  }
+
   function bindPopEvents() {
     document.addEventListener('pointerover', (ev) => {
+      if (ev.pointerType === 'touch') return;
       const inLvl = popLevelOf(ev.target);
-      const anchor = ev.target.closest('[data-pop-item]');
-
       if (inLvl >= 0) {
+        // Inside an open popover, hovering keeps it alive; nested levels open on click only.
         clearTimeout(pop.hideTimer);
-        if (anchor && pop.levels[inLvl].el.contains(anchor)) {
-          // On touch, tapping an on-page Antique link inside a popover should jump directly.
-          if (ev.pointerType === 'touch' && anchor.hasAttribute('data-jump-antique')) return;
-          clearTimeout(pop.trimTimer);
-          if (pop.levels[inLvl + 1] && pop.levels[inLvl + 1].anchor === anchor) {
-            clearTimeout(pop.showTimer);
-            return;
-          }
-          clearTimeout(pop.showTimer);
-          if (ev.pointerType === 'touch') showPopLevel(inLvl + 1, anchor);
-          else pop.showTimer = setTimeout(() => showPopLevel(inLvl + 1, anchor), 110);
-        } else {
-          clearTimeout(pop.showTimer);
-          if (pop.levels.length > inLvl + 1) {
-            clearTimeout(pop.trimTimer);
-            pop.trimTimer = setTimeout(() => closePopFrom(inLvl + 1), 260);
-          }
-        }
         return;
       }
+      if (pop.pinned) return;
 
-      if (anchor) {
-        clearTimeout(pop.hideTimer);
-        clearTimeout(pop.trimTimer);
-        if (pop.levels[0] && pop.levels[0].anchor === anchor) {
-          if (pop.levels.length > 1) {
-            pop.trimTimer = setTimeout(() => closePopFrom(1), 260);
-          }
-          return;
-        }
-        clearTimeout(pop.showTimer);
-        if (ev.pointerType === 'touch') showPopLevel(0, anchor);
-        else pop.showTimer = setTimeout(() => showPopLevel(0, anchor), 90);
-      }
+      const anchor = ev.target.closest('[data-pop-item]');
+      if (!anchor) return;
+      clearTimeout(pop.hideTimer);
+      if (pop.levels[0] && pop.levels[0].anchor === anchor) return;
+      clearTimeout(pop.showTimer);
+      pop.showTimer = setTimeout(() => showPopLevel(0, anchor, false), 90);
     });
 
     document.addEventListener('pointerout', (ev) => {
-      // Touch fires pointerout on lift; touch popovers close on an outside tap instead.
-      if (ev.pointerType === 'touch') return;
+      if (ev.pointerType === 'touch' || pop.pinned) return;
       const fromInPop = popLevelOf(ev.target) >= 0;
       const fromAnchor = ev.target.closest('[data-pop-item]');
       if (!fromInPop && !fromAnchor) return;
       const to = ev.relatedTarget;
       if (to && (popLevelOf(to) >= 0 || (pop.levels[0] && pop.levels[0].anchor && pop.levels[0].anchor.contains(to)))) return;
       clearTimeout(pop.showTimer);
-      clearTimeout(pop.trimTimer);
-      pop.hideTimer = setTimeout(hidePop, 180);
+      pop.hideTimer = setTimeout(hidePop, 240);
+    });
+
+    document.addEventListener('click', (ev) => {
+      const inLvl = popLevelOf(ev.target);
+      if (inLvl >= 0) {
+        if (ev.target.closest('[data-pop-close]')) {
+          closePopFrom(inLvl);
+          return;
+        }
+        const node = ev.target.closest('[data-pop-item]');
+        if (node && pop.levels[inLvl].el.contains(node) && !node.hasAttribute('data-jump-antique')) {
+          activatePopNode(inLvl, node);
+        }
+        return;
+      }
+
+      const pageAnchor = ev.target.closest('[data-pop-item]');
+      if (isPinnablePageAnchor(pageAnchor)) {
+        if (pop.pinned && pop.levels[0] && pop.levels[0].anchor === pageAnchor) {
+          hidePop();
+        } else {
+          showPopLevel(0, pageAnchor, true);
+        }
+      }
     });
 
     document.addEventListener('pointerdown', (ev) => {
       if (!pop.levels.length) return;
-      if (popLevelOf(ev.target) >= 0 || ev.target.closest('[data-pop-item]')) return;
+      if (popLevelOf(ev.target) >= 0) return;
+      const pageAnchor = ev.target.closest('[data-pop-item]');
+      if (isPinnablePageAnchor(pageAnchor)) return;
+      if (!pop.pinned && pageAnchor) return;
       hidePop();
     });
 
     document.addEventListener('focusin', (ev) => {
+      if (pop.pinned) return;
       const anchor = ev.target.closest && ev.target.closest('[data-pop-item]');
-      if (!anchor) return;
-      const inLvl = popLevelOf(anchor);
-      if (inLvl >= 0) showPopLevel(inLvl + 1, anchor);
-      else showPopLevel(0, anchor);
+      if (anchor && popLevelOf(anchor) < 0) showPopLevel(0, anchor, false);
     });
 
     document.addEventListener('focusout', (ev) => {
-      if (!pop.levels.length) return;
+      if (!pop.levels.length || pop.pinned) return;
       const to = ev.relatedTarget;
       if (to && (popLevelOf(to) >= 0 || (to.closest && to.closest('[data-pop-item]')))) return;
       if (ev.target.closest && (ev.target.closest('[data-pop-item]') || popLevelOf(ev.target) >= 0)) hidePop();
@@ -746,10 +771,15 @@
       if (ev.key === 'Escape') { hidePop(); return; }
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       const j = ev.target.closest && ev.target.closest('[data-jump-antique][role="link"]');
-      if (j) { ev.preventDefault(); jumpToAntique(j.dataset.jumpAntique); }
+      if (j) { ev.preventDefault(); jumpToAntique(j.dataset.jumpAntique); return; }
+      const n = ev.target.closest && ev.target.closest('.pop-node[data-pop-item]:not([data-jump-antique])');
+      if (n) {
+        const inLvl = popLevelOf(n);
+        if (inLvl >= 0) { ev.preventDefault(); activatePopNode(inLvl, n); }
+      }
     });
 
-    window.addEventListener('scroll', () => { if (pop.levels.length) hidePop(); }, { passive: true });
+    window.addEventListener('scroll', () => { if (pop.levels.length && !pop.pinned) hidePop(); }, { passive: true });
     window.addEventListener('resize', () => { if (pop.levels.length) hidePop(); });
   }
 
