@@ -19,7 +19,7 @@
       catAntique: '古董',
       catRegular: '常规',
       closePicker: '收起',
-      workbenchEmpty: '点击上方任意装备栏选择装备，再点击槽位镶嵌强化词条。',
+      invTip: '点击任意装备栏选择装备，再点击下方槽位镶嵌强化词条。',
       removeItem: '卸下',
       emptySocketHint: '点击选择强化词条',
       augPickerTitle: '为槽位选择强化词条',
@@ -36,7 +36,7 @@
       itemStatBoosted: (pct) => `属性×${(1 + pct / 100).toFixed(2).replace(/\.00$/, '')}`,
       extraChargeTag: (n) => `+${n} 充能`,
       activeBoostTag: (pct) => `主动 +${pct}%`,
-      noChangesHint: '选择装备并给槽位打上强化词条，右侧将实时计算技能效果。',
+      skillsTip: '选择装备并给槽位打上强化词条，这里将实时计算技能效果。',
     },
     en: {
       loading: 'Loading simulator data…',
@@ -55,7 +55,7 @@
       catAntique: 'Antiques',
       catRegular: 'Regular',
       closePicker: 'Close',
-      workbenchEmpty: 'Click any inventory slot above to equip an item, then click a socket to slot an augment.',
+      invTip: 'Click any inventory slot to equip an item, then click a socket below to slot an augment.',
       removeItem: 'Remove',
       emptySocketHint: 'Click to choose augment',
       augPickerTitle: 'Choose Augment for Socket',
@@ -72,7 +72,7 @@
       itemStatBoosted: (pct) => `Stats ×${(1 + pct / 100).toFixed(2).replace(/\.00$/, '')}`,
       extraChargeTag: (n) => `+${n} Charge`,
       activeBoostTag: (pct) => `Active +${pct}%`,
-      noChangesHint: 'Equip items and socket augments to inspect live skill stat changes.',
+      skillsTip: 'Equip items and socket augments to see live skill stat changes here.',
     },
   };
 
@@ -473,7 +473,7 @@
     }
 
     // 3. Socket Workbench + Visual Icon Augment Picker
-    let workbenchHtml = `<div class="sim-wb-empty">${esc(tr.workbenchEmpty)}</div>`;
+    let workbenchHtml = '';
     const activeSlotObj = build.activeSlot !== null ? build.slots[build.activeSlot] : null;
     if (activeSlotObj && build.pickerSlot === null) {
       const meta = res.slotMeta[build.activeSlot];
@@ -715,14 +715,25 @@
       })
       .join('');
 
-    const hasAny = build.slots.some(Boolean) || build.scepter || build.shard;
+    const renderInfoTip = (text) => `
+      <span class="sim-info-tip" tabindex="0" role="note" aria-label="${esc(text)}">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5"></circle>
+          <path d="M8 7.2v3.6"></path>
+          <circle cx="8" cy="4.7" r="0.65" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span class="sim-info-bubble" role="tooltip">${esc(text)}</span>
+      </span>`;
 
     container.innerHTML = `
       <div class="sim-shell">
         <div class="sim-columns">
           <section class="sim-left-col">
             <div class="sim-col-head">
-              <span class="sim-panel-title">${esc(tr.invTitle)}</span>
+              <div class="sim-title-wrap">
+                <span class="sim-panel-title">${esc(tr.invTitle)}</span>
+                ${renderInfoTip(tr.invTip)}
+              </div>
               <div class="sim-head-btns">
                 <button type="button" class="sim-reset-btn" data-sim-reset="1">${esc(tr.resetBtn)}</button>
               </div>
@@ -737,9 +748,11 @@
 
           <section class="sim-right-col">
             <div class="sim-col-head">
-              <span class="sim-panel-title">${esc(tr.skillsTitle)}</span>
+              <div class="sim-title-wrap">
+                <span class="sim-panel-title">${esc(tr.skillsTitle)}</span>
+                ${renderInfoTip(tr.skillsTip)}
+              </div>
             </div>
-            ${!hasAny ? `<div class="sim-hint-banner">${esc(tr.noChangesHint)}</div>` : ''}
             <div class="sim-skills-grid">${skillCardsHtml}</div>
           </section>
         </div>

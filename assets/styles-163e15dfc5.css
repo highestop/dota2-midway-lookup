@@ -36,8 +36,11 @@ body {
 
 .wrap {
   max-width: 1380px;
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 18px 18px 56px;
+  padding: 18px 18px 24px;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Compact Top Bar */
@@ -148,7 +151,7 @@ body {
 /* Selected Hero Bar + Sub-tabs */
 .hero-stage {
   margin-top: 18px;
-  min-height: calc(100vh - 20px);
+  margin-bottom: 28px;
 }
 .stage-sentinel {
   height: 1px;
@@ -968,7 +971,7 @@ body {
 .sv-aug-item .tier-pill { font-size: 11.5px; padding: 1px 6px; min-width: 32px; }
 /* Data Attribution & Legal Disclaimer Footer */
 .site-footer {
-  margin-top: 32px;
+  margin-top: auto;
   padding: 16px 18px;
   border-radius: 12px;
   background: rgba(20, 18, 29, 0.72);
@@ -1028,11 +1031,65 @@ body {
   min-height: 28px;
   margin-bottom: 9px;
 }
+.sim-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .sim-panel-title {
   font-size: 13px;
   font-weight: 800;
   color: var(--gold);
   letter-spacing: 0.03em;
+}
+.sim-info-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: var(--text-muted);
+  cursor: help;
+  outline: none;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+.sim-info-tip:hover,
+.sim-info-tip:focus-visible {
+  color: var(--gold-bright);
+  background: rgba(230, 194, 122, 0.14);
+}
+.sim-info-bubble {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: min(290px, calc(100vw - 48px));
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(230, 194, 122, 0.36);
+  background: rgba(18, 16, 28, 0.98);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  white-space: normal;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.54);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+.sim-info-tip:hover .sim-info-bubble,
+.sim-info-tip:focus .sim-info-bubble,
+.sim-info-tip:focus-visible .sim-info-bubble {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
 }
 .sim-head-btns {
   display: inline-flex;
@@ -1219,14 +1276,6 @@ body {
 .sim-pick-meta { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Socket Workbench */
-.sim-wb-empty {
-  padding: 20px 14px;
-  border-radius: 12px;
-  border: 1px dashed var(--border);
-  text-align: center;
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
 .sim-workbench {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -1437,15 +1486,6 @@ body {
 }
 
 /* Right Column: Live Skill Panel Only */
-.sim-hint-banner {
-  margin-bottom: 10px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: rgba(109, 190, 248, 0.09);
-  border: 1px solid rgba(109, 190, 248, 0.26);
-  font-size: 12.5px;
-  color: #c5e6ff;
-}
 .sim-skills-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
