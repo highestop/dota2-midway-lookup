@@ -493,18 +493,11 @@
       recipeHtml = `<div class="pop-empty">${esc(tr.popBasic)}</div>`;
     }
 
-    // 3. Also builds into: Antiques first (by cost desc), then regular items (by cost desc), excluding sourceId.
-    const antTargets = state.data.antiques
+    // 3. Also builds into: only other Antiques whose recipe uses this item (excluding sourceId).
+    const buildsInto = state.data.antiques
       .filter((x) => x.id !== sourceId && x.recipe.slots.some((sl) => (sl.type === 'item' ? [sl.item] : sl.options).some((o) => o.id === id)))
       .sort((x, y) => y.cost - x.cost)
       .map((x) => x.id);
-    const regTargets = (!a && Array.isArray(it.upgrades) ? it.upgrades : [])
-      .filter((u) => u !== sourceId && (state.data.items || {})[u]);
-    const seen = new Set();
-    const buildsInto = [];
-    [...antTargets, ...regTargets].forEach((u) => {
-      if (!seen.has(u)) { seen.add(u); buildsInto.push(u); }
-    });
     const buildsHtml = buildsInto.length
       ? `
       <div class="pop-section">
