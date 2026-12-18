@@ -1,17 +1,17 @@
-# Dota 2: Midway of Madness Codex
+# Dota 2: Midway of Madness Lookup
 
-Interactive web compendium for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`), listing every craftable Antique and Souvenir with bundled game icons, full descriptions, crafting recipes, and eligible hero pools.
+Hero-first visual lookup tool for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Pick any hero portrait to switch between craftable Antiques (with icon-based recipes, component gold prices, and totals) and eligible Souvenirs.
 
-**Live site:** https://highestop.github.io/dota2-midway-codex/
+**Live site:** https://highestop.github.io/dota2-midway-lookup/
 
 ![Preview](./docs/preview.png)
 
-## What is included
+## Highlights
 
-- **31 Craftable Antiques** (`25` achievement-eligible final Antiques + `6` upgradable intermediate Antiques) with icons, Chinese/English names, active & passive effects, full component & recipe costs, and eligible hero lists.
-- **186 Souvenirs** (`125` hero-specific + `52` multi-hero shared + `7` flex pool + `2` currently disabled items present in game files) with icons, Chinese/English names, effects, and eligible hero lists.
-- **31-Hero Reverse Lookup** allowing instant filtering of all Antiques and Souvenirs available to any hero.
-- **Self-contained Static Assets** with all `217` item icons bundled locally under `assets/icons/` for fast loading on GitHub Pages.
+- **Single Hero-First Entry**: All `31` playable heroes displayed as a compact portrait roster with instant search.
+- **Per-Hero Antiques & Souvenirs Tabs**: Selecting a hero switches cleanly between their craftable Antiques and eligible Souvenirs.
+- **Visual Recipe Equations**: Every Antique displays component icons, individual gold prices, scroll cost, and total gold cost (`component + ... + scroll = total`), plus visual upgrade targets for intermediate Antiques.
+- **Bundled Static Assets**: All `31` hero portraits, `52` recipe component/scroll icons, and `217` Antique/Souvenir icons are bundled locally for fast loading on GitHub Pages.
 
 ## Data sources
 
@@ -19,10 +19,6 @@ Cross-verified from Valve's Dota 2 client data tracked in `SteamDatabase/GameTra
 
 ## Local preview
 
-Serve the repository root with any static HTTP server:
-
 ```bash
 python3 -m http.server 8080
 ```
-
-Then open `http://localhost:8080` in a browser.
