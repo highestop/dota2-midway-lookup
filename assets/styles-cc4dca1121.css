@@ -891,7 +891,7 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
 }
 
 /* Recipe component interactions */
-.recipe-node[data-pop-item] { cursor: help; }
+.recipe-node[data-pop-item] { cursor: default; }
 .recipe-node[data-pop-item] .recipe-icon-wrap { transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease); }
 .recipe-node[data-pop-item]:hover .recipe-icon-wrap { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(247, 223, 171, 0.7), 0 8px 16px -6px rgba(0, 0, 0, 0.9); }
 .recipe-node.is-link { cursor: pointer; }
@@ -904,6 +904,7 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   z-index: 100;
   width: min(352px, calc(100vw - 16px));
   padding: 12px;
+  cursor: default;
   border-radius: 14px;
   background: rgba(22, 19, 30, 0.97);
   backdrop-filter: blur(18px) saturate(1.4);
@@ -957,8 +958,65 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   border: 1px dashed rgba(226, 189, 120, 0.34);
 }
 .pop-choice-row { display: flex; align-items: flex-start; gap: 4px; }
-.pop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px 4px; }
-.pop-grid .pop-node { max-width: none; }
+.pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 -6px;
+  max-height: 232px;
+  overflow-y: auto;
+}
+.pop-row {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 5px 6px;
+  border-radius: 9px;
+}
+.pop-row-icon {
+  width: 36px;
+  height: 26px;
+  flex: 0 0 36px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.pop-row-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pop-row.is-ant .pop-row-icon { box-shadow: 0 0 0 1px rgba(226, 189, 120, 0.55); }
+.pop-row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pop-row .gold-tag { font-size: 11.5px; }
+.pop-row-go {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--text-muted);
+  transition: transform 0.16s var(--ease), color 0.16s var(--ease);
+}
+.pop-row-go svg { width: 14px; height: 14px; }
+.pop-row.is-link { cursor: pointer; transition: background 0.14s var(--ease); }
+.pop-row.is-link .pop-row-name { color: var(--text); }
+.pop-row.is-link:hover,
+.pop-row.is-link:focus-visible { background: rgba(255, 255, 255, 0.06); outline: none; }
+.pop-row.is-link:hover .pop-row-name { color: var(--gold-bright); }
+.pop-row.is-link:hover .pop-row-go { color: var(--gold-bright); transform: translateX(2px); }
 .pop-node {
   display: flex;
   flex-direction: column;
@@ -967,8 +1025,6 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   min-width: 52px;
   max-width: 76px;
   text-align: center;
-  border-radius: 8px;
-  padding: 2px;
 }
 .pop-icon {
   position: relative;
@@ -991,9 +1047,9 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
 }
 .pop-node .gold-tag { font-size: 10.5px; }
 .pop-node .gold-dot { width: 8px; height: 8px; flex-basis: 8px; }
-.pop-node.is-link { cursor: pointer; transition: background 0.14s var(--ease); }
-.pop-node.is-link:hover { background: rgba(116, 191, 245, 0.1); }
-.pop-node.is-link:hover .pop-icon { box-shadow: 0 0 0 1.5px rgba(150, 210, 250, 0.95); }
+.pop-node.is-link { cursor: pointer; }
+.pop-node.is-link .pop-icon { transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease); }
+.pop-node.is-link:hover .pop-icon { transform: translateY(-2px); box-shadow: 0 0 0 1.5px rgba(150, 210, 250, 0.95), 0 6px 12px -4px rgba(0, 0, 0, 0.8); }
 .pop-node.is-link:hover .pop-node-name { color: #bfe3ff; }
 .pop-empty { font-size: 12px; color: var(--text-muted); }
 
@@ -1069,7 +1125,7 @@ html[lang="en"] .brand h1 { letter-spacing: -0.01em; }
   height: 26px;
   flex: 0 0 26px;
   border-radius: 8px;
-  cursor: help;
+  cursor: default;
   color: rgb(var(--kind));
   background: rgba(var(--kind), 0.12);
   box-shadow: inset 0 0 0 1px rgba(var(--kind), 0.34);
@@ -1420,7 +1476,7 @@ html[lang="en"] .rarity-dot-pill { width: 92px; }
   height: 18px;
   border-radius: 50%;
   color: var(--text-muted);
-  cursor: help;
+  cursor: default;
   outline: none;
   transition: color 0.14s ease, background 0.14s ease;
 }
