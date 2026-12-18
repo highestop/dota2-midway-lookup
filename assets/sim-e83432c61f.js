@@ -6,7 +6,9 @@
       loading: '正在加载模拟器数据…',
       loadError: '模拟器数据加载失败：',
       scepter: '阿哈利姆神杖',
-      stackLabel: '冷却叠算：',
+      scepterShort: 'A 杖',
+      shard: '阿哈利姆魔晶',
+      shardShort: '魔晶',
       stackMult: '全部叠乘',
       stackAdd: '词条先加算',
       demoBtn: '⚡ 演示配装',
@@ -19,40 +21,33 @@
       catAll: '全部',
       catAntique: '古董',
       catRegular: '常规',
-      closePicker: '取消',
-      workbenchEmpty: '点击上方任意装备栏选择装备，再往装备槽位中镶嵌强化词条。',
-      socketsLabel: '槽位数',
-      removeItem: '卸下装备',
-      selectAug: '— 空槽位（选择词条）—',
+      closePicker: '收起',
+      workbenchEmpty: '点击上方任意装备栏选择装备，再点击槽位镶嵌强化词条。',
+      removeItem: '卸下',
+      emptySocketHint: '点击选择强化词条',
+      augPickerTitle: '为槽位选择强化词条',
       groupSupport: '通用 / 物品强化',
       rarityShort: ['普', '罕', '稀', '传'],
       rarityFull: ['普通', '罕见', '稀有', '传说'],
-      globalCdr: '装备冷却缩减',
-      globalAmp: '技能增强',
-      globalRange: '额外施法距离',
-      globalAoe: '额外范围',
-      totalGold: '装备总价',
-      skillsTitle: '英雄技能实时面板',
+      skillsTitle: '技能实时面板',
       cooldown: '冷却时间',
       manaCost: '魔法消耗',
       castRange: '施法距离',
       level: '等级',
-      base: '基础',
       sec: '秒',
-      formulaNote: '说明：词条增幅器（相邻/全局）仅作用于同一装备内对应槽位；不同叠算方式可在顶部切换比对，方便结合游戏内实测校准。',
-      scepterTag: '神杖',
+      orderNote: '提示：相邻增幅器仅增幅同一装备内正上方和正下方紧邻的槽位，可用 ↑ / ↓ 调整槽位顺序。',
       itemStatBoosted: (pct) => `属性×${(1 + pct / 100).toFixed(2).replace(/\.00$/, '')}`,
       extraChargeTag: (n) => `+${n} 充能`,
       activeBoostTag: (pct) => `主动 +${pct}%`,
-      cdSourceItem: (name) => name,
-      cdSourceAug: '词条',
-      noChangesHint: '选择装备并镶嵌词条，或点击「⚡ 演示配装」快速体验效果。',
+      noChangesHint: '选择装备并给槽位打上词条，或点击「⚡ 演示配装」快速体验。',
     },
     en: {
       loading: 'Loading simulator data…',
       loadError: 'Failed to load simulator data: ',
       scepter: "Aghanim's Scepter",
-      stackLabel: 'CDR Stacking:',
+      scepterShort: 'Scepter',
+      shard: "Aghanim's Shard",
+      shardShort: 'Shard',
       stackMult: 'Multiplicative',
       stackAdd: 'Additive Augs',
       demoBtn: '⚡ Load Demo',
@@ -66,52 +61,57 @@
       catAntique: 'Antiques',
       catRegular: 'Regular',
       closePicker: 'Close',
-      workbenchEmpty: 'Click any inventory slot above to equip an item, then socket augments into its slots.',
-      socketsLabel: 'Sockets',
+      workbenchEmpty: 'Click any inventory slot above to equip an item, then click a socket to slot an augment.',
       removeItem: 'Remove',
-      selectAug: '— Empty Socket (Choose Augment) —',
+      emptySocketHint: 'Click to choose augment',
+      augPickerTitle: 'Choose Augment for Socket',
       groupSupport: 'Item & Support Augments',
       rarityShort: ['C', 'U', 'R', 'L'],
       rarityFull: ['Common', 'Uncommon', 'Rare', 'Legendary'],
-      globalCdr: 'Item CDR',
-      globalAmp: 'Spell Amp',
-      globalRange: 'Cast Range',
-      globalAoe: 'AoE Bonus',
-      totalGold: 'Total Gold',
-      skillsTitle: 'Live Hero Skill Stats',
+      skillsTitle: 'Live Skill Stats',
       cooldown: 'Cooldown',
       manaCost: 'Mana Cost',
       castRange: 'Cast Range',
       level: 'Lv',
-      base: 'Base',
       sec: 's',
-      formulaNote: 'Note: Adjacent/Augment Amplifiers affect only sockets inside the same item. Toggle stacking modes above to compare against in-game measurements.',
-      scepterTag: 'Scepter',
+      orderNote: 'Tip: Adjacent Amplifier boosts only the sockets directly above and below it inside the same item; use ↑ / ↓ to reorder.',
       itemStatBoosted: (pct) => `Stats ×${(1 + pct / 100).toFixed(2).replace(/\.00$/, '')}`,
       extraChargeTag: (n) => `+${n} Charge`,
       activeBoostTag: (pct) => `Active +${pct}%`,
-      cdSourceItem: (name) => name,
-      cdSourceAug: 'Aug',
       noChangesHint: 'Equip items and socket augments, or click "⚡ Load Demo" for an instant example.',
     },
   };
 
+  // Crisp bespoke SVG icons for the 5 item/support augments
+  const SUPPORT_SVGS = {
+    support_adjacent:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 8l5-5 5 5"/><path d="M7 16l5 5 5-5"/></svg>',
+    support_all:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg>',
+    item_stat_bonus:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 12 12 22 2 12 12 2"/><path d="M12 8v8M8 12h8"/></svg>',
+    item_active_bonus:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    item_extra_charge:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="12" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/><path d="M10 10v6M7 13h6"/></svg>',
+  };
+
   let simDataPromise = null;
   let simData = null;
-
-  // Per-hero persisted build state in memory
   const buildsByHero = new Map();
 
   function getBuild(heroId) {
     if (!buildsByHero.has(heroId)) {
       buildsByHero.set(heroId, {
         scepter: false,
-        stackMode: 'mult', // 'mult' | 'add_augs'
-        slots: [null, null, null, null, null, null], // { itemId, socketCount, sockets: [null | { kind, id, tier }] }
+        shard: false,
+        stackMode: 'mult',
+        slots: [null, null, null, null, null, null],
         activeSlot: 0,
         pickerSlot: null,
         pickerCat: 'all',
         pickerQuery: '',
+        augPickerSocket: null, // index inside activeSlot being edited via visual icon picker
       });
     }
     return buildsByHero.get(heroId);
@@ -156,7 +156,6 @@
     return simDataPromise;
   }
 
-  // Compute multiplier for each socket inside an equipped item (Adjacent + Augment Amplifier)
   function computeSocketMultipliers(sockets, supportById) {
     const n = sockets.length;
     const mults = new Array(n).fill(1);
@@ -185,30 +184,21 @@
     return mults;
   }
 
-  // Evaluate entire 6-slot build for a hero
   function evaluateBuild(hero, lookupData, build, lang) {
     const itemsById = new Map(simData.items.map((x) => [x.id, x]));
     const supportById = new Map(simData.supportAugments.map((x) => [x.id, x]));
     const heroSkills = (lookupData.skillAugments && lookupData.skillAugments[hero.id]) || [];
 
-    // Index hero skill augments by id -> { skillId, aug }
     const augIndex = new Map();
     heroSkills.forEach((sk) => {
-      sk.augments.forEach((aug) => {
-        augIndex.set(aug.id, { skillId: sk.id, aug });
-      });
+      sk.augments.forEach((aug) => augIndex.set(aug.id, { skillId: sk.id, aug }));
     });
 
-    let totalGold = 0;
-    let totalSpellAmp = 0;
     let totalCastRange = 0;
-    let totalAoe = 0;
     let totalManaCostRed = 0;
-    const itemCdrSources = []; // { name, pct }
-    const slotMeta = [];       // per inventory slot computed details
+    const itemCdrSources = [];
+    const slotMeta = [];
 
-    // Skill-level accumulated augment modifiers
-    // skillId -> { addLevels, cdrPcts: [{pct, mult}], manaPcts: [{pct, mult}], castRangeAdd, statAdds: Map<key, {label, labelEn, isPct, sum}> }
     const skillMods = new Map();
     const ensureSkillMod = (sid) => {
       if (!skillMods.has(sid)) {
@@ -227,7 +217,6 @@
         slotMeta.push(null);
         return;
       }
-      totalGold += item.cost || 0;
       const mults = computeSocketMultipliers(slot.sockets, supportById);
 
       let itemStatBonusPct = 0;
@@ -278,31 +267,20 @@
       const itemName = lang === 'en' ? item.nameEn : item.name;
       if (mods.cdrPct) {
         const effCdr = Math.min(85, mods.cdrPct * (mods.cdrScalesWithStat ? statScale : 1));
-        itemCdrSources.push({ name: itemName, pct: effCdr, boosted: Boolean(mods.cdrScalesWithStat && itemStatBonusPct > 0), scale: statScale });
+        itemCdrSources.push({ name: itemName, pct: effCdr });
       }
-      if (mods.spellAmpPct) totalSpellAmp += mods.spellAmpPct * (mods.ampScalesWithStat ? statScale : 1);
       if (mods.castRange) totalCastRange += mods.castRange * (mods.castRangeScalesWithStat ? statScale : 1);
-      if (mods.aoeBonus) totalAoe += mods.aoeBonus * (mods.aoeScalesWithStat ? statScale : 1);
       if (mods.manaCostRedPct) totalManaCostRed = 100 * (1 - (1 - totalManaCostRed / 100) * (1 - mods.manaCostRedPct / 100));
 
       slotMeta.push({ item, mults, itemStatBonusPct, itemActiveBonusPct, itemExtraCharges });
     });
 
-    // Global item CDR combined multiplicatively
-    let itemCdrFactor = 1;
-    itemCdrSources.forEach((src) => {
-      itemCdrFactor *= Math.max(0.05, 1 - src.pct / 100);
-    });
-    const globalItemCdrPct = (1 - itemCdrFactor) * 100;
-
-    // Evaluate every skill of this hero
     const skillResults = heroSkills.map((sk) => {
-      const base = (simData.abilityBases && simData.abilityBases[sk.id]) || { maxLevel: 4, cooldowns: [], manaCosts: [], castRanges: [], durations: [], scepter: {}, specials: {} };
+      const base = (simData.abilityBases && simData.abilityBases[sk.id]) || { maxLevel: 4, cooldowns: [], manaCosts: [], castRanges: [], durations: [], scepter: {}, shard: {}, specials: {} };
       const sm = skillMods.get(sk.id) || { addLevels: 0, cdrPcts: [], manaPcts: [], castRangeAdd: 0, statAdds: new Map() };
       const baseLvl = base.maxLevel || 4;
       const effLvl = baseLvl + sm.addLevels;
 
-      // Helper to read level array (with linear extrapolation if effLvl > array length)
       function evalArray(arr, lvl) {
         if (!arr || !arr.length) return 0;
         if (arr.length === 1) return arr[0];
@@ -311,25 +289,28 @@
         return Math.max(0, arr[arr.length - 1] + step * (lvl - arr.length));
       }
 
-      // Base Cooldown at max level (and effective level + Scepter)
       const rawBaseCd = evalArray(base.cooldowns, baseLvl);
       let cdAfterLvl = evalArray(base.cooldowns, effLvl);
       const cdParts = [];
-      let scepterCdDelta = 0;
+      let flatDelta = 0;
       if (build.scepter && base.scepter && base.scepter.AbilityCooldown) {
-        scepterCdDelta = parseFloat(base.scepter.AbilityCooldown) || 0;
-        cdAfterLvl = Math.max(0, cdAfterLvl + scepterCdDelta);
+        flatDelta += parseFloat(base.scepter.AbilityCooldown) || 0;
       }
+      if (build.shard && base.shard && base.shard.AbilityCooldown) {
+        flatDelta += parseFloat(base.shard.AbilityCooldown) || 0;
+      }
+      if (flatDelta !== 0) cdAfterLvl = Math.max(0, cdAfterLvl + flatDelta);
 
       let finalCd = cdAfterLvl;
       if (rawBaseCd > 0) {
-        cdParts.push(`${fmtNum(cdAfterLvl)}s` + (sm.addLevels > 0 || scepterCdDelta !== 0 ? ` (Lv${effLvl}${scepterCdDelta ? ` ${scepterCdDelta}s` : ''})` : ''));
-        // Apply item CDR
+        const lvlNote = sm.addLevels > 0 || flatDelta !== 0
+          ? ` (Lv${effLvl}${flatDelta ? ` ${flatDelta > 0 ? '+' : ''}${fmtNum(flatDelta)}s` : ''})`
+          : '';
+        cdParts.push(`${fmtNum(cdAfterLvl)}s${lvlNote}`);
         itemCdrSources.forEach((src) => {
           finalCd *= Math.max(0.05, 1 - src.pct / 100);
           cdParts.push(`× (1 - ${fmtNum(src.pct)}% ${src.name})`);
         });
-        // Apply skill augment CDR
         if (sm.cdrPcts.length) {
           if (build.stackMode === 'add_augs') {
             const sumPct = Math.min(90, sm.cdrPcts.reduce((acc, x) => acc + x.pct, 0));
@@ -345,10 +326,11 @@
         }
       }
 
-      // Mana Cost
       const rawBaseMana = evalArray(base.manaCosts, baseLvl);
       let finalMana = evalArray(base.manaCosts, effLvl);
       if (finalMana > 0) {
+        if (build.scepter && base.scepter && base.scepter.AbilityManaCost) finalMana = Math.max(0, finalMana + (parseFloat(base.scepter.AbilityManaCost) || 0));
+        if (build.shard && base.shard && base.shard.AbilityManaCost) finalMana = Math.max(0, finalMana + (parseFloat(base.shard.AbilityManaCost) || 0));
         if (totalManaCostRed > 0) finalMana *= (1 - totalManaCostRed / 100);
         if (build.stackMode === 'add_augs') {
           const sumM = Math.min(85, sm.manaPcts.reduce((a, x) => a + x.pct, 0));
@@ -358,19 +340,19 @@
         }
       }
 
-      // Cast Range
       const rawBaseRange = evalArray(base.castRanges, baseLvl);
-      const finalRange = rawBaseRange > 0 ? rawBaseRange + totalCastRange + sm.castRangeAdd : 0;
+      let rangeFlat = 0;
+      if (build.scepter && base.scepter && base.scepter.AbilityCastRange) rangeFlat += parseFloat(base.scepter.AbilityCastRange) || 0;
+      if (build.shard && base.shard && base.shard.AbilityCastRange) rangeFlat += parseFloat(base.shard.AbilityCastRange) || 0;
+      const finalRange = rawBaseRange > 0 ? rawBaseRange + rangeFlat + totalCastRange + sm.castRangeAdd : 0;
 
-      // Augmented special stats
       const extraStats = [];
       sm.statAdds.forEach((st) => {
         const arr = base.specials && base.specials[st.key];
         const baseVal = arr ? evalArray(arr, baseLvl) : null;
         let effVal = arr ? evalArray(arr, effLvl) : null;
-        if (effVal != null && build.scepter && base.scepter && base.scepter[st.key]) {
-          effVal += parseFloat(base.scepter[st.key]) || 0;
-        }
+        if (effVal != null && build.scepter && base.scepter && base.scepter[st.key]) effVal += parseFloat(base.scepter[st.key]) || 0;
+        if (effVal != null && build.shard && base.shard && base.shard[st.key]) effVal += parseFloat(base.shard[st.key]) || 0;
         extraStats.push({
           label: lang === 'en' ? st.labelEn : st.label,
           baseVal,
@@ -403,25 +385,14 @@
       };
     });
 
-    // Sort: skills with active augment modifications first (preserve natural order otherwise)
     skillResults.sort((a, b) => Number(b.changed) - Number(a.changed));
-
-    return {
-      totalGold,
-      globalItemCdrPct,
-      totalSpellAmp,
-      totalCastRange,
-      totalAoe,
-      slotMeta,
-      skillResults,
-    };
+    return { slotMeta, skillResults };
   }
 
   function loadDemoBuild(hero, lookupData, build) {
     const itemsById = new Map(simData.items.map((x) => [x.id, x]));
     const heroSkills = (lookupData.skillAugments && lookupData.skillAugments[hero.id]) || [];
 
-    // Find a cooldown augment (prefer Mars Arena of Blood on Mars, or any ultimate/first cooldown augment)
     let primaryCdAug = null;
     let primaryLvlAug = null;
     let primaryDmgAug = null;
@@ -446,7 +417,9 @@
 
     build.slots = [null, null, null, null, null, null];
     build.scepter = hero.id === 'mars';
+    build.shard = false;
     build.pickerSlot = null;
+    build.augPickerSocket = null;
     build.activeSlot = 0;
 
     if (oct) {
@@ -484,14 +457,12 @@
 
     const res = evaluateBuild(hero, lookupData, build, lang);
     const heroSkills = (lookupData.skillAugments && lookupData.skillAugments[hero.id]) || [];
-    const itemsById = new Map(simData.items.map((x) => [x.id, x]));
     const supportById = new Map(simData.supportAugments.map((x) => [x.id, x]));
     const augMap = new Map();
     heroSkills.forEach((sk) => sk.augments.forEach((a) => augMap.set(a.id, { sk, aug: a })));
-
     const iName = (x) => (lang === 'en' ? x.nameEn : x.name);
 
-    // 1. 6-slot Inventory Grid
+    // 1. 6-slot Inventory + Right-side Aghanim's Scepter & Shard Column (matching in-game HUD!)
     const invHtml = build.slots
       .map((slot, idx) => {
         const isSelected = build.activeSlot === idx && slot;
@@ -514,6 +485,20 @@
       })
       .join('');
 
+    const aghsColHtml = `
+      <div class="sim-aghs-col">
+        <button type="button" class="sim-aghs-slot ${build.scepter ? 'active' : ''}" data-sim-toggle-scepter="1" title="${esc(tr.scepter)}">
+          <div class="sim-aghs-icon"><img src="${esc(simData.scepterIcon)}" alt="${esc(tr.scepter)}"></div>
+          <span class="sim-aghs-lbl">${esc(tr.scepterShort)}</span>
+          <span class="sim-aghs-check">${build.scepter ? '✓' : ''}</span>
+        </button>
+        <button type="button" class="sim-aghs-slot shard ${build.shard ? 'active' : ''}" data-sim-toggle-shard="1" title="${esc(tr.shard)}">
+          <div class="sim-aghs-icon"><img src="${esc(simData.shardIcon)}" alt="${esc(tr.shard)}"></div>
+          <span class="sim-aghs-lbl">${esc(tr.shardShort)}</span>
+          <span class="sim-aghs-check">${build.shard ? '✓' : ''}</span>
+        </button>
+      </div>`;
+
     // 2. Item Picker Drawer (if open)
     let pickerHtml = '';
     if (build.pickerSlot !== null) {
@@ -529,15 +514,13 @@
         .map((it) => {
           const badges = [];
           if (it.mods && it.mods.cdrPct) badges.push(`CD -${it.mods.cdrPct}%`);
-          if (it.mods && it.mods.spellAmpPct) badges.push(`Amp +${it.mods.spellAmpPct}%`);
           if (it.mods && it.mods.castRange) badges.push(`+${it.mods.castRange}`);
-          if (it.mods && it.mods.aoeBonus) badges.push(`AoE +${it.mods.aoeBonus}`);
           return `
             <button type="button" class="sim-pick-item" data-sim-pick-item="${esc(it.id)}">
               <img src="${esc(it.icon)}" alt="${esc(iName(it))}">
               <div class="sim-pick-info">
                 <div class="sim-pick-name">${esc(iName(it))}</div>
-                <div class="sim-pick-meta">${it.sockets}${esc(tr.socketUnit)} · ${it.cost.toLocaleString()}${badges.length ? ' · ' + badges.join(' ') : ''}</div>
+                <div class="sim-pick-meta">${it.sockets}${esc(tr.socketUnit)}${badges.length ? ' · ' + badges.join(' ') : ''}</div>
               </div>
             </button>`;
         })
@@ -554,63 +537,48 @@
             </div>
           </div>
           <input type="text" class="sim-picker-search" id="sim-picker-search" value="${esc(build.pickerQuery)}" placeholder="${esc(tr.pickerSearch)}">
-          <div class="sim-picker-grid">${opts || `<div class="sim-muted">—</div>`}</div>
+          <div class="sim-picker-grid">${opts || '<div class="sim-muted">—</div>'}</div>
         </div>`;
     }
 
-    // 3. Socket Workbench for Selected Equipped Item
+    // 3. Socket Workbench + Visual Icon Augment Picker
     let workbenchHtml = `<div class="sim-wb-empty">${esc(tr.workbenchEmpty)}</div>`;
     const activeSlotObj = build.activeSlot !== null ? build.slots[build.activeSlot] : null;
     if (activeSlotObj && build.pickerSlot === null) {
       const meta = res.slotMeta[build.activeSlot];
       const item = meta.item;
 
-      // Build <select> options HTML template for sockets
-      function buildAugOptions(selectedKey) {
-        let out = `<option value="">${esc(tr.selectAug)}</option>`;
-        out += `<optgroup label="${esc(tr.groupSupport)}">`;
-        simData.supportAugments.forEach((sa) => {
-          const val = `${sa.kind}:${sa.id}`;
-          const lbl = `${iName(sa)}`;
-          out += `<option value="${esc(val)}" ${selectedKey === val ? 'selected' : ''}>${esc(lbl)}</option>`;
-        });
-        out += `</optgroup>`;
-        heroSkills.forEach((sk) => {
-          out += `<optgroup label="${esc(iName(sk))}">`;
-          sk.augments.forEach((aug) => {
-            const val = `skill:${aug.id}`;
-            const lbl = aug.stats.map((st) => (lang === 'en' ? st.labelEn : st.label)).join(' + ');
-            out += `<option value="${esc(val)}" ${selectedKey === val ? 'selected' : ''}>${esc(lbl)}</option>`;
-          });
-          out += `</optgroup>`;
-        });
-        return out;
-      }
-
-      const itemBadges = [];
+      const itemBadges = [`<span class="sim-fixed-sock-pill">${activeSlotObj.socketCount} ${esc(tr.socketUnit)}</span>`];
       if (meta.itemStatBonusPct > 0) itemBadges.push(`<span class="pill ach">${esc(tr.itemStatBoosted(meta.itemStatBonusPct))}</span>`);
       if (meta.itemActiveBonusPct > 0) itemBadges.push(`<span class="pill inter">${esc(tr.activeBoostTag(Math.round(meta.itemActiveBonusPct)))}</span>`);
       if (meta.itemExtraCharges > 0) itemBadges.push(`<span class="pill flex">${esc(tr.extraChargeTag(meta.itemExtraCharges))}</span>`);
 
       const sockRows = activeSlotObj.sockets
         .map((sock, sIdx) => {
-          const selKey = sock ? `${sock.kind}:${sock.id}` : '';
           const mult = meta.mults[sIdx] || 1;
+          const isEditing = build.augPickerSocket === sIdx;
+          let iconHtml = '<span class="sim-sock-empty-plus">+</span>';
+          let titleText = tr.emptySocketHint;
           let validTiers = [false, false, false, false];
           let previewVal = '';
+          let tierCls = '';
 
           if (sock) {
+            tierCls = `t${sock.tier}`;
             if (sock.kind === 'support' || sock.kind === 'item') {
               const def = supportById.get(sock.id);
               if (def) {
+                iconHtml = `<span class="sim-svg-ico ${sock.kind} ${tierCls}">${SUPPORT_SVGS[def.id] || ''}</span>`;
+                titleText = iName(def);
                 validTiers = def.tiers.map((v) => v > 0);
-                const rawV = def.tiers[sock.tier] || 0;
-                const effV = rawV * mult;
+                const effV = (def.tiers[sock.tier] || 0) * mult;
                 previewVal = `+${fmtNum(effV)}${def.unit}`;
               }
             } else if (sock.kind === 'skill') {
               const rec = augMap.get(sock.id);
               if (rec) {
+                iconHtml = `<span class="sim-skill-ico ${tierCls}"><img src="${esc(rec.sk.icon)}" alt="${esc(iName(rec.sk))}"></span>`;
+                titleText = rec.aug.stats.map((st) => (lang === 'en' ? st.labelEn : st.label)).join(' + ');
                 validTiers = [0, 1, 2, 3].map((ti) => rec.aug.stats.some((st) => Boolean(st.tiers[ti])));
                 previewVal = rec.aug.stats
                   .map((st) => {
@@ -618,8 +586,7 @@
                     if (!r) return '';
                     const num = parseSignedTier(r) * mult;
                     const isPct = String(r).includes('%');
-                    const sign = num > 0 ? '+' : '';
-                    return `${sign}${fmtNum(num)}${isPct ? '%' : ''}`;
+                    return `${num > 0 ? '+' : ''}${fmtNum(num)}${isPct ? '%' : ''}`;
                   })
                   .filter(Boolean)
                   .join(' / ');
@@ -640,11 +607,12 @@
           const boostTag = mult > 1.001 ? `<span class="sim-boost-badge">×${fmtNum(mult, 2)}</span>` : '';
 
           return `
-            <div class="sim-socket-row ${sock ? 'has-aug' : ''} ${mult > 1.001 ? 'boosted' : ''}">
+            <div class="sim-socket-row ${sock ? 'has-aug' : ''} ${mult > 1.001 ? 'boosted' : ''} ${isEditing ? 'editing' : ''}">
               <span class="sim-sock-idx">#${sIdx + 1}</span>
-              <select class="sim-sock-select" data-sim-sock-select="${sIdx}">
-                ${buildAugOptions(selKey)}
-              </select>
+              <button type="button" class="sim-sock-trigger" data-sim-open-aug="${sIdx}">
+                ${iconHtml}
+                <span class="sim-sock-title ${sock ? '' : 'placeholder'}">${esc(titleText)}</span>
+              </button>
               <div class="sim-sock-right">
                 ${rarityBtns ? `<div class="sim-r-group">${rarityBtns}</div>` : ''}
                 ${boostTag}
@@ -652,11 +620,82 @@
                 <div class="sim-sock-ops">
                   <button type="button" class="sim-op-btn" data-sim-move="${sIdx}:-1" ${sIdx === 0 ? 'disabled' : ''} title="↑">↑</button>
                   <button type="button" class="sim-op-btn" data-sim-move="${sIdx}:1" ${sIdx === activeSlotObj.sockets.length - 1 ? 'disabled' : ''} title="↓">↓</button>
+                  ${sock ? `<button type="button" class="sim-op-btn clear" data-sim-clear-sock="${sIdx}" title="×">×</button>` : ''}
                 </div>
               </div>
             </div>`;
         })
         .join('');
+
+      // Visual Icon Augment Picker Panel (shown when user clicks a socket)
+      let augPickerHtml = '';
+      if (build.augPickerSocket !== null && build.augPickerSocket < activeSlotObj.sockets.length) {
+        const curSock = activeSlotObj.sockets[build.augPickerSocket];
+        const curKey = curSock ? `${curSock.kind}:${curSock.id}` : '';
+
+        const supportTiles = simData.supportAugments
+          .map((sa) => {
+            const k = `${sa.kind}:${sa.id}`;
+            const maxVal = sa.tiers[sa.tiers.length - 1];
+            const desc = lang === 'en' ? sa.descEn : sa.desc;
+            return `
+              <button type="button" class="sim-aug-tile ${curKey === k ? 'active' : ''}" data-sim-choose-aug="${esc(k)}" title="${esc(desc)}">
+                <span class="sim-svg-ico ${sa.kind} t3">${SUPPORT_SVGS[sa.id] || ''}</span>
+                <div class="sim-aug-tile-txt">
+                  <div class="sim-aug-tile-name">${esc(iName(sa))}</div>
+                  <div class="sim-aug-tile-val">+${maxVal}${sa.unit}</div>
+                </div>
+              </button>`;
+          })
+          .join('');
+
+        const skillGroups = heroSkills
+          .map((sk) => {
+            const tiles = sk.augments
+              .map((aug) => {
+                const k = `skill:${aug.id}`;
+                const lbl = aug.stats.map((st) => (lang === 'en' ? st.labelEn : st.label)).join(' + ');
+                const maxPreview = aug.stats
+                  .map((st) => {
+                    const last = [...st.tiers].reverse().find(Boolean);
+                    return last || '';
+                  })
+                  .filter(Boolean)
+                  .join(' / ');
+                return `
+                  <button type="button" class="sim-aug-tile ${curKey === k ? 'active' : ''}" data-sim-choose-aug="${esc(k)}" title="${esc(iName(sk))} · ${esc(lbl)}">
+                    <span class="sim-skill-ico t3"><img src="${esc(sk.icon)}" alt="${esc(iName(sk))}"></span>
+                    <div class="sim-aug-tile-txt">
+                      <div class="sim-aug-tile-name">${esc(lbl)}</div>
+                      <div class="sim-aug-tile-val">${esc(maxPreview)}</div>
+                    </div>
+                  </button>`;
+              })
+              .join('');
+            return `
+              <div class="sim-aug-group">
+                <div class="sim-aug-group-head">
+                  <img src="${esc(sk.icon)}" alt="${esc(iName(sk))}">
+                  <span>${esc(iName(sk))}</span>
+                </div>
+                <div class="sim-aug-grid">${tiles}</div>
+              </div>`;
+          })
+          .join('');
+
+        augPickerHtml = `
+          <div class="sim-aug-picker">
+            <div class="sim-picker-head">
+              <strong>${esc(tr.augPickerTitle)} #${build.augPickerSocket + 1}</strong>
+              <button type="button" class="sim-close-btn" data-sim-close-aug="1">${esc(tr.closePicker)}</button>
+            </div>
+            <div class="sim-aug-group">
+              <div class="sim-aug-group-head"><span>${esc(tr.groupSupport)}</span></div>
+              <div class="sim-aug-grid">${supportTiles}</div>
+            </div>
+            ${skillGroups}
+          </div>`;
+      }
 
       workbenchHtml = `
         <div class="sim-workbench">
@@ -665,30 +704,24 @@
               <img src="${esc(item.icon)}" alt="${esc(iName(item))}">
               <div>
                 <div class="item-title">${esc(iName(item))}</div>
-                <div class="sim-wb-sub">${item.cost.toLocaleString()} ${itemBadges.join(' ')}</div>
+                <div class="sim-wb-sub">${itemBadges.join(' ')}</div>
               </div>
             </div>
-            <div class="sim-wb-actions">
-              <div class="sim-stepper">
-                <span>${esc(tr.socketsLabel)}</span>
-                <button type="button" data-sim-sock-delta="-1" ${activeSlotObj.socketCount <= 1 ? 'disabled' : ''}>−</button>
-                <strong>${activeSlotObj.socketCount}</strong>
-                <button type="button" data-sim-sock-delta="1" ${activeSlotObj.socketCount >= 8 ? 'disabled' : ''}>+</button>
-              </div>
-              <button type="button" class="sim-remove-btn" data-sim-remove-slot="${build.activeSlot}">${esc(tr.removeItem)}</button>
-            </div>
+            <button type="button" class="sim-remove-btn" data-sim-remove-slot="${build.activeSlot}">${esc(tr.removeItem)}</button>
           </div>
           <div class="sim-socket-list">${sockRows}</div>
+          ${augPickerHtml}
+          <div class="sim-order-tip">${esc(tr.orderNote)}</div>
         </div>`;
     }
 
-    // 4. Right Column — Global Summary + Live Skill Cards
+    // 4. Right Column — ONLY Live Hero Skill Stats Panel (with compact inline controls)
     const skillCardsHtml = res.skillResults
       .map((sr) => {
         const sk = sr.skill;
         const rows = [];
         if (sr.rawBaseCd > 0) {
-          const diffPct = sr.rawBaseCd > 0 ? ((sr.rawBaseCd - sr.finalCd) / sr.rawBaseCd) * 100 : 0;
+          const diffPct = ((sr.rawBaseCd - sr.finalCd) / sr.rawBaseCd) * 100;
           const isMod = Math.abs(sr.finalCd - sr.rawBaseCd) > 0.05;
           rows.push(`
             <div class="sim-stat-line ${isMod ? 'mod' : ''}">
@@ -751,53 +784,41 @@
       })
       .join('');
 
-    const hasAnyEquipped = build.slots.some(Boolean);
+    const hasAny = build.slots.some(Boolean) || build.scepter || build.shard;
 
     container.innerHTML = `
       <div class="sim-shell">
-        <div class="sim-controls-bar">
-          <div class="sim-ctrl-left">
-            <label class="sim-check">
-              <input type="checkbox" data-sim-scepter="1" ${build.scepter ? 'checked' : ''}>
-              <span>${esc(tr.scepter)}</span>
-            </label>
-            <div class="sim-stack-toggle">
-              <span>${esc(tr.stackLabel)}</span>
-              <button type="button" class="mini-chip ${build.stackMode === 'mult' ? 'active' : ''}" data-sim-stack="mult">${esc(tr.stackMult)}</button>
-              <button type="button" class="mini-chip ${build.stackMode === 'add_augs' ? 'active' : ''}" data-sim-stack="add_augs">${esc(tr.stackAdd)}</button>
-            </div>
-          </div>
-          <div class="sim-ctrl-right">
-            <button type="button" class="sim-demo-btn" data-sim-demo="1">${esc(tr.demoBtn)}</button>
-            <button type="button" class="sim-reset-btn" data-sim-reset="1">${esc(tr.resetBtn)}</button>
-          </div>
-        </div>
-
         <div class="sim-columns">
           <section class="sim-left-col">
-            <div class="sim-panel-title">${esc(tr.invTitle)}</div>
-            <div class="sim-inv-grid">${invHtml}</div>
+            <div class="sim-col-head">
+              <span class="sim-panel-title">${esc(tr.invTitle)}</span>
+              <div class="sim-head-btns">
+                <button type="button" class="sim-demo-btn" data-sim-demo="1">${esc(tr.demoBtn)}</button>
+                <button type="button" class="sim-reset-btn" data-sim-reset="1">${esc(tr.resetBtn)}</button>
+              </div>
+            </div>
+            <div class="sim-inv-row">
+              <div class="sim-inv-grid">${invHtml}</div>
+              ${aghsColHtml}
+            </div>
             ${pickerHtml}
             ${workbenchHtml}
           </section>
 
           <section class="sim-right-col">
-            <div class="sim-global-strip">
-              <div class="sim-g-stat"><span>${esc(tr.globalCdr)}</span><strong>-${fmtNum(res.globalItemCdrPct)}%</strong></div>
-              <div class="sim-g-stat"><span>${esc(tr.globalAmp)}</span><strong>+${fmtNum(res.totalSpellAmp)}%</strong></div>
-              <div class="sim-g-stat"><span>${esc(tr.globalRange)}</span><strong>+${fmtNum(res.totalCastRange, 0)}</strong></div>
-              <div class="sim-g-stat"><span>${esc(tr.globalAoe)}</span><strong>+${fmtNum(res.totalAoe, 0)}</strong></div>
-              <div class="sim-g-stat gold"><span>${esc(tr.totalGold)}</span><strong>${res.totalGold.toLocaleString()}</strong></div>
+            <div class="sim-col-head">
+              <span class="sim-panel-title">${esc(tr.skillsTitle)}</span>
+              <div class="sim-head-btns">
+                <button type="button" class="mini-chip ${build.stackMode === 'mult' ? 'active' : ''}" data-sim-stack="mult">${esc(tr.stackMult)}</button>
+                <button type="button" class="mini-chip ${build.stackMode === 'add_augs' ? 'active' : ''}" data-sim-stack="add_augs">${esc(tr.stackAdd)}</button>
+              </div>
             </div>
-            ${!hasAnyEquipped ? `<div class="sim-hint-banner">${esc(tr.noChangesHint)}</div>` : ''}
-            <div class="sim-panel-title">${esc(tr.skillsTitle)}</div>
+            ${!hasAny ? `<div class="sim-hint-banner">${esc(tr.noChangesHint)}</div>` : ''}
             <div class="sim-skills-grid">${skillCardsHtml}</div>
-            <div class="sim-formula-note">${esc(tr.formulaNote)}</div>
           </section>
         </div>
       </div>`;
 
-    // Bind interactive events scoped cleanly to this container
     bindSimContainer(container, ctx);
   }
 
@@ -813,17 +834,27 @@
       const c = container._simCtx;
       const build = getBuild(c.hero.id);
 
-      const demo = ev.target.closest('[data-sim-demo]');
-      if (demo) {
+      if (ev.target.closest('[data-sim-toggle-scepter]')) {
+        build.scepter = !build.scepter;
+        renderSimulator(container, c);
+        return;
+      }
+      if (ev.target.closest('[data-sim-toggle-shard]')) {
+        build.shard = !build.shard;
+        renderSimulator(container, c);
+        return;
+      }
+      if (ev.target.closest('[data-sim-demo]')) {
         loadDemoBuild(c.hero, c.data, build);
         renderSimulator(container, c);
         return;
       }
-      const reset = ev.target.closest('[data-sim-reset]');
-      if (reset) {
+      if (ev.target.closest('[data-sim-reset]')) {
         build.slots = [null, null, null, null, null, null];
         build.scepter = false;
+        build.shard = false;
         build.pickerSlot = null;
+        build.augPickerSocket = null;
         build.activeSlot = 0;
         renderSimulator(container, c);
         return;
@@ -837,6 +868,7 @@
       const slotBtn = ev.target.closest('[data-sim-slot]');
       if (slotBtn) {
         const idx = Number(slotBtn.dataset.simSlot);
+        build.augPickerSocket = null;
         if (!build.slots[idx]) {
           build.pickerSlot = idx;
           build.pickerQuery = '';
@@ -847,8 +879,7 @@
         renderSimulator(container, c);
         return;
       }
-      const closePick = ev.target.closest('[data-sim-close-picker]');
-      if (closePick) {
+      if (ev.target.closest('[data-sim-close-picker]')) {
         build.pickerSlot = null;
         renderSimulator(container, c);
         return;
@@ -870,6 +901,7 @@
           };
           build.activeSlot = build.pickerSlot;
           build.pickerSlot = null;
+          build.augPickerSocket = null;
           renderSimulator(container, c);
         }
         return;
@@ -878,18 +910,37 @@
       if (remSlot) {
         const idx = Number(remSlot.dataset.simRemoveSlot);
         build.slots[idx] = null;
+        build.augPickerSocket = null;
         const firstFilled = build.slots.findIndex(Boolean);
         build.activeSlot = firstFilled >= 0 ? firstFilled : 0;
         renderSimulator(container, c);
         return;
       }
-      const deltaBtn = ev.target.closest('[data-sim-sock-delta]');
-      if (deltaBtn && build.slots[build.activeSlot]) {
-        const sObj = build.slots[build.activeSlot];
-        const nextN = Math.max(1, Math.min(8, sObj.socketCount + Number(deltaBtn.dataset.simSockDelta)));
-        sObj.socketCount = nextN;
-        while (sObj.sockets.length < nextN) sObj.sockets.push(null);
-        if (sObj.sockets.length > nextN) sObj.sockets.length = nextN;
+      const openAug = ev.target.closest('[data-sim-open-aug]');
+      if (openAug) {
+        const si = Number(openAug.dataset.simOpenAug);
+        build.augPickerSocket = build.augPickerSocket === si ? null : si;
+        renderSimulator(container, c);
+        return;
+      }
+      if (ev.target.closest('[data-sim-close-aug]')) {
+        build.augPickerSocket = null;
+        renderSimulator(container, c);
+        return;
+      }
+      const chooseAug = ev.target.closest('[data-sim-choose-aug]');
+      if (chooseAug && build.augPickerSocket !== null && build.slots[build.activeSlot]) {
+        const [kind, id] = chooseAug.dataset.simChooseAug.split(':');
+        build.slots[build.activeSlot].sockets[build.augPickerSocket] = { kind, id, tier: 3 };
+        build.augPickerSocket = null;
+        renderSimulator(container, c);
+        return;
+      }
+      const clearSock = ev.target.closest('[data-sim-clear-sock]');
+      if (clearSock && build.slots[build.activeSlot]) {
+        const si = Number(clearSock.dataset.simClearSock);
+        build.slots[build.activeSlot].sockets[si] = null;
+        if (build.augPickerSocket === si) build.augPickerSocket = null;
         renderSimulator(container, c);
         return;
       }
@@ -912,33 +963,11 @@
           const tmp = arr[si];
           arr[si] = arr[target];
           arr[target] = tmp;
+          if (build.augPickerSocket === si) build.augPickerSocket = target;
+          else if (build.augPickerSocket === target) build.augPickerSocket = si;
           renderSimulator(container, c);
         }
         return;
-      }
-    });
-
-    container.addEventListener('change', (ev) => {
-      const c = container._simCtx;
-      const build = getBuild(c.hero.id);
-      if (ev.target.matches('[data-sim-scepter]')) {
-        build.scepter = ev.target.checked;
-        renderSimulator(container, c);
-        return;
-      }
-      if (ev.target.matches('[data-sim-sock-select]')) {
-        const si = Number(ev.target.dataset.simSockSelect);
-        const val = ev.target.value;
-        const sObj = build.slots[build.activeSlot];
-        if (!sObj) return;
-        if (!val) {
-          sObj.sockets[si] = null;
-        } else {
-          const [kind, id] = val.split(':');
-          // Default to highest valid tier (Legendary=3)
-          sObj.sockets[si] = { kind, id, tier: 3 };
-        }
-        renderSimulator(container, c);
       }
     });
 
@@ -961,6 +990,9 @@
     render: renderSimulator,
     loadDemoForHero(hero, data) {
       return loadSimData().then(() => loadDemoBuild(hero, data, getBuild(hero.id)));
+    },
+    openAugPickerForTest(heroId, socketIdx) {
+      getBuild(heroId).augPickerSocket = socketIdx;
     },
   };
 })();
