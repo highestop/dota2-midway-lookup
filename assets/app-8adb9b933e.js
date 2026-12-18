@@ -18,6 +18,7 @@
       tabAntiques: '🏺 古董',
       tabSouvenirs: '🎭 纪念品',
       tabAugments: '✨ 技能强化',
+      tabSimulator: '🧪 构筑模拟',
       rarities: ['普通', '罕见', '稀有', '传说'],
       augCountFmt: (n) => `${n} 条`,
       emptyAugments: '暂无技能强化词条',
@@ -66,6 +67,7 @@
       tabAntiques: '🏺 Antiques',
       tabSouvenirs: '🎭 Souvenirs',
       tabAugments: '✨ Augments',
+      tabSimulator: '🧪 Build Sim',
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
       augCountFmt: (n) => `${n}`,
       emptyAugments: 'No skill augments found',
@@ -138,7 +140,10 @@
     tabAugBtn: null,
     tabAugLabel: null,
     tabAugCount: null,
+    tabSimBtn: null,
+    tabSimLabel: null,
     antChipGroup: null,
+    simHost: null,
     augLegend: null,
     svChipGroup: null,
     antChips: new Map(),    // filterKey -> { btn, labelEl, countEl }
@@ -368,6 +373,9 @@
           <button type="button" class="subtab-btn" data-subtab="augments" id="tab-aug-btn">
             <span id="tab-aug-label"></span> <span class="subtab-num" id="tab-aug-count">0</span>
           </button>
+          <button type="button" class="subtab-btn" data-subtab="simulator" id="tab-sim-btn">
+            <span id="tab-sim-label"></span>
+          </button>
         </div>
         <div class="mini-chips" id="ant-chip-group">
           <button type="button" class="mini-chip" data-ant-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
@@ -400,6 +408,8 @@
     dom.tabAugBtn = el('tab-aug-btn');
     dom.tabAugLabel = el('tab-aug-label');
     dom.tabAugCount = el('tab-aug-count');
+    dom.tabSimBtn = el('tab-sim-btn');
+    dom.tabSimLabel = el('tab-sim-label');
     dom.antChipGroup = el('ant-chip-group');
     dom.augLegend = el('aug-legend');
     dom.svChipGroup = el('sv-chip-group');
@@ -630,6 +640,7 @@
     dom.tabAntLabel.textContent = tr.tabAntiques;
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
     dom.tabAugLabel.textContent = tr.tabAugments;
+    dom.tabSimLabel.textContent = tr.tabSimulator;
     dom.backTopBtn.textContent = tr.backHeroes;
 
     const heroFinals = state.data.antiques.filter((a) => a.tier === 'final' && a.heroes.includes(hero.name));
@@ -654,6 +665,7 @@
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
     dom.tabAugBtn.classList.toggle('active', state.subtab === 'augments');
+    dom.tabSimBtn.classList.toggle('active', state.subtab === 'simulator');
     document.body.classList.toggle('sv-tab-active', state.subtab === 'souvenirs');
 
     dom.antChipGroup.classList.toggle('is-hidden', state.subtab !== 'antiques');
@@ -689,10 +701,22 @@
     if (!hero) return;
 
     updateStageBar(hero);
+    const host = el('stage-content');
+    if (state.subtab === 'simulator') {
+      if (!dom.simHost) {
+        dom.simHost = document.createElement('div');
+      }
+      if (host.firstElementChild !== dom.simHost) {
+        host.replaceChildren(dom.simHost);
+      }
+      if (window.MidwaySim) {
+        window.MidwaySim.render(dom.simHost, { hero, data: state.data, lang: state.lang });
+      }
+      return;
+    }
     const entry = getOrBuildPanel(hero, state.subtab);
     applyPanelFilter(entry);
 
-    const host = el('stage-content');
     if (host.firstElementChild !== entry.root) {
       host.replaceChildren(entry.root);
     }
@@ -704,7 +728,7 @@
     if (m && state.data.heroes.some((x) => x.id === m[1])) {
       state.selectedHeroId = m[1];
     }
-    const tm = /tab=(antiques|souvenirs|augments)/i.exec(h);
+    const tm = /tab=(antiques|souvenirs|augments|simulator)/i.exec(h);
     if (tm) state.subtab = tm[1].toLowerCase();
   }
 
@@ -813,6 +837,11 @@
       readHash();
       buildHeroRosterOnce();
       updateHeroRosterState();
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('demo') === '1' && state.subtab === 'simulator' && window.MidwaySim) {
+        const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId) || state.data.heroes[0];
+        await window.MidwaySim.loadDemoForHero(hero, state.data);
+      }
       renderStage();
       setupStickyObserver();
 
