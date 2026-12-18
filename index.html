@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOTA 2 迷乱奇境 · 全部古董与纪念品完整图鉴</title>
+  <link rel="stylesheet" href="./assets/styles-f01bf7b7a1.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero-header">
+      <div class="eyebrow">DOTA 2 暗黑狂欢 · 迷乱奇境（Midway of Madness）· Patch 7.42a</div>
+      <h1 class="hero-title">全部古董 &amp; 纪念品完整图鉴</h1>
+      <p class="hero-sub">
+        基于 Valve 官方游戏数据（GameTracking-Dota2）与社区最新图鉴交叉核验，完整收录所有古董的图标、作用、合成配方、可合成英雄，以及全部纪念品的图标、作用与可获取英雄池。
+      </p>
+      <div class="stat-strip">
+        <div class="stat-pill gold"><span>🏺 可合成古董</span><strong>31 件</strong><span>（25 终极 + 6 进阶前置）</span></div>
+        <div class="stat-pill purple"><span>🎭 全部纪念品</span><strong>186 件</strong><span>（184 局内可获取 + 2 未启用）</span></div>
+        <div class="stat-pill green"><span>🦸 可选英雄池</span><strong>31 位</strong><span>支持按英雄一键反查</span></div>
+      </div>
+    </header>
+
+    <div class="tabs-bar">
+      <div class="tab-group" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="antiques">🏺 全部古董 <span class="tab-count">31</span></button>
+        <button type="button" class="tab-btn" data-tab="souvenirs">🎭 全部纪念品 <span class="tab-count">186</span></button>
+        <button type="button" class="tab-btn" data-tab="heroes">🦸 按英雄速查 <span class="tab-count">31</span></button>
+      </div>
+      <div class="view-toggle" id="view-toggle">
+        <button type="button" class="view-btn active" data-view="table">表格视图</button>
+        <button type="button" class="view-btn" data-view="cards">卡片视图</button>
+      </div>
+    </div>
+
+    <div class="toolbar" id="toolbar">
+      <div class="search-box">
+        <input id="search-input" type="text" placeholder="搜索名称（中/英）、作用关键词、配方小件或英雄名…">
+        <button id="search-clear" class="search-clear" type="button" aria-label="清除搜索">×</button>
+      </div>
+      <select id="hero-select" class="select-ctrl" aria-label="按英雄筛选">
+        <option value="">全部英雄（31 位）</option>
+      </select>
+      <div class="subfilter-pills" id="subfilters"></div>
+    </div>
+
+    <div class="result-meta" id="result-meta"></div>
+    <main id="content">
+      <div class="empty-state">正在载入 217 条图鉴数据与高清图标…</div>
+    </main>
+
+    <footer class="footer-note">
+      <span>数据来源：Valve 官方客户端追踪数据（GameTracking-Dota2 / Patch 7.42a）与迷乱奇境社区图鉴交叉核验（2026-12）</span>
+      <span>说明：25 件终极古董计入古董收集成就；6 件进阶前置古董为对应终极古董的必需合成组件；「猴爪」与「影墟水晶」存在于游戏文件中但当前版本未启用。</span>
+    </footer>
+  </div>
+
+  <script>window.__CODEX_DATA_URL__ = "./assets/codex-data-f532a40340.json";</script>
+  <script src="./assets/app-b96f880667.js"></script>
+</body>
+</html>
