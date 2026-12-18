@@ -28,14 +28,12 @@
       footerSrcMomen: '迷乱奇境中文社区图鉴',
       footerDisclaimer: '免责声明：本站为非营利社区参考工具，与 Valve Corporation 无关。Dota 2 及所有相关游戏图像、英雄与物品名称版权均归 Valve Corporation 所有。',
       all: '全部',
-      antHasPrecursor: '↳ 含低级古董',
-      antDirect: '⚡ 直接合成',
       precursorRel: '↳ 包含低级古董',
       sharedAlsoBuilds: (names) => `⚡ 亦可合成：${names}`,
-      svSpecific: '⭐ 专属',
-      svHybrid: '👥 共享',
-      svFlex: '🌐 通用',
-      svKindLabel: { specific: '专属', hybrid: '共享', flex: '通用' },
+      svSpecific: '专属',
+      svHybrid: '共享',
+      svFlex: '通用',
+      svKindLabel: { specific: '专属纪念品', hybrid: '共享纪念品', flex: '通用纪念品' },
       backHeroes: '↑ 换英雄',
       badgeAch: '🏆 成就古董',
       badgeInter: '⬆ 进阶前置',
@@ -75,14 +73,12 @@
       footerSrcMomen: 'Midway Community Guide',
       footerDisclaimer: 'Disclaimer: Unofficial non-commercial fan reference tool, not affiliated with Valve Corporation. Dota 2 and all related imagery and names are copyright Valve Corporation.',
       all: 'All',
-      antHasPrecursor: '↳ With Precursor',
-      antDirect: '⚡ Direct Craft',
       precursorRel: '↳ Precursor Antique',
       sharedAlsoBuilds: (names) => `⚡ Also builds: ${names}`,
-      svSpecific: '⭐ Hero',
-      svHybrid: '👥 Shared',
-      svFlex: '🌐 Flex',
-      svKindLabel: { specific: 'Hero', hybrid: 'Shared', flex: 'Flex' },
+      svSpecific: 'Hero',
+      svHybrid: 'Shared',
+      svFlex: 'Flex',
+      svKindLabel: { specific: 'Hero-Specific', hybrid: 'Shared', flex: 'Flex Pool' },
       backHeroes: '↑ Heroes',
       badgeAch: '🏆 Achievement',
       badgeInter: '⬆ Precursor',
@@ -98,6 +94,12 @@
       totalTitleFmt: (cost) => `Total Cost: ${cost}g`,
       heroTitleFmt: (h) => `${h.nameEn} · ${h.antiqueCount} Antiques / ${h.souvenirCount} Souvenirs / ${h.augmentCount} Augments`,
     },
+  };
+
+  const SV_KIND_SVGS = {
+    specific: '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 1.4l1.95 3.95 4.36.63-3.15 3.07.74 4.34L8 11.34l-3.9 2.05.74-4.34-3.15-3.07 4.36-.63L8 1.4z"/></svg>',
+    hybrid: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.3" r="2.2"/><path d="M1.8 13.2c.4-2.2 2-3.4 4.2-3.4s3.8 1.2 4.2 3.4"/><circle cx="11.2" cy="5.8" r="1.7"/><path d="M11.6 9.8c1.4.2 2.4 1.2 2.7 3.1"/></svg>',
+    flex: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2.2 8h11.6M8 2a9.2 9.2 0 0 1 2.4 6A9.2 9.2 0 0 1 8 14a9.2 9.2 0 0 1-2.4-6A9.2 9.2 0 0 1 8 2z"/></svg>',
   };
 
   function detectInitialLang() {
@@ -116,7 +118,6 @@
     lang: detectInitialLang(),
     selectedHeroId: 'legion-commander',
     subtab: 'antiques',
-    antFilter: 'all',
     svFilter: 'all',
   };
 
@@ -136,11 +137,9 @@
     tabAugCount: null,
     tabSimBtn: null,
     tabSimLabel: null,
-    antChipGroup: null,
     simHost: null,
     augLegend: null,
     svChipGroup: null,
-    antChips: new Map(),    // filterKey -> { btn, labelEl, countEl }
     svChips: new Map(),     // filterKey -> { btn, labelEl, countEl }
     backTopBtn: null,
     panelCache: new Map(),  // `${lang}:${heroId}:${subtab}` -> { root, cards, emptyEl }
@@ -336,16 +335,11 @@
         </div>
       </div>
       <div class="stage-controls">
-        <div class="mini-chips" id="ant-chip-group">
-          <button type="button" class="mini-chip" data-ant-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-ant-filter="nested"><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-ant-filter="direct"><span data-chip-label></span> <span data-chip-count>0</span></button>
-        </div>
         <div class="mini-chips is-hidden" id="sv-chip-group">
-          <button type="button" class="mini-chip" data-sv-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-sv-filter="specific"><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-sv-filter="hybrid"><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip" data-sv-filter="flex"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip sv-chip-all" data-sv-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip sv-chip-specific" data-sv-filter="specific"><span class="sv-chip-ico">${SV_KIND_SVGS.specific}</span><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip sv-chip-hybrid" data-sv-filter="hybrid"><span class="sv-chip-ico">${SV_KIND_SVGS.hybrid}</span><span data-chip-label></span> <span data-chip-count>0</span></button>
+          <button type="button" class="mini-chip sv-chip-flex" data-sv-filter="flex"><span class="sv-chip-ico">${SV_KIND_SVGS.flex}</span><span data-chip-label></span> <span data-chip-count>0</span></button>
         </div>
         <div class="rarity-legend is-hidden" id="aug-legend">
           <span class="rarity-dot-pill t0" data-r-idx="0"></span>
@@ -369,18 +363,10 @@
     dom.tabAugCount = el('tab-aug-count');
     dom.tabSimBtn = el('tab-sim-btn');
     dom.tabSimLabel = el('tab-sim-label');
-    dom.antChipGroup = el('ant-chip-group');
     dom.augLegend = el('aug-legend');
     dom.svChipGroup = el('sv-chip-group');
     dom.backTopBtn = el('back-top-btn');
 
-    dom.antChipGroup.querySelectorAll('[data-ant-filter]').forEach((btn) => {
-      dom.antChips.set(btn.dataset.antFilter, {
-        btn,
-        labelEl: btn.querySelector('[data-chip-label]'),
-        countEl: btn.querySelector('[data-chip-count]'),
-      });
-    });
     dom.svChipGroup.querySelectorAll('[data-sv-filter]').forEach((btn) => {
       dom.svChips.set(btn.dataset.svFilter, {
         btn,
@@ -543,7 +529,10 @@
             <div class="sv-head-text">
               <div class="sv-head-top">
                 <div class="item-title">${esc(primaryName(sv))}</div>
-                <span class="pill ${sv.kind}">${esc(kindBadge)}</span>
+                <span class="sv-type-ico ${sv.kind}" tabindex="0" role="note" aria-label="${esc(kindBadge)}">
+                  ${SV_KIND_SVGS[sv.kind] || ''}
+                  <span class="sv-type-tip" role="tooltip">${esc(kindBadge)}</span>
+                </span>
               </div>
             </div>
           </div>
@@ -576,7 +565,7 @@
   }
 
   function applyPanelFilter(entry) {
-    const activeFilter = state.subtab === 'antiques' ? state.antFilter : (state.subtab === 'souvenirs' ? state.svFilter : 'all');
+    const activeFilter = state.subtab === 'souvenirs' ? state.svFilter : 'all';
     let visible = 0;
     entry.cards.forEach((card) => {
       const show = activeFilter === 'all' || card.dataset.filterKey === activeFilter;
@@ -605,12 +594,6 @@
     const heroFinals = state.data.antiques.filter((a) => a.tier === 'final' && a.heroes.includes(hero.name));
     const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
 
-    const hasPrecursor = (a) => a.recipe.slots.some((sl) =>
-      (sl.type === 'item' && sl.item.isAntique) ||
-      (sl.type === 'choice' && sl.options.some((opt) => opt.isAntique))
-    );
-    const antNested = heroFinals.filter(hasPrecursor).length;
-    const antDirect = heroFinals.length - antNested;
     const svSpec = heroSvs.filter((s) => s.kind === 'specific').length;
     const svHyb = heroSvs.filter((s) => s.kind === 'hybrid').length;
     const svFlex = heroSvs.filter((s) => s.kind === 'flex').length;
@@ -627,7 +610,6 @@
     dom.tabSimBtn.classList.toggle('active', state.subtab === 'simulator');
     document.body.classList.toggle('sv-tab-active', state.subtab === 'souvenirs');
 
-    dom.antChipGroup.classList.toggle('is-hidden', state.subtab !== 'antiques');
     dom.svChipGroup.classList.toggle('is-hidden', state.subtab !== 'souvenirs');
     dom.augLegend.classList.toggle('is-hidden', state.subtab !== 'augments');
     dom.augLegend.querySelectorAll('[data-r-idx]').forEach((pill) => {
@@ -635,14 +617,6 @@
       pill.textContent = tr.rarities[idx] || '';
     });
     preloadUrls(heroSkills.map((sk) => sk.icon));
-
-    const antLabels = { all: tr.all, nested: tr.antHasPrecursor, direct: tr.antDirect };
-    const antCounts = { all: heroFinals.length, nested: antNested, direct: antDirect };
-    dom.antChips.forEach(({ btn, labelEl, countEl }, k) => {
-      labelEl.textContent = antLabels[k];
-      countEl.textContent = String(antCounts[k] || 0);
-      btn.classList.toggle('active', state.antFilter === k);
-    });
 
     const svLabels = { all: tr.all, specific: tr.svSpecific, hybrid: tr.svHybrid, flex: tr.svFlex };
     const svCounts = { all: heroSvs.length, specific: svSpec, hybrid: svHyb, flex: svFlex };
@@ -713,7 +687,6 @@
         const nextId = hBtn.dataset.heroId;
         if (nextId === state.selectedHeroId) return;
         state.selectedHeroId = nextId;
-        state.antFilter = 'all';
         state.svFilter = 'all';
         history.replaceState(null, '', `#hero=${state.selectedHeroId}`);
         updateHeroRosterState();
@@ -735,14 +708,6 @@
         if (sentinel && sentinel.getBoundingClientRect().top < 0) {
           sentinel.scrollIntoView({ behavior: 'instant', block: 'start' });
         }
-        return;
-      }
-      const af = ev.target.closest('[data-ant-filter]');
-      if (af) {
-        const nextFilter = af.dataset.antFilter;
-        if (nextFilter === state.antFilter) return;
-        state.antFilter = nextFilter;
-        renderStage();
         return;
       }
       const sf = ev.target.closest('[data-sv-filter]');

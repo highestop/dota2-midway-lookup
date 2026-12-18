@@ -277,10 +277,16 @@ body {
   color: #e6d7ff;
 }
 .subtab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
   font-size: 12px;
-  padding: 1px 7px;
+  padding: 1px 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .mini-chips {
@@ -290,6 +296,10 @@ body {
 }
 .mini-chip {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text-muted);
@@ -297,7 +307,10 @@ body {
   padding: 5px 11px;
   font-size: 12px;
   font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 .mini-chip:hover { color: var(--text); }
 .mini-chip.active {
@@ -305,10 +318,36 @@ body {
   border-color: rgba(230, 194, 122, 0.5);
   color: var(--gold-bright);
 }
-.sv-tab-active .mini-chip.active {
+.sv-chip-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+}
+.sv-chip-ico svg { width: 13px; height: 13px; }
+.sv-chip-specific .sv-chip-ico { color: var(--gold); }
+.sv-chip-hybrid .sv-chip-ico { color: var(--purple); }
+.sv-chip-flex .sv-chip-ico { color: var(--emerald); }
+.sv-tab-active .mini-chip.sv-chip-all.active {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: var(--text);
+}
+.sv-tab-active .mini-chip.sv-chip-specific.active {
+  background: rgba(230, 194, 122, 0.18);
+  border-color: rgba(230, 194, 122, 0.58);
+  color: var(--gold-bright);
+}
+.sv-tab-active .mini-chip.sv-chip-hybrid.active {
   background: var(--purple-dim);
-  border-color: rgba(181, 148, 250, 0.52);
+  border-color: rgba(181, 148, 250, 0.56);
   color: #e6d7ff;
+}
+.sv-tab-active .mini-chip.sv-chip-flex.active {
+  background: var(--emerald-dim);
+  border-color: rgba(92, 212, 162, 0.56);
+  color: #b8f6db;
 }
 
 /* Antiques Visual List */
@@ -376,11 +415,13 @@ body {
 .pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 3px;
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 6px;
+  text-align: center;
   white-space: nowrap;
 }
 .pill.ach { background: var(--gold-dim); color: var(--gold-bright); border: 1px solid rgba(230, 194, 122, 0.36); }
@@ -579,8 +620,9 @@ body {
   gap: 12px;
 }
 .sv-card {
+  position: relative;
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: 13px;
   padding: 13px 14px;
   display: flex;
@@ -588,7 +630,21 @@ body {
   gap: 9px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
 }
-.sv-card.specific { border-color: rgba(181, 148, 250, 0.32); }
+.sv-card.specific {
+  border-color: rgba(230, 194, 122, 0.54);
+  background: linear-gradient(155deg, rgba(230, 194, 122, 0.13) 0%, rgba(28, 24, 34, 0.96) 44%, var(--bg-card) 100%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 228, 168, 0.34);
+}
+.sv-card.hybrid {
+  border-color: rgba(181, 148, 250, 0.42);
+  background: linear-gradient(155deg, rgba(181, 148, 250, 0.11) 0%, rgba(25, 21, 38, 0.96) 44%, var(--bg-card) 100%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 2px 0 rgba(181, 148, 250, 0.28);
+}
+.sv-card.flex {
+  border-color: rgba(92, 212, 162, 0.48);
+  background: linear-gradient(155deg, rgba(92, 212, 162, 0.12) 0%, rgba(18, 28, 32, 0.96) 44%, var(--bg-card) 100%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 2px 0 rgba(92, 212, 162, 0.32);
+}
 .sv-head {
   display: flex;
   align-items: center;
@@ -603,6 +659,9 @@ body {
   border: 1.5px solid rgba(181, 148, 250, 0.44);
   background: #0b0912;
 }
+.sv-card.specific .sv-icon { border-color: rgba(230, 194, 122, 0.72); }
+.sv-card.hybrid .sv-icon { border-color: rgba(181, 148, 250, 0.58); }
+.sv-card.flex .sv-icon { border-color: rgba(92, 212, 162, 0.65); }
 .sv-icon img {
   width: 100%;
   height: 100%;
@@ -615,9 +674,65 @@ body {
 }
 .sv-head-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+}
+.sv-type-ico {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: help;
+  outline: none;
+}
+.sv-type-ico svg { width: 14px; height: 14px; }
+.sv-type-ico.specific {
+  color: var(--gold-bright);
+  background: rgba(230, 194, 122, 0.16);
+  border-color: rgba(230, 194, 122, 0.48);
+}
+.sv-type-ico.hybrid {
+  color: #dfd0ff;
+  background: rgba(181, 148, 250, 0.15);
+  border-color: rgba(181, 148, 250, 0.44);
+}
+.sv-type-ico.flex {
+  color: #a8f2d1;
+  background: rgba(92, 212, 162, 0.15);
+  border-color: rgba(92, 212, 162, 0.46);
+}
+.sv-type-tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(16, 14, 24, 0.98);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+.sv-type-ico:hover .sv-type-tip,
+.sv-type-ico:focus .sv-type-tip,
+.sv-type-ico:focus-visible .sv-type-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
 }
 .stat-chips {
   display: flex;
@@ -817,12 +932,18 @@ body {
 .rarity-dot-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  width: 60px;
   font-size: 11.5px;
   font-weight: 700;
-  padding: 3px 9px;
+  padding: 3px 6px;
   border-radius: 999px;
   border: 1px solid transparent;
+  text-align: center;
+  white-space: nowrap;
+}
+html[lang="en"] .rarity-dot-pill {
+  width: 84px;
 }
 .rarity-dot-pill.t0 { color: #b7c0d0; background: rgba(154, 164, 182, 0.12); border-color: rgba(154, 164, 182, 0.3); }
 .rarity-dot-pill.t1 { color: #7ce6b7; background: rgba(95, 212, 160, 0.12); border-color: rgba(95, 212, 160, 0.34); }
@@ -873,6 +994,10 @@ body {
   min-width: 0;
 }
 .skill-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
   font-size: 11.5px;
   font-weight: 700;
   color: #a8f2d1;
@@ -880,7 +1005,9 @@ body {
   border: 1px solid rgba(92, 212, 162, 0.32);
   padding: 2px 8px;
   border-radius: 999px;
+  text-align: center;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .aug-list {
   display: flex;
@@ -901,28 +1028,34 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .aug-stat-label {
   font-size: 12.8px;
   font-weight: 600;
   color: var(--text-soft);
+  min-width: 0;
 }
 .tier-pills {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  flex-wrap: wrap;
+  flex-shrink: 0;
 }
 .tier-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 24px;
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  padding: 2px 7px;
+  padding: 0 4px;
   border-radius: 6px;
   border: 1px solid transparent;
-  min-width: 36px;
   text-align: center;
+  white-space: nowrap;
 }
 .tier-pill.t0 { color: #c4ccd9; background: rgba(154, 164, 182, 0.14); border-color: rgba(154, 164, 182, 0.28); }
 .tier-pill.t1 { color: #7ce6b7; background: rgba(95, 212, 160, 0.14); border-color: rgba(95, 212, 160, 0.34); }
@@ -930,6 +1063,7 @@ body {
 .tier-pill.t3 { color: #ffe08a; background: rgba(232, 179, 90, 0.18); border-color: rgba(232, 179, 90, 0.46); }
 @media (max-width: 640px) {
   .augments-grid { grid-template-columns: 1fr; }
+  .aug-stat-row { flex-wrap: wrap; }
 }
 /* Inline Souvenir Augments inside Souvenir cards */
 .sv-aug-section {
@@ -940,6 +1074,8 @@ body {
   flex-direction: column;
   gap: 6px;
 }
+.sv-card.specific .sv-aug-section { border-top-color: rgba(230, 194, 122, 0.28); }
+.sv-card.flex .sv-aug-section { border-top-color: rgba(92, 212, 162, 0.26); }
 .sv-aug-head {
   display: flex;
   align-items: center;
@@ -949,6 +1085,8 @@ body {
   font-weight: 700;
   color: #d4beff;
 }
+.sv-card.specific .sv-aug-head { color: #ffe4a8; }
+.sv-card.flex .sv-aug-head { color: #a8f2d1; }
 .sv-aug-legend {
   display: inline-flex;
   align-items: center;
@@ -967,8 +1105,10 @@ body {
   flex-direction: column;
   gap: 4px;
 }
+.sv-card.specific .sv-aug-item { border-color: rgba(230, 194, 122, 0.2); }
+.sv-card.flex .sv-aug-item { border-color: rgba(92, 212, 162, 0.2); }
 .sv-aug-item .aug-stat-label { font-size: 12px; }
-.sv-aug-item .tier-pill { font-size: 11.5px; padding: 1px 6px; min-width: 32px; }
+.sv-aug-item .tier-pill { font-size: 11.5px; width: 54px; height: 22px; padding: 0 4px; }
 /* Data Attribution & Legal Disclaimer Footer */
 .site-footer {
   margin-top: auto;
@@ -1298,6 +1438,10 @@ body {
 .sim-wb-item img { width: 48px; height: 35px; border-radius: 7px; object-fit: cover; border: 1px solid var(--gold); }
 .sim-wb-sub { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
 .sim-fixed-sock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
   font-size: 11px;
   font-weight: 700;
   color: var(--sky);
@@ -1305,6 +1449,8 @@ body {
   border: 1px solid rgba(109, 190, 248, 0.34);
   padding: 1px 7px;
   border-radius: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .sim-socket-list { display: flex; flex-direction: column; gap: 6px; }
@@ -1388,13 +1534,19 @@ body {
 .sim-r-group { display: inline-flex; gap: 3px; }
 .sim-r-btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: transparent;
   color: var(--text-muted);
   font-size: 10.5px;
   font-weight: 800;
-  padding: 2px 6px;
+  padding: 0;
   border-radius: 5px;
+  text-align: center;
   cursor: pointer;
 }
 .sim-r-btn:disabled { opacity: 0.2; cursor: not-allowed; }
@@ -1403,6 +1555,10 @@ body {
 .sim-r-btn.t2.active { color: #9ad1ff; background: rgba(108, 184, 255, 0.24); border-color: #6cb8ff; }
 .sim-r-btn.t3.active { color: #ffe494; background: rgba(232, 179, 90, 0.28); border-color: #e8b35a; }
 .sim-boost-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
   font-size: 10.5px;
   font-weight: 800;
   color: var(--gold-bright);
@@ -1410,11 +1566,16 @@ body {
   border: 1px solid rgba(230, 194, 122, 0.45);
   padding: 1px 5px;
   border-radius: 5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .sim-sock-val { font-size: 11.5px; font-weight: 700; color: var(--emerald); font-variant-numeric: tabular-nums; }
 .sim-sock-ops { display: inline-flex; gap: 2px; }
 .sim-op-btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-muted);
