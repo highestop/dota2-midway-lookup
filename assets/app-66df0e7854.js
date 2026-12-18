@@ -33,6 +33,7 @@
       popBuildsInto: '还可合成',
       popBasic: '基础物品，无需合成',
       popClose: '关闭',
+      popEligibleHeroes: (n) => `适用英雄 · ${n}`,
       precursorBuilds: '可合成',
       svSpecific: '专属',
       svHybrid: '共享',
@@ -77,6 +78,7 @@
       popBuildsInto: 'Also builds into',
       popBasic: 'Basic item, no recipe',
       popClose: 'Close',
+      popEligibleHeroes: (n) => `Eligible Heroes · ${n}`,
       precursorBuilds: 'Builds into',
       svSpecific: 'Hero',
       svHybrid: 'Shared',
@@ -425,18 +427,31 @@
     return state.antById.get(id);
   }
 
-  function popItemNode(id, qty) {
+  function isCurrentHeroAntique(id) {
+    const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId);
+    return Boolean(hero && heroAntiques(hero).some((x) => x.id === id));
+  }
+
+  function popItemNode(id, qty, inBuildsInto) {
     const a = antiqueById(id);
     const it = a || (state.data.items || {})[id];
     if (!it) return '';
     const label = primaryName(it);
     const unit = a ? a.cost : it.cost;
-    const onPage = a && document.getElementById(`ant-${id}`);
-    const interactive = onPage
-      ? ` data-jump-antique="${esc(id)}" role="link" tabindex="0"`
-      : ' role="button" tabindex="0"';
+    const inHero = Boolean(a && isCurrentHeroAntique(id));
+    const onPage = Boolean(a && document.getElementById(`ant-${id}`));
+    let attrs;
+    let extraCls = '';
+    if (inBuildsInto && a && !inHero) {
+      attrs = ` data-pop-heroes="${esc(id)}" role="button" tabindex="0"`;
+    } else if (inHero || onPage) {
+      extraCls = ' is-link';
+      attrs = ` data-pop-item="${esc(id)}" data-jump-antique="${esc(id)}" role="link" tabindex="0"`;
+    } else {
+      attrs = ` data-pop-item="${esc(id)}" role="button" tabindex="0"`;
+    }
     return `
-      <div class="pop-node${a ? ' is-ant' : ''}${onPage ? ' is-link' : ''}" data-pop-item="${esc(id)}"${interactive}>
+      <div class="pop-node${a ? ' is-ant' : ''}${extraCls}"${attrs}>
         <div class="pop-icon"><img src="${esc(it.icon)}" alt="" decoding="async">${qty > 1 ? `<span class="qty-badge">×${qty}</span>` : ''}</div>
         <div class="pop-node-name">${esc(label)}</div>
         <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(unit * (qty || 1))}</div>
@@ -502,7 +517,7 @@
       ? `
       <div class="pop-section">
         <div class="pop-label">${esc(tr.popBuildsInto)}</div>
-        <div class="pop-flow">${buildsInto.map((u) => popItemNode(u, 1)).join('<span class="pop-op is-gap" aria-hidden="true">+</span>')}</div>
+        <div class="pop-flow">${buildsInto.map((u) => popItemNode(u, 1, true)).join('<span class="pop-op is-gap" aria-hidden="true">+</span>')}</div>
       </div>`
       : '';
 
@@ -609,11 +624,42 @@
     pEl.dataset.placement = placement;
   }
 
+  function buildHeroesPopHtml(antiqueId) {
+    const tr = t();
+    const a = antiqueById(antiqueId);
+    if (!a) return '';
+    const allowed = new Set(a.heroes || []);
+    const heroes = state.data.heroes.filter((h) => allowed.has(h.name));
+    if (!heroes.length) return '';
+    const grid = heroes.map((h) => {
+      const label = primaryName(h);
+      return `
+        <button type="button" class="pop-hero-btn" data-pop-select-hero="${esc(h.id)}" data-pop-target-antique="${esc(a.id)}" title="${esc(label)}">
+          <div class="pop-hero-img"><img src="${esc(h.portrait)}" alt="${esc(label)}" decoding="async"></div>
+          <div class="pop-hero-name">${esc(label)}</div>
+        </button>`;
+    }).join('');
+    return `
+      <div class="pop-head">
+        <div class="pop-head-icon is-ant"><img src="${esc(a.icon)}" alt="" decoding="async"></div>
+        <div class="pop-head-text">
+          <div class="pop-title">${esc(primaryName(a))}</div>
+          <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(a.cost)}</div>
+        </div>
+        <button type="button" class="pop-close" data-pop-close="1" aria-label="${esc(tr.popClose)}">×</button>
+      </div>
+      <div class="pop-section">
+        <div class="pop-label">${esc(tr.popEligibleHeroes(heroes.length))}</div>
+        <div class="pop-hero-grid">${grid}</div>
+      </div>`;
+  }
+
   function showPopLevel(levelIdx, anchor, pin) {
     clearTimeout(pop.hideTimer);
     clearTimeout(pop.showTimer);
     if (levelIdx >= MAX_POP_DEPTH) levelIdx = MAX_POP_DEPTH - 1;
-    const itemId = anchor.dataset.popItem;
+    const heroesAntId = anchor.dataset.popHeroes;
+    const itemId = heroesAntId || anchor.dataset.popItem;
     if (!itemId) return;
 
     let sourceId = null;
@@ -629,7 +675,7 @@
       return;
     }
 
-    const html = buildPopHtml(itemId, sourceId);
+    const html = heroesAntId ? buildHeroesPopHtml(heroesAntId) : buildPopHtml(itemId, sourceId);
     if (!html) return;
 
     closePopFrom(levelIdx);
@@ -656,7 +702,26 @@
 
   window.__hideItemPop = hidePop;
 
+  function selectHeroAntiques(heroId, antiqueId) {
+    if (!state.data.heroes.some((h) => h.id === heroId)) return;
+    hidePop();
+    state.selectedHeroId = heroId;
+    state.subtab = 'antiques';
+    state.svFilter = 'all';
+    history.replaceState(null, '', `#hero=${state.selectedHeroId}`);
+    updateHeroRosterState();
+    revealActiveHero();
+    renderStage();
+    if (antiqueId) {
+      requestAnimationFrame(() => jumpToAntique(antiqueId));
+    }
+  }
+
   function jumpToAntique(id) {
+    if (state.subtab !== 'antiques') {
+      state.subtab = 'antiques';
+      renderStage();
+    }
     const card = document.getElementById(`ant-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
@@ -721,7 +786,12 @@
           closePopFrom(inLvl);
           return;
         }
-        const node = ev.target.closest('[data-pop-item]');
+        const heroBtn = ev.target.closest('[data-pop-select-hero]');
+        if (heroBtn && pop.levels[inLvl].el.contains(heroBtn)) {
+          selectHeroAntiques(heroBtn.dataset.popSelectHero, heroBtn.dataset.popTargetAntique);
+          return;
+        }
+        const node = ev.target.closest('[data-pop-item], [data-pop-heroes]');
         if (node && pop.levels[inLvl].el.contains(node) && !node.hasAttribute('data-jump-antique')) {
           activatePopNode(inLvl, node);
         }
@@ -765,7 +835,7 @@
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       const j = ev.target.closest && ev.target.closest('[data-jump-antique][role="link"]');
       if (j) { ev.preventDefault(); jumpToAntique(j.dataset.jumpAntique); return; }
-      const n = ev.target.closest && ev.target.closest('.pop-node[data-pop-item]:not([data-jump-antique])');
+      const n = ev.target.closest && ev.target.closest('.pop-node[data-pop-item]:not([data-jump-antique]), .pop-node[data-pop-heroes]');
       if (n) {
         const inLvl = popLevelOf(n);
         if (inLvl >= 0) { ev.preventDefault(); activatePopNode(inLvl, n); }
