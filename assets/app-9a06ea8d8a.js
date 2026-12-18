@@ -409,10 +409,13 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Recipe popover: hovering a recipe component shows its own recipe and what it builds into.
-  // Icons inside the popover are static (no nested hover); Antique icons there jump to their card.
+  // Cascading item popovers: hovering any non-scroll item (on cards, in the
+  // simulator, or inside an open popover) shows its attributes, recipe, and
+  // what else it builds into (both Antiques and regular items, excluding the
+  // item hovered from). Antiques on the current page remain clickable to jump.
   // ---------------------------------------------------------------------------
-  const pop = { el: null, anchor: null, showTimer: 0, hideTimer: 0 };
+  const MAX_POP_DEPTH = 6;
+  const pop = { levels: [], showTimer: 0, hideTimer: 0, trimTimer: 0 };
 
   function antiqueById(id) {
     if (!state.antById) state.antById = new Map(state.data.antiques.map((a) => [a.id, a]));
@@ -426,9 +429,9 @@
     const label = primaryName(it);
     const unit = a ? a.cost : it.cost;
     const onPage = a && document.getElementById(`ant-${id}`);
-    const attrs = onPage ? ` data-jump-antique="${esc(id)}" role="link" tabindex="0"` : '';
+    const jump = onPage ? ` data-jump-antique="${esc(id)}" role="link" tabindex="0"` : '';
     return `
-      <div class="pop-node${a ? ' is-ant' : ''}${onPage ? ' is-link' : ''}"${attrs}>
+      <div class="pop-node${a ? ' is-ant' : ''}${onPage ? ' is-link' : ''}" data-pop-item="${esc(id)}"${jump}>
         <div class="pop-icon"><img src="${esc(it.icon)}" alt="" decoding="async">${qty > 1 ? `<span class="qty-badge">×${qty}</span>` : ''}</div>
         <div class="pop-node-name">${esc(label)}</div>
         <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(unit * (qty || 1))}</div>
@@ -446,14 +449,28 @@
       </div>`;
   }
 
-  // ownerId: the Antique whose recipe the hovered icon sits in; it is left out of "Also builds into".
-  function buildPopHtml(id, ownerId) {
+  // sourceId: the item whose card or popover the hovered icon sits in; it is left out of "Also builds into".
+  function buildPopHtml(id, sourceId) {
     const tr = t();
     const a = antiqueById(id);
     const it = a || (state.data.items || {})[id];
     if (!it) return '';
     const plus = '<span class="pop-op">+</span>';
 
+    // 1. Item attributes & effects (shown first, above recipe)
+    const statsList = !a ? (state.lang === 'en' ? it.statsEn : it.stats) : null;
+    const effectText = a
+      ? (state.lang === 'en' ? a.effectEn : a.effect)
+      : (state.lang === 'en' ? it.effectEn : it.effect);
+    const statsHtml = (statsList && statsList.length)
+      ? `<div class="pop-stats">${statsList.map((s) => `<span class="pop-stat">${esc(s)}</span>`).join('')}</div>`
+      : '';
+    const effectHtml = effectText ? `<div class="pop-effect">${formatEffect(effectText)}</div>` : '';
+    const attrsHtml = (statsHtml || effectHtml)
+      ? `<div class="pop-section pop-attrs">${statsHtml}${effectHtml}</div>`
+      : '';
+
+    // 2. Recipe
     let recipeHtml = '';
     if (a) {
       const parts = a.recipe.slots.map((sl) => (sl.type === 'item'
@@ -471,15 +488,23 @@
       recipeHtml = `<div class="pop-empty">${esc(tr.popBasic)}</div>`;
     }
 
-    // Other Antiques this item goes into (regular-item upgrades are not listed).
-    const others = state.data.antiques
-      .filter((x) => x.id !== ownerId && x.recipe.slots.some((sl) => (sl.type === 'item' ? [sl.item] : sl.options).some((o) => o.id === id)))
+    // 3. Also builds into: Antiques first (by cost desc), then regular items (by cost desc), excluding sourceId.
+    const antTargets = state.data.antiques
+      .filter((x) => x.id !== sourceId && x.recipe.slots.some((sl) => (sl.type === 'item' ? [sl.item] : sl.options).some((o) => o.id === id)))
+      .sort((x, y) => y.cost - x.cost)
       .map((x) => x.id);
-    const buildsHtml = others.length
+    const regTargets = (!a && Array.isArray(it.upgrades) ? it.upgrades : [])
+      .filter((u) => u !== sourceId && (state.data.items || {})[u]);
+    const seen = new Set();
+    const buildsInto = [];
+    [...antTargets, ...regTargets].forEach((u) => {
+      if (!seen.has(u)) { seen.add(u); buildsInto.push(u); }
+    });
+    const buildsHtml = buildsInto.length
       ? `
       <div class="pop-section">
         <div class="pop-label">${esc(tr.popBuildsInto)}</div>
-        <div class="pop-flow">${others.map((u) => popItemNode(u, 1)).join('<span class="pop-op is-gap" aria-hidden="true">+</span>')}</div>
+        <div class="pop-flow">${buildsInto.map((u) => popItemNode(u, 1)).join('<span class="pop-op is-gap" aria-hidden="true">+</span>')}</div>
       </div>`
       : '';
 
@@ -491,6 +516,7 @@
           <div class="gold-tag"><span class="gold-dot"></span>${fmtGold(it.cost)}</div>
         </div>
       </div>
+      ${attrsHtml}
       <div class="pop-section">
         <div class="pop-label">${esc(tr.popRecipe)}</div>
         ${recipeHtml}
@@ -498,48 +524,132 @@
       ${buildsHtml}`;
   }
 
-  function positionPop(anchor) {
-    const box = (anchor.querySelector('.recipe-icon-wrap') || anchor).getBoundingClientRect();
-    const p = pop.el;
-    const w = p.offsetWidth;
-    const h = p.offsetHeight;
-    const gap = 8;
-    let top = box.bottom + gap;
-    let placement = 'below';
-    if (top + h > window.innerHeight - gap && box.top - gap - h >= gap) {
-      top = box.top - gap - h;
-      placement = 'above';
+  function popLevelOf(node) {
+    if (!node) return -1;
+    for (let i = pop.levels.length - 1; i >= 0; i -= 1) {
+      if (pop.levels[i].el.contains(node)) return i;
     }
-    top = Math.max(gap, Math.min(top, window.innerHeight - h - gap));
-    const left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, window.innerWidth - w - gap));
-    p.style.left = `${Math.round(left)}px`;
-    p.style.top = `${Math.round(top)}px`;
-    p.dataset.placement = placement;
+    return -1;
   }
 
-  function showPop(anchor) {
-    const owner = anchor.closest('.ant-card');
-    const html = buildPopHtml(anchor.dataset.popItem, owner ? owner.id.replace(/^ant-/, '') : null);
-    if (!html) return;
-    if (!pop.el) {
-      pop.el = document.createElement('div');
-      pop.el.id = 'item-pop';
-      pop.el.className = 'item-pop';
-      pop.el.setAttribute('role', 'tooltip');
-      document.body.appendChild(pop.el);
+  function closePopFrom(startLevel) {
+    for (let i = pop.levels.length - 1; i >= startLevel; i -= 1) {
+      const lvl = pop.levels[i];
+      if (lvl.anchor && i > 0) lvl.anchor.classList.remove('is-pop-active');
+      lvl.el.remove();
     }
-    pop.anchor = anchor;
-    pop.el.innerHTML = html;
-    pop.el.classList.add('is-open');
-    positionPop(anchor);
+    if (startLevel < pop.levels.length) pop.levels.length = startLevel;
+  }
+
+  function positionPopLevel(levelIdx, anchor, pEl) {
+    const w = pEl.offsetWidth;
+    const h = pEl.offsetHeight;
+    const gap = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let left;
+    let top;
+    let placement = 'below';
+
+    if (levelIdx === 0) {
+      const box = anchor.getBoundingClientRect();
+      if (box.bottom + gap + h <= vh - gap) {
+        top = box.bottom + gap;
+        placement = 'below';
+        left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, vw - w - gap));
+      } else if (box.top - gap - h >= gap) {
+        top = box.top - gap - h;
+        placement = 'above';
+        left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, vw - w - gap));
+      } else if (box.right + gap + w <= vw - gap) {
+        left = box.right + gap;
+        placement = 'right';
+        top = Math.max(gap, Math.min(box.top - 12, vh - h - gap));
+      } else if (box.left - gap - w >= gap) {
+        left = box.left - gap - w;
+        placement = 'left';
+        top = Math.max(gap, Math.min(box.top - 12, vh - h - gap));
+      } else {
+        top = Math.max(gap, Math.min(box.bottom + gap, vh - h - gap));
+        placement = 'below';
+        left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, vw - w - gap));
+      }
+    } else {
+      const parentRect = pop.levels[levelIdx - 1].el.getBoundingClientRect();
+      const box = anchor.getBoundingClientRect();
+      const sideGap = 6;
+      if (parentRect.right + sideGap + w <= vw - gap) {
+        left = parentRect.right + sideGap;
+        placement = 'right';
+        top = Math.max(gap, Math.min(box.top - 12, vh - h - gap));
+      } else if (parentRect.left - sideGap - w >= gap) {
+        left = parentRect.left - sideGap - w;
+        placement = 'left';
+        top = Math.max(gap, Math.min(box.top - 12, vh - h - gap));
+      } else {
+        // Narrow viewport or deep chain: stack below/above the node inside viewport bounds.
+        top = box.bottom + sideGap;
+        if (top + h > vh - gap && box.top - sideGap - h >= gap) {
+          top = box.top - sideGap - h;
+          placement = 'above';
+        }
+        top = Math.max(gap, Math.min(top, vh - h - gap));
+        left = Math.max(gap, Math.min(box.left + box.width / 2 - w / 2, vw - w - gap));
+      }
+    }
+
+    pEl.style.left = `${Math.round(left)}px`;
+    pEl.style.top = `${Math.round(top)}px`;
+    pEl.style.zIndex = String(100 + levelIdx);
+    pEl.dataset.placement = placement;
+  }
+
+  function showPopLevel(levelIdx, anchor) {
+    clearTimeout(pop.hideTimer);
+    clearTimeout(pop.trimTimer);
+    if (levelIdx >= MAX_POP_DEPTH) levelIdx = MAX_POP_DEPTH - 1;
+    const itemId = anchor.dataset.popItem;
+    if (!itemId) return;
+
+    let sourceId = null;
+    if (levelIdx === 0) {
+      const owner = anchor.closest('.ant-card');
+      sourceId = owner ? owner.id.replace(/^ant-/, '') : null;
+    } else if (pop.levels[levelIdx - 1]) {
+      sourceId = pop.levels[levelIdx - 1].itemId;
+    }
+
+    if (pop.levels[levelIdx] && pop.levels[levelIdx].anchor === anchor) {
+      closePopFrom(levelIdx + 1);
+      return;
+    }
+
+    const html = buildPopHtml(itemId, sourceId);
+    if (!html) return;
+
+    closePopFrom(levelIdx);
+
+    const pEl = document.createElement('div');
+    pEl.className = 'item-pop';
+    pEl.dataset.popLevel = String(levelIdx);
+    pEl.setAttribute('role', 'tooltip');
+    pEl.innerHTML = html;
+    document.body.appendChild(pEl);
+
+    if (levelIdx > 0) anchor.classList.add('is-pop-active');
+    pop.levels.push({ el: pEl, anchor, itemId, sourceId });
+    positionPopLevel(levelIdx, anchor, pEl);
+    pEl.classList.add('is-open');
   }
 
   function hidePop() {
     clearTimeout(pop.showTimer);
     clearTimeout(pop.hideTimer);
-    pop.anchor = null;
-    if (pop.el) pop.el.classList.remove('is-open');
+    clearTimeout(pop.trimTimer);
+    closePopFrom(0);
   }
+
+  window.__hideItemPop = hidePop;
 
   function jumpToAntique(id) {
     const card = document.getElementById(`ant-${id}`);
@@ -556,49 +666,91 @@
   }
 
   function bindPopEvents() {
-    const isInPop = (node) => pop.el && pop.el.contains(node);
     document.addEventListener('pointerover', (ev) => {
+      const inLvl = popLevelOf(ev.target);
       const anchor = ev.target.closest('[data-pop-item]');
-      if (anchor && !isInPop(anchor)) {
+
+      if (inLvl >= 0) {
         clearTimeout(pop.hideTimer);
-        if (pop.anchor === anchor) return;
+        if (anchor && pop.levels[inLvl].el.contains(anchor)) {
+          // On touch, tapping an on-page Antique link inside a popover should jump directly.
+          if (ev.pointerType === 'touch' && anchor.hasAttribute('data-jump-antique')) return;
+          clearTimeout(pop.trimTimer);
+          if (pop.levels[inLvl + 1] && pop.levels[inLvl + 1].anchor === anchor) {
+            clearTimeout(pop.showTimer);
+            return;
+          }
+          clearTimeout(pop.showTimer);
+          if (ev.pointerType === 'touch') showPopLevel(inLvl + 1, anchor);
+          else pop.showTimer = setTimeout(() => showPopLevel(inLvl + 1, anchor), 110);
+        } else {
+          clearTimeout(pop.showTimer);
+          if (pop.levels.length > inLvl + 1) {
+            clearTimeout(pop.trimTimer);
+            pop.trimTimer = setTimeout(() => closePopFrom(inLvl + 1), 260);
+          }
+        }
+        return;
+      }
+
+      if (anchor) {
+        clearTimeout(pop.hideTimer);
+        clearTimeout(pop.trimTimer);
+        if (pop.levels[0] && pop.levels[0].anchor === anchor) {
+          if (pop.levels.length > 1) {
+            pop.trimTimer = setTimeout(() => closePopFrom(1), 260);
+          }
+          return;
+        }
         clearTimeout(pop.showTimer);
-        if (ev.pointerType === 'touch') showPop(anchor);
-        else pop.showTimer = setTimeout(() => showPop(anchor), 90);
-      } else if (isInPop(ev.target)) {
-        clearTimeout(pop.hideTimer);
+        if (ev.pointerType === 'touch') showPopLevel(0, anchor);
+        else pop.showTimer = setTimeout(() => showPopLevel(0, anchor), 90);
       }
     });
+
     document.addEventListener('pointerout', (ev) => {
       // Touch fires pointerout on lift; touch popovers close on an outside tap instead.
       if (ev.pointerType === 'touch') return;
-      const from = ev.target.closest('[data-pop-item]') || (isInPop(ev.target) ? pop.el : null);
-      if (!from) return;
+      const fromInPop = popLevelOf(ev.target) >= 0;
+      const fromAnchor = ev.target.closest('[data-pop-item]');
+      if (!fromInPop && !fromAnchor) return;
       const to = ev.relatedTarget;
-      if (to && (from.contains(to) || isInPop(to) || (pop.anchor && pop.anchor.contains(to)))) return;
+      if (to && (popLevelOf(to) >= 0 || (pop.levels[0] && pop.levels[0].anchor && pop.levels[0].anchor.contains(to)))) return;
       clearTimeout(pop.showTimer);
-      pop.hideTimer = setTimeout(hidePop, 140);
+      clearTimeout(pop.trimTimer);
+      pop.hideTimer = setTimeout(hidePop, 180);
     });
+
     document.addEventListener('pointerdown', (ev) => {
-      if (!pop.anchor) return;
-      if (isInPop(ev.target) || ev.target.closest('[data-pop-item]')) return;
+      if (!pop.levels.length) return;
+      if (popLevelOf(ev.target) >= 0 || ev.target.closest('[data-pop-item]')) return;
       hidePop();
     });
+
     document.addEventListener('focusin', (ev) => {
       const anchor = ev.target.closest && ev.target.closest('[data-pop-item]');
-      if (anchor && !isInPop(anchor)) showPop(anchor);
+      if (!anchor) return;
+      const inLvl = popLevelOf(anchor);
+      if (inLvl >= 0) showPopLevel(inLvl + 1, anchor);
+      else showPopLevel(0, anchor);
     });
+
     document.addEventListener('focusout', (ev) => {
-      if (ev.target.closest && ev.target.closest('[data-pop-item]') && !isInPop(ev.relatedTarget)) hidePop();
+      if (!pop.levels.length) return;
+      const to = ev.relatedTarget;
+      if (to && (popLevelOf(to) >= 0 || (to.closest && to.closest('[data-pop-item]')))) return;
+      if (ev.target.closest && (ev.target.closest('[data-pop-item]') || popLevelOf(ev.target) >= 0)) hidePop();
     });
+
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') { hidePop(); return; }
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       const j = ev.target.closest && ev.target.closest('[data-jump-antique][role="link"]');
       if (j) { ev.preventDefault(); jumpToAntique(j.dataset.jumpAntique); }
     });
-    window.addEventListener('scroll', () => { if (pop.anchor) hidePop(); }, { passive: true });
-    window.addEventListener('resize', () => { if (pop.anchor) hidePop(); });
+
+    window.addEventListener('scroll', () => { if (pop.levels.length) hidePop(); }, { passive: true });
+    window.addEventListener('resize', () => { if (pop.levels.length) hidePop(); });
   }
 
   // All Antiques shown for a hero: its final Antiques plus every precursor Antique their recipes use, by cost.
@@ -639,8 +791,8 @@
         const buildsHtml = isPrecursor && (a.upgradesInto || []).length
           ? `<div class="ant-builds"><span class="ant-builds-label">${esc(tr.precursorBuilds)}</span>${a.upgradesInto
               .map((u) => (onPage.has(u.id)
-                ? `<button type="button" class="ant-builds-chip" data-jump-antique="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</button>`
-                : `<span class="ant-builds-chip is-static"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</span>`))
+                ? `<button type="button" class="ant-builds-chip" data-pop-item="${esc(u.id)}" data-jump-antique="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</button>`
+                : `<span class="ant-builds-chip is-static" data-pop-item="${esc(u.id)}"><img src="${esc(u.icon)}" alt="" decoding="async">${esc(primaryName(u))}</span>`))
               .join('')}</div>`
           : '';
         const card = document.createElement('article');
