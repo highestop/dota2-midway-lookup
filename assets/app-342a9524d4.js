@@ -184,6 +184,58 @@
     subtab: 'achievements',
   };
 
+  // Remember per-tab scroll positions and sync with browser Back/Forward history.
+  const tabScrollMap = new Map();
+  let scrollSaveTimer = 0;
+  let isRestoringScroll = false;
+
+  function normalizeTab(raw) {
+    const k = String(raw || '').toLowerCase();
+    if (k === 'achievements' || k === 'heroes' || k === 'souvenirs' || k === 'antiques') return k;
+    if (k === 'augments') return 'heroes';
+    return 'achievements';
+  }
+
+  function buildHash(heroId, subtab) {
+    const tab = normalizeTab(subtab);
+    return tab === 'achievements' ? '#tab=achievements' : `#hero=${heroId}&tab=${tab}`;
+  }
+
+  function snapshotScrollY() {
+    return Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+  }
+
+  function saveCurrentScrollToHistory() {
+    if (isRestoringScroll || !state.data) return;
+    const y = snapshotScrollY();
+    tabScrollMap.set(state.subtab, y);
+    try {
+      const hash = window.location.hash || buildHash(state.selectedHeroId, state.subtab);
+      history.replaceState({ heroId: state.selectedHeroId, subtab: state.subtab, scrollY: y }, '', hash);
+    } catch (_) {}
+  }
+
+  function pushNavHistory(nextHeroId, nextTab, initialScrollY = 0) {
+    saveCurrentScrollToHistory();
+    try {
+      history.pushState(
+        { heroId: nextHeroId, subtab: nextTab, scrollY: initialScrollY },
+        '',
+        buildHash(nextHeroId, nextTab)
+      );
+    } catch (_) {}
+  }
+
+  function restoreScrollY(targetY) {
+    const y = Math.max(0, Math.round(targetY || 0));
+    isRestoringScroll = true;
+    window.scrollTo({ top: y, behavior: 'instant' });
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      setTimeout(() => { isRestoringScroll = false; }, 60);
+    });
+  }
+
   const dom = {
     heroTiles: new Map(),   // heroId -> { btn, nameEl, imgEl, hero }
     tabsBound: false,
@@ -718,9 +770,9 @@
   function selectHeroAntiques(heroId, antiqueId) {
     if (!state.data.heroes.some((h) => h.id === heroId)) return;
     hidePop();
+    pushNavHistory(heroId, 'antiques', 0);
     state.selectedHeroId = heroId;
     state.subtab = 'antiques';
-    history.replaceState(null, '', `#hero=${state.selectedHeroId}`);
     updateHeroRosterState();
     revealActiveHero();
     renderStage();
@@ -767,11 +819,12 @@
   function navigateFromAchievement(opts) {
     if (!opts) return;
     const { heroId, tab, targetId } = opts;
-    if (heroId && state.data.heroes.some((h) => h.id === heroId)) {
-      state.selectedHeroId = heroId;
-    }
-    state.subtab = (tab === 'souvenirs' || tab === 'antiques' || tab === 'augments') ? tab : 'augments';
-    history.replaceState(null, '', `#hero=${state.selectedHeroId}&tab=${state.subtab}`);
+    const nextHeroId = (heroId && state.data.heroes.some((h) => h.id === heroId)) ? heroId : state.selectedHeroId;
+    const normTab = normalizeTab(tab);
+    const nextTab = (normTab === 'souvenirs' || normTab === 'antiques' || normTab === 'heroes') ? normTab : 'heroes';
+    pushNavHistory(nextHeroId, nextTab, 0);
+    state.selectedHeroId = nextHeroId;
+    state.subtab = nextTab;
     updateHeroRosterState();
     renderStage();
     measureStickyTopbar();
@@ -968,7 +1021,7 @@
         root.appendChild(card);
       });
       root.appendChild(emptyEl);
-    } else if (subtab === 'augments') {
+    } else if (subtab === 'heroes') {
       root.className = 'augments-panel';
       const gridEl = document.createElement('div');
       gridEl.className = 'skills-grid';
@@ -1255,7 +1308,7 @@
     dom.tabAugCount.textContent = String(augTotal);
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
-    dom.tabAugBtn.classList.toggle('active', state.subtab === 'augments');
+    dom.tabAugBtn.classList.toggle('active', state.subtab === 'heroes');
     if (dom.tabAchBtn) dom.tabAchBtn.classList.toggle('active', state.subtab === 'achievements');
 
     const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
@@ -1309,9 +1362,9 @@
     if (hasHero) {
       state.selectedHeroId = m[1];
     }
-    const tm = /tab=(antiques|souvenirs|augments|achievements)/i.exec(h);
-    if (tm) state.subtab = tm[1].toLowerCase();
-    else if (hasHero) state.subtab = 'augments';
+    const tm = /tab=(antiques|souvenirs|heroes|augments|achievements)/i.exec(h);
+    if (tm) state.subtab = normalizeTab(tm[1]);
+    else if (hasHero) state.subtab = 'heroes';
   }
 
   function setLang(nextLang) {
@@ -1346,8 +1399,10 @@
         const nextId = hBtn.dataset.heroId;
         if (nextId === state.selectedHeroId) return;
         state.selectedHeroId = nextId;
-        const nextHash = state.subtab === 'augments' ? `#hero=${state.selectedHeroId}` : `#hero=${state.selectedHeroId}&tab=${state.subtab}`;
-        history.replaceState(null, '', nextHash);
+        const y = snapshotScrollY();
+        try {
+          history.replaceState({ heroId: state.selectedHeroId, subtab: state.subtab, scrollY: y }, '', buildHash(state.selectedHeroId, state.subtab));
+        } catch (_) {}
         updateHeroRosterState();
         revealActiveHero();
         renderStage();
@@ -1357,23 +1412,48 @@
       if (tabBtn) {
         const nextTab = tabBtn.dataset.subtab;
         if (nextTab === state.subtab) return;
+        const savedY = tabScrollMap.get(nextTab) || 0;
+        pushNavHistory(state.selectedHeroId, nextTab, savedY);
         state.subtab = nextTab;
-        const nextHash = nextTab === 'achievements'
-          ? '#tab=achievements'
-          : `#hero=${state.selectedHeroId}&tab=${nextTab}`;
-        history.replaceState(null, '', nextHash);
         renderStage();
-        if (nextTab === 'achievements') {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          return;
-        }
-        const stage = document.querySelector('.hero-stage');
-        if (stage && stage.getBoundingClientRect().top < stickyMetrics.stageTop) {
-          window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY - stickyMetrics.stageTop - 8, behavior: 'instant' });
-        }
+        measureStickyTopbar();
+        if (nextTab !== 'achievements') revealActiveHero();
+        restoreScrollY(savedY);
         return;
       }
     });
+
+    window.addEventListener('popstate', (ev) => {
+      if (!state.data) return;
+      const st = ev.state;
+      if (st && st.subtab) {
+        if (st.heroId && state.data.heroes.some((x) => x.id === st.heroId)) {
+          state.selectedHeroId = st.heroId;
+        }
+        state.subtab = normalizeTab(st.subtab);
+      } else {
+        state.subtab = 'achievements';
+        readHash();
+      }
+      const targetY = (st && typeof st.scrollY === 'number')
+        ? st.scrollY
+        : (tabScrollMap.get(state.subtab) || 0);
+      tabScrollMap.set(state.subtab, targetY);
+      updateHeroRosterState();
+      renderStage();
+      measureStickyTopbar();
+      if (state.subtab !== 'achievements') revealActiveHero();
+      restoreScrollY(targetY);
+    });
+
+    window.addEventListener('scroll', () => {
+      if (isRestoringScroll || !state.data) return;
+      if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(() => {
+        scrollSaveTimer = 0;
+        saveCurrentScrollToHistory();
+      }, 120);
+    }, { passive: true });
   }
 
   // Top bar is sticky; measure its visible pinned height for smooth scroll offsets.
@@ -1417,6 +1497,9 @@
   }
 
   async function init() {
+    if ('scrollRestoration' in history) {
+      try { history.scrollRestoration = 'manual'; } catch (_) {}
+    }
     applyStaticChromeLanguage();
     bindEvents();
     bindPopEvents();
@@ -1424,6 +1507,13 @@
       state.data = await window.__loadDataJson('CODEX_DATA_URL');
       renderBuildPill();
       readHash();
+      try {
+        history.replaceState(
+          { heroId: state.selectedHeroId, subtab: state.subtab, scrollY: snapshotScrollY() },
+          '',
+          buildHash(state.selectedHeroId, state.subtab)
+        );
+      } catch (_) {}
       buildHeroRosterOnce();
       updateHeroRosterState();
       renderStage();
