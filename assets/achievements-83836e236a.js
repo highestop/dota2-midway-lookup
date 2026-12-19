@@ -727,10 +727,8 @@
       <div class="ach-sec-head">
         <div class="ach-sec-title-wrap">
           <span class="ach-sec-ico is-crimson">${SVGS.diff}</span>
-          <div>
-            <h3 class="ach-sec-title">${esc(t.secDifficultyTitle)}</h3>
-            <p class="ach-sec-sub">${esc(t.secDifficultySub)}</p>
-          </div>
+          <h3 class="ach-sec-title">${esc(t.secDifficultyTitle)}</h3>
+          <span class="ach-sec-sub">${esc(t.secDifficultySub)}</span>
         </div>
         <div class="ach-diff-head-right">
           <span class="ach-diff-badge" data-ach-diff-cur>${esc(curText)}</span>
@@ -780,10 +778,8 @@
       <div class="ach-sec-head">
         <div class="ach-sec-title-wrap">
           <span class="ach-sec-ico is-gold">${SVGS.upg}</span>
-          <div>
-            <h3 class="ach-sec-title">${esc(t.secUpgradesTitle)}</h3>
-            <p class="ach-sec-sub">${esc(t.secUpgradesSub)}</p>
-          </div>
+          <h3 class="ach-sec-title">${esc(t.secUpgradesTitle)}</h3>
+          <span class="ach-sec-sub">${esc(t.secUpgradesSub)}</span>
         </div>
         <div class="ach-sec-progress">
           <span class="ach-sec-bar-track"><span class="ach-sec-bar-fill" data-ach-upg-bar style="width:${pct.toFixed(1)}%"></span></span>

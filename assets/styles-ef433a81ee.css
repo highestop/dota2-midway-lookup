@@ -2398,8 +2398,10 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 }
 .ach-sec-title-wrap {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
+  gap: 4px 10px;
+  min-width: 0;
 }
 .ach-sec-ico {
   display: inline-flex;
@@ -2425,8 +2427,9 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   color: var(--text);
 }
 .ach-sec-sub {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 12px;
+  line-height: 1.4;
   color: var(--text-muted);
 }
 .ach-sec-ico.is-crimson {
