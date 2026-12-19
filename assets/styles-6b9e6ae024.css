@@ -1391,6 +1391,18 @@ html[lang="en"] .rarity-dot-pill { width: 92px; }
   gap: 14px;
   align-items: start;
 }
+.augments-grid.is-masonry {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.aug-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 .skill-card {
   position: relative;
   padding: 16px;

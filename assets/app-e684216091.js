@@ -1003,9 +1003,60 @@
       root.appendChild(emptyEl);
     }
 
-    const entry = { root, cards, emptyEl };
+    const entry = { root, cards, emptyEl, subtab, layoutWidth: 0, layoutCols: 0 };
     dom.panelCache.set(key, entry);
     return entry;
+  }
+
+  const AUG_MIN_COL = 430;
+  const AUG_GAP = 14;
+
+  // Pack skill cards into the shortest flex column at the active viewport width
+  // to eliminate vertical gaps left under shorter cards without stretching them.
+  function layoutAugments(entry) {
+    if (!entry || entry.subtab !== 'augments') return;
+    const { root, cards, emptyEl } = entry;
+    const width = Math.round(root.clientWidth);
+    if (!width) return;
+
+    const cols = cards.length > 1
+      ? Math.max(1, Math.floor((width + AUG_GAP) / (AUG_MIN_COL + AUG_GAP)))
+      : 1;
+
+    if (entry.layoutWidth === width && entry.layoutCols === cols) return;
+    entry.layoutWidth = width;
+    entry.layoutCols = cols;
+
+    if (cols <= 1 || !cards.length) {
+      root.classList.remove('is-masonry');
+      root.replaceChildren(...cards, emptyEl);
+      return;
+    }
+
+    root.classList.add('is-masonry');
+    const colEls = Array.from({ length: cols }, () => {
+      const col = document.createElement('div');
+      col.className = 'aug-col';
+      return col;
+    });
+
+    // Measure natural card heights at the exact column width in one layout pass.
+    colEls[0].replaceChildren(...cards);
+    root.replaceChildren(...colEls, emptyEl);
+    const heights = cards.map((card) => card.offsetHeight);
+
+    const colHeights = new Array(cols).fill(0);
+    const buckets = Array.from({ length: cols }, () => []);
+    cards.forEach((card, i) => {
+      let target = 0;
+      for (let c = 1; c < cols; c += 1) {
+        if (colHeights[c] < colHeights[target]) target = c;
+      }
+      buckets[target].push(card);
+      colHeights[target] += (colHeights[target] > 0 ? AUG_GAP : 0) + heights[i];
+    });
+
+    colEls.forEach((col, c) => col.replaceChildren(...buckets[c]));
   }
 
   function applyPanelFilter(entry) {
@@ -1100,6 +1151,9 @@
 
     if (host.firstElementChild !== entry.root) {
       host.replaceChildren(entry.root);
+    }
+    if (state.subtab === 'augments') {
+      layoutAugments(entry);
     }
   }
 
@@ -1211,10 +1265,28 @@
       requestAnimationFrame(update);
     };
     measureStickyTopbar();
+    const relayoutAugments = () => {
+      if (state.subtab !== 'augments' || !state.data) return;
+      const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId) || state.data.heroes[0];
+      if (!hero) return;
+      const entry = dom.panelCache.get(`${state.lang}:${hero.id}:augments`);
+      if (entry) layoutAugments(entry);
+    };
+    const stageHost = el('stage-content');
+    let lastStageWidth = stageHost ? Math.round(stageHost.clientWidth) : 0;
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => { measureStickyTopbar(); schedule(); }).observe(topbar);
+      if (stageHost) {
+        new ResizeObserver(() => {
+          const w = Math.round(stageHost.clientWidth);
+          if (w && w !== lastStageWidth) {
+            lastStageWidth = w;
+            relayoutAugments();
+          }
+        }).observe(stageHost);
+      }
     } else {
-      window.addEventListener('resize', () => { measureStickyTopbar(); schedule(); });
+      window.addEventListener('resize', () => { measureStickyTopbar(); schedule(); relayoutAugments(); });
     }
     window.addEventListener('scroll', schedule, { passive: true });
     update();
