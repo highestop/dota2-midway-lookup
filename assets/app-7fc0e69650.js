@@ -181,7 +181,7 @@
     data: null,
     lang: detectInitialLang(),
     selectedHeroId: 'legion-commander',
-    subtab: 'antiques',
+    subtab: 'augments',
     svFilter: 'all',
   };
 
