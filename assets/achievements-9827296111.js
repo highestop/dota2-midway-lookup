@@ -217,6 +217,7 @@
       popSouvenirs: '可用纪念品',
       popAntiques: '可用古董',
       popHeroes: '适用英雄',
+      popViewSkills: '查看技能',
       popHint: '点击图标跳转定位',
       litWord: '已点亮',
       unlitWord: '未点亮',
@@ -264,6 +265,7 @@
       popSouvenirs: 'Souvenirs',
       popAntiques: 'Antiques',
       popHeroes: 'Eligible Heroes',
+      popViewSkills: 'Skills',
       popHint: 'Click icon to jump',
       litWord: 'Collected',
       unlitWord: 'Uncollected',
@@ -287,6 +289,7 @@
     diff: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="8,1.8 14,6.1 11.7,13.6 4.3,13.6 2,6.1"/></svg>',
     upg: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>',
     hero: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.4" r="2.7"/><path d="M2.8 13.6c.6-2.7 2.4-4 5.2-4s4.6 1.3 5.2 4"/></svg>',
+    skill: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M7 2l1.3 3.7L12 7l-3.7 1.3L7 12l-1.3-3.7L2 7l3.7-1.3z"/><path d="M12.3 10.6l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor" stroke-width="1"/></svg>',
     souvenir: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h12v2.2a1.5 1.5 0 0 0 0 2.6v2.2H2V9.3a1.5 1.5 0 0 0 0-2.6z"/><path d="M10.2 4.8v6.4" stroke-dasharray="1.2 1.6"/></svg>',
     antique: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 1.8h4.4M6.4 1.8v2.4C4.4 5 3 6.9 3 9.2 3 12.1 5.2 14.2 8 14.2s5-2.1 5-5c0-2.3-1.4-4.2-3.4-5V1.8"/><path d="M3.4 8.2h9.2"/></svg>',
     download: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2v8.2M4.8 7.6 8 10.8l3.2-3.2M2.5 13.2h11"/></svg>',
@@ -1177,8 +1180,14 @@
 
     const pop = ensureAchPop();
     pop.classList.toggle('is-wide', cat === 'heroes');
+    const heroSkillBtn = cat === 'heroes'
+      ? `<button type="button" class="ach-pop-jump-btn" data-ach-nav-tab="skills" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(id)}">${SVGS.skill}<span>${esc(t.popViewSkills)}</span><span class="ach-pop-jump-arr" aria-hidden="true">→</span></button>`
+      : '';
     pop.innerHTML = `<div class="ach-pop-head">
-      <span class="ach-pop-title">${esc(title)}</span>
+      <div class="ach-pop-title-row">
+        <span class="ach-pop-title">${esc(title)}</span>
+        ${heroSkillBtn}
+      </div>
       <span class="ach-pop-hint">${esc(t.popHint)}</span>
     </div>${bodyHtml}`;
 
