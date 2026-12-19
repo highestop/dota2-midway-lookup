@@ -47,7 +47,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 body {
   margin: 0;
   background:
@@ -767,10 +767,16 @@ html[lang="en"] .subtab-btn { padding: 7px 11px 7px 10px; font-size: 13px; gap: 
 
 /* Jump target highlight */
 .ant-card.is-flash,
+.sv-card.is-flash,
 .skill-card.is-flash { animation: ant-flash 1.6s var(--ease); }
+.hero-tile.is-flash { animation: hero-flash 1.6s var(--ease); }
 @keyframes ant-flash {
   0%, 30% { background-color: rgba(226, 189, 120, 0.16); transform: translateY(-3px); box-shadow: inset 0 0 0 var(--bw) var(--line), 0 18px 40px -16px rgba(226, 189, 120, 0.5); }
   100% { transform: none; box-shadow: inset 0 0 0 var(--bw) var(--line), var(--card-shadow); }
+}
+@keyframes hero-flash {
+  0%, 35% { box-shadow: 0 0 0 2.5px #ffe399, 0 0 24px rgba(226, 189, 120, 0.75); transform: translateY(-2px); }
+  100% { transform: none; }
 }
 
 /* Recipe component interactions */
@@ -2095,7 +2101,7 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
    Achievement Wall (Mode Poster, 3 Circular Showcases, Cross-Link Hover, Share Modal)
    ========================================================================== */
 .hero-roster[hidden] { display: none; }
-.hero-stage.is-achievements { margin-top: 8px; }
+.hero-stage.is-achievements { margin-top: 0; }
 
 .ach-wall {
   display: flex;
@@ -2753,24 +2759,6 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   background: rgba(255, 255, 255, 0.14);
 }
 .ach-upg-reset-btn:disabled { opacity: 0.4; }
-.ach-link-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 20px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-  color: #b8e7ff;
-  background: rgba(94, 200, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(94, 200, 255, 0.56);
-  contain: strict;
-  visibility: hidden;
-}
-.ach-link-pill.is-shown { visibility: visible; }
-
 .ach-sec-progress {
   display: inline-flex;
   align-items: center;
@@ -2914,23 +2902,108 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   color: var(--text);
 }
 
-/* Cross-Link Hover Highlight: zero-layout, zero-layer-churn cyan spotlight + crisp outline (NEVER touches non-linked siblings or lit/unlit color!) */
-.ach-badge.is-hover-source {
-  background: rgba(255, 227, 153, 0.12);
+/* Floating icon-only hover popover on Achievement Wall */
+.ach-pop {
+  position: fixed;
+  z-index: 120;
+  width: max-content;
+  max-width: min(392px, calc(100vw - 24px));
+  max-height: min(440px, calc(100vh - 24px));
+  overflow-y: auto;
+  padding: 12px 14px 13px;
+  border-radius: 15px;
+  background: rgba(16, 13, 24, 0.97);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(226, 189, 120, 0.42),
+    0 22px 48px -12px rgba(0, 0, 0, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.ach-badge.is-hover-source .ach-orb {
-  outline: 2.5px solid #ffe399;
+.ach-pop.is-wide {
+  max-width: min(468px, calc(100vw - 24px));
+}
+.ach-pop[hidden] { display: none; }
+.ach-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+.ach-pop-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ach-pop-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ach-pop-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ach-pop-ghead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+.ach-pop-ghead strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+.ach-pop-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ach-pop-icon {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0d0b14;
+  box-shadow: 0 0 0 1.5px rgba(226, 189, 120, 0.48);
+  flex: 0 0 auto;
+}
+.ach-pop-icon.is-hero {
+  width: 38px;
+  height: 38px;
+}
+.ach-pop-icon.kind-hybrid {
+  box-shadow: 0 0 0 1.5px rgba(183, 156, 247, 0.56);
+}
+.ach-pop-icon.kind-flex {
+  box-shadow: 0 0 0 1.5px rgba(98, 211, 164, 0.56);
+}
+.ach-pop-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ach-pop-icon.is-hero img {
+  object-position: center 18%;
+}
+.ach-pop-icon:hover {
+  outline: 2px solid #ffe399;
   outline-offset: 2px;
-}
-.ach-badge.is-linked {
-  background: rgba(76, 201, 255, 0.16);
-}
-.ach-badge.is-linked .ach-orb {
-  outline: 2.5px solid #5ec8ff;
-  outline-offset: 2px;
-}
-.ach-badge.is-linked .ach-name {
-  color: #8ee4ff;
 }
 
 /* Share Image Preview Modal */

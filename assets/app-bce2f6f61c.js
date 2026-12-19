@@ -16,7 +16,7 @@
       loadError: '数据加载失败，请刷新页面重试：',
       tabAntiques: '古董',
       tabSouvenirs: '纪念品',
-      tabAugments: '技能强化',
+      tabAugments: '英雄',
       tabAchievements: '成就墙',
       rarities: ['普通', '罕见', '稀有', '传说'],
       augCountFmt: (n) => (n ? `${n} 条` : '无词条'),
@@ -82,7 +82,7 @@
       loadError: 'Failed to load data. Please reload the page: ',
       tabAntiques: 'Antiques',
       tabSouvenirs: 'Souvenirs',
-      tabAugments: 'Augments',
+      tabAugments: 'Heroes',
       tabAchievements: 'Trophies',
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
       augCountFmt: (n) => (n ? `${n}` : '0'),
@@ -729,6 +729,15 @@
     }
   }
 
+  function flashElement(node) {
+    if (!node) return;
+    node.classList.remove('is-flash');
+    void node.offsetWidth;
+    node.classList.add('is-flash');
+    clearTimeout(node._flashTimer);
+    node._flashTimer = setTimeout(() => node.classList.remove('is-flash'), 1600);
+  }
+
   function jumpToAntique(id) {
     if (state.subtab !== 'antiques') {
       state.subtab = 'antiques';
@@ -739,11 +748,45 @@
     hidePop();
     const offset = stickyMetrics.stageTop + 12;
     window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
-    card.classList.remove('is-flash');
-    void card.offsetWidth;
-    card.classList.add('is-flash');
-    clearTimeout(card._flashTimer);
-    card._flashTimer = setTimeout(() => card.classList.remove('is-flash'), 1600);
+    flashElement(card);
+  }
+
+  function jumpToSouvenir(id) {
+    if (state.subtab !== 'souvenirs') {
+      state.subtab = 'souvenirs';
+      renderStage();
+    }
+    const card = document.getElementById(`sv-${id}`);
+    if (!card || !el('stage-content').contains(card)) return;
+    hidePop();
+    const offset = stickyMetrics.stageTop + 12;
+    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+    flashElement(card);
+  }
+
+  function navigateFromAchievement(opts) {
+    if (!opts) return;
+    const { heroId, tab, targetId } = opts;
+    if (heroId && state.data.heroes.some((h) => h.id === heroId)) {
+      state.selectedHeroId = heroId;
+    }
+    state.subtab = (tab === 'souvenirs' || tab === 'antiques' || tab === 'augments') ? tab : 'augments';
+    history.replaceState(null, '', `#hero=${state.selectedHeroId}&tab=${state.subtab}`);
+    updateHeroRosterState();
+    renderStage();
+    measureStickyTopbar();
+    requestAnimationFrame(() => {
+      revealActiveHero();
+      if (state.subtab === 'souvenirs' && targetId) {
+        jumpToSouvenir(targetId);
+      } else if (state.subtab === 'antiques' && targetId) {
+        jumpToAntique(targetId);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const tile = dom.heroTiles.get(state.selectedHeroId);
+        if (tile && tile.btn) flashElement(tile.btn);
+      }
+    });
   }
 
   function jumpToSkill(id) {
@@ -751,11 +794,7 @@
     if (!card || !el('stage-content').contains(card)) return;
     const offset = stickyMetrics.stageTop + 12;
     window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
-    card.classList.remove('is-flash');
-    void card.offsetWidth;
-    card.classList.add('is-flash');
-    clearTimeout(card._flashTimer);
-    card._flashTimer = setTimeout(() => card.classList.remove('is-flash'), 1600);
+    flashElement(card);
   }
 
   function isPinnablePageAnchor(node) {
@@ -1141,6 +1180,7 @@
       heroSvs.forEach((sv) => {
         const art = document.createElement('article');
         art.className = `sv-card ${sv.kind}`;
+        art.id = `sv-${sv.id}`;
         art.dataset.filterKey = sv.kind;
 
         // Show structured stat chips in ZH (in EN, Valve's official description embeds exact values inline)
@@ -1225,6 +1265,9 @@
 
   function renderStage() {
     hidePop();
+    if (window.MidwayAchievements && window.MidwayAchievements.hidePop) {
+      window.MidwayAchievements.hidePop();
+    }
     const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId) || state.data.heroes[0];
     if (!hero) return;
 
@@ -1243,7 +1286,11 @@
         host.replaceChildren(dom.achHost);
       }
       if (window.MidwayAchievements) {
-        window.MidwayAchievements.render(dom.achHost, { data: state.data, lang: state.lang });
+        window.MidwayAchievements.render(dom.achHost, {
+          data: state.data,
+          lang: state.lang,
+          onNavigate: navigateFromAchievement,
+        });
       }
       return;
     }

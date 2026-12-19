@@ -213,8 +213,10 @@
       secHeroesTitle: '英雄展示墙',
       secSouvenirsTitle: '纪念品展示墙',
       secAntiquesTitle: '古董展示墙',
-      linkCountHero: (n) => `适用 ${n}`,
-      linkCountItem: (n) => `可用 ${n}`,
+      popSouvenirs: '可用纪念品',
+      popAntiques: '可用古董',
+      popHeroes: '适用英雄',
+      popHint: '点击图标跳转定位',
       litWord: '已点亮',
       unlitWord: '未点亮',
       modalTitle: '成就墙分享图',
@@ -257,8 +259,10 @@
       secHeroesTitle: 'Heroes Wall',
       secSouvenirsTitle: 'Souvenirs Wall',
       secAntiquesTitle: 'Antiques Wall',
-      linkCountHero: (n) => `${n} Eligible`,
-      linkCountItem: (n) => `${n} Usable`,
+      popSouvenirs: 'Souvenirs',
+      popAntiques: 'Antiques',
+      popHeroes: 'Eligible Heroes',
+      popHint: 'Click icon to jump',
       litWord: 'Collected',
       unlitWord: 'Uncollected',
       modalTitle: 'Achievement Wall Share Card',
@@ -348,24 +352,19 @@
     lastRenderedLang: null,
     built: false,
     relations: null,
-    badgeEls: { heroes: new Map(), souvenirs: new Map(), antiques: new Map() },
-    secEls: { heroes: null, souvenirs: null, antiques: null },
-    linkBadges: { heroes: null, souvenirs: null, antiques: null },
-    activeSourceEl: null,
-    activeLinkedEls: [],
-    activeSecFocus: new Set(),
-    hoverEnterTimer: 0,
-    hoverLeaveTimer: 0,
-    pendingHoverBadge: null,
-    rafId: 0,
-    rafAction: null,
+    onNavigate: null,
+    popEl: null,
+    popAnchor: null,
+    popOpenTimer: 0,
+    popCloseTimer: 0,
+    popPendingBadge: null,
     grayCache: new Map(),
     grayQueue: [],
     grayRunning: false,
   };
 
-  const HOVER_ENTER_MS = 180;
-  const HOVER_LEAVE_MS = 120;
+  const POP_OPEN_MS = 150;
+  const POP_CLOSE_MS = 220;
 
   // Bake dimmed grayscale bitmaps once on idle so 246 badges require ZERO live CSS filter passes.
   const bakeCanvas = document.createElement('canvas');
@@ -817,7 +816,6 @@
         <div class="ach-sec-title-wrap">
           <span class="ach-sec-ico">${iconSvg}</span>
           <h3 class="ach-sec-title">${esc(title)}</h3>
-          <span class="ach-link-pill" data-ach-link-pill="${cat}" aria-live="polite"></span>
         </div>
         <div class="ach-sec-progress">
           <span class="ach-sec-bar-track"><span class="ach-sec-bar-fill" data-ach-sec-bar="${cat}" style="width:${pct.toFixed(1)}%"></span></span>
@@ -904,19 +902,23 @@
 
     state.built = true;
     state.lastRenderedLang = state.lang;
-    indexDomCaches();
+    hideAchPop();
     initGrayscaleBaking();
   }
 
   function buildRelations(data) {
     if (state.relations) return;
+    const heroById = new Map();
     const heroIdByName = new Map();
+    const svById = new Map();
+    const antById = new Map();
     const heroToSouvenirs = new Map();
     const heroToAntiques = new Map();
     const souvenirToHeroes = new Map();
     const antiqueToHeroes = new Map();
 
     (data.heroes || []).forEach((h) => {
+      heroById.set(h.id, h);
       heroIdByName.set(h.name, h.id);
       if (h.nameEn) heroIdByName.set(h.nameEn, h.id);
       heroToSouvenirs.set(h.id, []);
@@ -924,212 +926,222 @@
     });
 
     (data.souvenirs || []).forEach((sv) => {
-      const hIds = [];
+      svById.set(sv.id, sv);
+      const heroes = [];
       (sv.heroes || []).forEach((hn) => {
         const hid = heroIdByName.get(hn);
         if (hid) {
-          hIds.push(hid);
-          heroToSouvenirs.get(hid).push(sv.id);
+          heroes.push(heroById.get(hid));
+          heroToSouvenirs.get(hid).push(sv);
         }
       });
-      souvenirToHeroes.set(sv.id, hIds);
+      souvenirToHeroes.set(sv.id, heroes);
     });
 
     (data.antiques || []).forEach((ant) => {
-      const hIds = [];
+      antById.set(ant.id, ant);
+      const heroes = [];
       (ant.heroes || []).forEach((hn) => {
         const hid = heroIdByName.get(hn);
         if (hid) {
-          hIds.push(hid);
-          heroToAntiques.get(hid).push(ant.id);
+          heroes.push(heroById.get(hid));
+          heroToAntiques.get(hid).push(ant);
         }
       });
-      antiqueToHeroes.set(ant.id, hIds);
+      antiqueToHeroes.set(ant.id, heroes);
     });
 
-    state.relations = { heroToSouvenirs, heroToAntiques, souvenirToHeroes, antiqueToHeroes };
+    state.relations = { heroById, svById, antById, heroToSouvenirs, heroToAntiques, souvenirToHeroes, antiqueToHeroes };
   }
 
-  function indexDomCaches() {
-    clearCrossHighlight();
-    ['heroes', 'souvenirs', 'antiques'].forEach((cat) => {
-      state.badgeEls[cat].clear();
-      state.secEls[cat] = state.host.querySelector(`#ach-sec-${cat}`);
-      state.linkBadges[cat] = state.host.querySelector(`[data-ach-link-pill="${cat}"]`);
-    });
-    state.host.querySelectorAll('.ach-badge').forEach((btn) => {
-      const cat = btn.dataset.achCat;
-      const id = btn.dataset.achId;
-      if (cat && id && state.badgeEls[cat]) {
-        state.badgeEls[cat].set(id, btn);
+  function clearPopTimers() {
+    if (state.popOpenTimer) {
+      clearTimeout(state.popOpenTimer);
+      state.popOpenTimer = 0;
+    }
+    if (state.popCloseTimer) {
+      clearTimeout(state.popCloseTimer);
+      state.popCloseTimer = 0;
+    }
+    state.popPendingBadge = null;
+  }
+
+  function hideAchPop() {
+    clearPopTimers();
+    state.popAnchor = null;
+    if (state.popEl) {
+      state.popEl.classList.remove('is-open');
+      state.popEl.hidden = true;
+    }
+  }
+
+  function ensureAchPop() {
+    if (state.popEl) return state.popEl;
+    const pop = document.createElement('div');
+    pop.className = 'ach-pop';
+    pop.hidden = true;
+    pop.setAttribute('role', 'dialog');
+    document.body.appendChild(pop);
+
+    pop.addEventListener('pointerenter', () => {
+      if (state.popCloseTimer) {
+        clearTimeout(state.popCloseTimer);
+        state.popCloseTimer = 0;
       }
     });
-  }
-
-  function cancelHoverTimers() {
-    if (state.hoverEnterTimer) {
-      clearTimeout(state.hoverEnterTimer);
-      state.hoverEnterTimer = 0;
-    }
-    if (state.hoverLeaveTimer) {
-      clearTimeout(state.hoverLeaveTimer);
-      state.hoverLeaveTimer = 0;
-    }
-    state.pendingHoverBadge = null;
-  }
-
-  function runInRaf(fn) {
-    state.rafAction = fn;
-    if (state.rafId) return;
-    state.rafId = requestAnimationFrame(() => {
-      state.rafId = 0;
-      const act = state.rafAction;
-      state.rafAction = null;
-      if (act) act();
-    });
-  }
-
-  function clearCrossHighlight() {
-    cancelHoverTimers();
-    if (state.activeSourceEl) {
-      state.activeSourceEl.classList.remove('is-hover-source');
-      state.activeSourceEl = null;
-    }
-    if (state.activeLinkedEls.length) {
-      for (let i = 0; i < state.activeLinkedEls.length; i += 1) {
-        state.activeLinkedEls[i].classList.remove('is-linked');
+    pop.addEventListener('pointerleave', () => schedulePopClose());
+    pop.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-ach-nav-tab]');
+      if (!btn) return;
+      const tab = btn.dataset.achNavTab;
+      const heroId = btn.dataset.achNavHero;
+      const targetId = btn.dataset.achNavTarget || '';
+      hideAchPop();
+      if (typeof state.onNavigate === 'function') {
+        state.onNavigate({ heroId, tab, targetId });
       }
-      state.activeLinkedEls.length = 0;
-    }
-    if (state.activeSecFocus.size) {
-      state.activeSecFocus.forEach((cat) => {
-        const pill = state.linkBadges[cat];
-        if (pill) {
-          pill.classList.remove('is-shown');
-          pill.textContent = '';
-        }
-      });
-      state.activeSecFocus.clear();
-    }
+    });
+
+    state.popEl = pop;
+    return pop;
   }
 
-  function applyCrossHighlightNow(badge) {
+  function positionAchPop(pop, anchor) {
+    const orb = anchor.querySelector('.ach-orb') || anchor;
+    const r = orb.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 12;
+    const gap = 10;
+
+    pop.style.left = '0px';
+    pop.style.top = '0px';
+    const pw = pop.offsetWidth;
+    const ph = pop.offsetHeight;
+
+    let left = r.left + r.width / 2 - pw / 2;
+    left = Math.max(pad, Math.min(vw - pw - pad, left));
+
+    let top = r.bottom + gap;
+    if (top + ph > vh - pad && r.top - gap - ph >= pad) {
+      top = r.top - gap - ph;
+    } else if (top + ph > vh - pad) {
+      top = Math.max(pad, vh - ph - pad);
+    }
+
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+  }
+
+  function showAchPop(badge) {
     if (!badge || !state.relations) return;
-    if (state.activeSourceEl === badge) return;
-
     const cat = badge.dataset.achCat;
     const id = badge.dataset.achId;
     if (!cat || !id) return;
 
     const t = tr();
-    const nextTargets = [];
-    const nextFocusCats = new Set();
+    const rel = state.relations;
+    let title = '';
+    let bodyHtml = '';
 
     if (cat === 'heroes') {
-      nextFocusCats.add('souvenirs');
-      nextFocusCats.add('antiques');
-      nextTargets.push(['souvenirs', state.relations.heroToSouvenirs.get(id) || [], t.linkCountItem]);
-      nextTargets.push(['antiques', state.relations.heroToAntiques.get(id) || [], t.linkCountItem]);
-    } else if (cat === 'souvenirs') {
-      nextFocusCats.add('heroes');
-      nextTargets.push(['heroes', state.relations.souvenirToHeroes.get(id) || [], t.linkCountHero]);
-    } else if (cat === 'antiques') {
-      nextFocusCats.add('heroes');
-      nextTargets.push(['heroes', state.relations.antiqueToHeroes.get(id) || [], t.linkCountHero]);
-    }
+      const hero = rel.heroById.get(id);
+      if (!hero) return;
+      title = itemName(hero);
+      const svs = rel.heroToSouvenirs.get(id) || [];
+      const ants = rel.heroToAntiques.get(id) || [];
+      if (!svs.length && !ants.length) return;
 
-    const nextLinkedSet = new Set();
-    const pillUpdates = [];
-    for (let i = 0; i < nextTargets.length; i += 1) {
-      const [targetCat, ids, labelFn] = nextTargets[i];
-      const map = state.badgeEls[targetCat];
-      let count = 0;
-      for (let j = 0; j < ids.length; j += 1) {
-        const el = map.get(ids[j]);
-        if (el) {
-          nextLinkedSet.add(el);
-          count += 1;
-        }
+      if (svs.length) {
+        const icons = svs.map((sv) => {
+          const nm = itemName(sv);
+          const kindCls = sv.kind ? ` kind-${sv.kind}` : '';
+          return `<button type="button" class="ach-pop-icon is-item${kindCls}" data-ach-nav-tab="souvenirs" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(sv.id)}" title="${esc(nm)}" aria-label="${esc(nm)}"><img src="${esc(sv.icon)}" alt="${esc(nm)}" decoding="async"></button>`;
+        }).join('');
+        bodyHtml += `<div class="ach-pop-group">
+          <div class="ach-pop-ghead"><span>${esc(t.popSouvenirs)}</span><strong>${svs.length}</strong></div>
+          <div class="ach-pop-icons">${icons}</div>
+        </div>`;
       }
-      pillUpdates.push([targetCat, count > 0 ? labelFn(count) : '']);
-    }
-
-    if (state.activeSourceEl) {
-      state.activeSourceEl.classList.remove('is-hover-source');
-    }
-    badge.classList.add('is-hover-source');
-    state.activeSourceEl = badge;
-
-    const prevLinkedSet = new Set(state.activeLinkedEls);
-    for (let i = 0; i < state.activeLinkedEls.length; i += 1) {
-      const el = state.activeLinkedEls[i];
-      if (!nextLinkedSet.has(el)) el.classList.remove('is-linked');
-    }
-    const nextArr = [];
-    nextLinkedSet.forEach((el) => {
-      if (!prevLinkedSet.has(el)) el.classList.add('is-linked');
-      nextArr.push(el);
-    });
-    state.activeLinkedEls = nextArr;
-
-    state.activeSecFocus.forEach((oldCat) => {
-      if (!nextFocusCats.has(oldCat)) {
-        const pill = state.linkBadges[oldCat];
-        if (pill) {
-          pill.classList.remove('is-shown');
-          pill.textContent = '';
-        }
+      if (ants.length) {
+        const icons = ants.map((ant) => {
+          const nm = itemName(ant);
+          return `<button type="button" class="ach-pop-icon is-item is-antique" data-ach-nav-tab="antiques" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(ant.id)}" title="${esc(nm)}" aria-label="${esc(nm)}"><img src="${esc(ant.icon)}" alt="${esc(nm)}" decoding="async"></button>`;
+        }).join('');
+        bodyHtml += `<div class="ach-pop-group">
+          <div class="ach-pop-ghead"><span>${esc(t.popAntiques)}</span><strong>${ants.length}</strong></div>
+          <div class="ach-pop-icons">${icons}</div>
+        </div>`;
       }
-    });
-    state.activeSecFocus = nextFocusCats;
-
-    for (let i = 0; i < pillUpdates.length; i += 1) {
-      const [targetCat, text] = pillUpdates[i];
-      const pill = state.linkBadges[targetCat];
-      if (pill) {
-        pill.textContent = text;
-        pill.classList.toggle('is-shown', Boolean(text));
-      }
-    }
-  }
-
-  function scheduleHoverEnter(badge) {
-    if (!badge) return;
-    if (state.hoverLeaveTimer) {
-      clearTimeout(state.hoverLeaveTimer);
-      state.hoverLeaveTimer = 0;
-    }
-    if (state.activeSourceEl === badge) {
-      if (state.hoverEnterTimer) {
-        clearTimeout(state.hoverEnterTimer);
-        state.hoverEnterTimer = 0;
-      }
-      state.pendingHoverBadge = null;
+    } else if (cat === 'souvenirs' || cat === 'antiques') {
+      const item = cat === 'souvenirs' ? rel.svById.get(id) : rel.antById.get(id);
+      const heroes = (cat === 'souvenirs' ? rel.souvenirToHeroes.get(id) : rel.antiqueToHeroes.get(id)) || [];
+      if (!item || !heroes.length) return;
+      title = itemName(item);
+      const icons = heroes.map((h) => {
+        const nm = itemName(h);
+        return `<button type="button" class="ach-pop-icon is-hero" data-ach-nav-tab="augments" data-ach-nav-hero="${esc(h.id)}" data-ach-nav-target="${esc(h.id)}" title="${esc(nm)}" aria-label="${esc(nm)}"><img src="${esc(h.portrait)}" alt="${esc(nm)}" decoding="async"></button>`;
+      }).join('');
+      bodyHtml = `<div class="ach-pop-group">
+        <div class="ach-pop-ghead"><span>${esc(t.popHeroes)}</span><strong>${heroes.length}</strong></div>
+        <div class="ach-pop-icons is-heroes">${icons}</div>
+      </div>`;
+    } else {
       return;
     }
-    if (state.pendingHoverBadge === badge && state.hoverEnterTimer) return;
-    if (state.hoverEnterTimer) clearTimeout(state.hoverEnterTimer);
-    state.pendingHoverBadge = badge;
-    state.hoverEnterTimer = setTimeout(() => {
-      state.hoverEnterTimer = 0;
-      const target = state.pendingHoverBadge;
-      state.pendingHoverBadge = null;
-      if (target) runInRaf(() => applyCrossHighlightNow(target));
-    }, HOVER_ENTER_MS);
+
+    const pop = ensureAchPop();
+    pop.classList.toggle('is-wide', cat === 'heroes');
+    pop.innerHTML = `<div class="ach-pop-head">
+      <span class="ach-pop-title">${esc(title)}</span>
+      <span class="ach-pop-hint">${esc(t.popHint)}</span>
+    </div>${bodyHtml}`;
+
+    state.popAnchor = badge;
+    pop.hidden = false;
+    positionAchPop(pop, badge);
+    pop.classList.add('is-open');
   }
 
-  function scheduleHoverClear() {
-    if (state.hoverEnterTimer) {
-      clearTimeout(state.hoverEnterTimer);
-      state.hoverEnterTimer = 0;
+  function schedulePopOpen(badge) {
+    if (!badge) return;
+    if (state.popCloseTimer) {
+      clearTimeout(state.popCloseTimer);
+      state.popCloseTimer = 0;
     }
-    state.pendingHoverBadge = null;
-    if (!state.activeSourceEl && !state.activeLinkedEls.length) return;
-    if (state.hoverLeaveTimer) return;
-    state.hoverLeaveTimer = setTimeout(() => {
-      state.hoverLeaveTimer = 0;
-      runInRaf(() => clearCrossHighlight());
-    }, HOVER_LEAVE_MS);
+    if (state.popAnchor === badge && state.popEl && !state.popEl.hidden) {
+      if (state.popOpenTimer) {
+        clearTimeout(state.popOpenTimer);
+        state.popOpenTimer = 0;
+      }
+      state.popPendingBadge = null;
+      return;
+    }
+    if (state.popPendingBadge === badge && state.popOpenTimer) return;
+    if (state.popOpenTimer) clearTimeout(state.popOpenTimer);
+    state.popPendingBadge = badge;
+    state.popOpenTimer = setTimeout(() => {
+      state.popOpenTimer = 0;
+      const target = state.popPendingBadge;
+      state.popPendingBadge = null;
+      if (target && state.host && state.host.contains(target)) {
+        showAchPop(target);
+      }
+    }, POP_OPEN_MS);
+  }
+
+  function schedulePopClose() {
+    if (state.popOpenTimer) {
+      clearTimeout(state.popOpenTimer);
+      state.popOpenTimer = 0;
+    }
+    state.popPendingBadge = null;
+    if (!state.popEl || state.popEl.hidden) return;
+    if (state.popCloseTimer) return;
+    state.popCloseTimer = setTimeout(() => {
+      state.popCloseTimer = 0;
+      hideAchPop();
+    }, POP_CLOSE_MS);
   }
 
   function disarmReset() {
@@ -1273,38 +1285,35 @@
       }
     });
 
-    // Debounced hover-intent cross-highlighting (avoids DOM/style churn during fast cursor sweeps).
+    // Floating icon-only popover on hover (zero wall-wide DOM mutations).
     host.addEventListener('pointerover', (ev) => {
       if (ev.pointerType === 'touch') return;
       const badge = ev.target.closest('.ach-badge');
-      if (badge) scheduleHoverEnter(badge);
+      if (badge) schedulePopOpen(badge);
     });
     host.addEventListener('pointerout', (ev) => {
       if (ev.pointerType === 'touch') return;
       const badge = ev.target.closest('.ach-badge');
       if (!badge) return;
-      const next = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('.ach-badge') : null;
+      const rel = ev.relatedTarget;
+      if (rel && state.popEl && state.popEl.contains(rel)) return;
+      const next = rel && rel.closest ? rel.closest('.ach-badge') : null;
       if (next !== badge) {
-        if (next && host.contains(next)) scheduleHoverEnter(next);
-        else scheduleHoverClear();
+        if (next && host.contains(next)) schedulePopOpen(next);
+        else schedulePopClose();
       }
     });
-    host.addEventListener('pointerleave', () => scheduleHoverClear());
-    host.addEventListener('focusin', (ev) => {
-      const badge = ev.target.closest('.ach-badge');
-      if (badge) scheduleHoverEnter(badge);
-    });
-    host.addEventListener('focusout', (ev) => {
-      const next = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('.ach-badge') : null;
-      if (!next || !host.contains(next)) scheduleHoverClear();
+    host.addEventListener('pointerleave', (ev) => {
+      if (ev.relatedTarget && state.popEl && state.popEl.contains(ev.relatedTarget)) return;
+      schedulePopClose();
     });
     window.addEventListener('scroll', () => {
-      if (state.hoverEnterTimer) {
-        clearTimeout(state.hoverEnterTimer);
-        state.hoverEnterTimer = 0;
-        state.pendingHoverBadge = null;
-      }
+      if (state.popEl && !state.popEl.hidden) hideAchPop();
+      else clearPopTimers();
     }, { passive: true });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && state.popEl && !state.popEl.hidden) hideAchPop();
+    });
   }
 
   /* ==========================================================================
@@ -2043,6 +2052,8 @@
     state.host = host;
     state.data = opts.data;
     state.lang = opts.lang === 'en' ? 'en' : 'zh';
+    state.onNavigate = typeof opts.onNavigate === 'function' ? opts.onNavigate : state.onNavigate;
+    hideAchPop();
     loadProgress(state.data);
     buildRelations(state.data);
     bindHostEvents(host);
@@ -2058,5 +2069,6 @@
   window.MidwayAchievements = {
     render,
     getCounts,
+    hidePop: hideAchPop,
   };
 })();
