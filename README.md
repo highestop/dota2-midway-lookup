@@ -1,6 +1,6 @@
 # Dota 2: Midway of Madness
 
-Hero-first visual reference, build simulator, and interactive achievement wall for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Pick any playable hero to inspect full skills with Dark Carnival mode differences, 4-tier Skill Augments, eligible Souvenirs, craftable Antique recipes, live build calculations, and a shareable collection wall — in both English and Chinese (`中文 / EN`).
+Interactive achievement wall and hero-first visual reference for **Dota 2 Dark Carnival: Midway of Madness** (Patch `7.42a`). Track your cleared difficulty, 8×8 upgrade tree points, and full hero/souvenir/antique collection with one-click shareable PNG export, or pick any playable hero to inspect full skills with Dark Carnival mode differences, 4-tier Skill Augments, eligible Souvenirs, and craftable Antique recipes — in both English and Chinese (`中文 / EN`).
 
 **Live site:** https://highestop.github.io/dota2-midway-of-madness/
 
@@ -12,14 +12,23 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ## User Guide
 
-### 1. Hero Roster & Navigation
+### 1. Navigation & Language
 
-- **Select any hero**: Pick from all `31` playable heroes in the top portrait roster.
-- **Switch tabs**: Navigate across `Augments` (default), `Souvenirs`, `Antiques`, `Build Sim`, and `Trophies` (`成就墙`) from the top bar. Hero badge numbers update per hero.
+- **Switch tabs**: Navigate across `Trophies` (`成就墙`, default), `Augments`, `Souvenirs`, and `Antiques` from the single-row top bar. Hero badge counts update per hero on hero-scoped tabs.
+- **Select any hero**: On `Augments`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster.
 - **Switch language (`中文 / EN`)**: Toggle instantly between official Chinese and English localization; your choice is saved locally.
-- **Share direct links**: URL hashes preserve the active hero and tab (for example, `#hero=timbersaw&tab=augments`).
+- **Share direct links**: URL hashes preserve the active tab and hero (for example, `#tab=achievements` or `#hero=timbersaw&tab=augments`).
 
-### 2. Skills & Augments (`Augments` — Default)
+### 2. Achievement Wall (`Trophies` / `成就墙` — Default)
+
+- **Official Dark Carnival poster & live summary**: Features Valve's official Midway of Madness key art and localized `Dark Carnival` / `暗黑狂欢` emblem alongside live summary pills for Cleared Difficulty, Upgrade Points, Heroes, Souvenirs, and Antiques.
+- **Cleared Difficulty (`1–6+`)**: Interactive crimson pentagon shields mirroring the in-game difficulty panel (`Clown`, `Joker`, `Jester`, `Harlequin`, `Puppet King`, and endless `Insanity 6+` with `− / +` stepper).
+- **Upgrade Points (`8×8` Meta-Upgrade Tree)**: All `64` official nodes (`146` max points) across `8` sequential tracks (`Power`, `Resources`, `Attack`, `Spells`, `Survival`, `Shop`, `Discounts`, `Fortune`) with live point totals, per-node effect tooltips, and one-click reset.
+- **Fixed-order circular showcase walls**: All `31` Heroes, `184` Souvenirs, and `31` Antiques start dimmed in pre-baked grayscale. Click any circular badge to light it up in full color (or click again to dim it) without changing order; all progress persists automatically in `localStorage`.
+- **Cross-link hover highlighting**: Hovering a hero highlights all usable Souvenirs and Antiques with a crisp sky-cyan spotlight tile and outline, while hovering a Souvenir or Antique highlights all eligible heroes — visually separate from your collected/lit state.
+- **Export whole-page share image**: Click `Share Image` (`生成分享图`) to render the poster, Cleared Difficulty, 8×8 Upgrade Points, and all three circular walls onto a high-resolution PNG card, preview it in a modal, and download or copy it to the clipboard.
+
+### 3. Skills & Augments (`Augments`)
 
 - **In-game skill bar & horizontal HUD grid**: All `191` playable hero skills appear in exact Dota 2 HUD order (`Innate → Q → W → E → D / F → R → extra stance/invoked/song skills`) across both the top quick-jump skill bar and the horizontal card grid below. Click any skill in the top bar to jump straight to its card; amber dots mark skills changed in Dark Carnival.
 - **Visual distinction by skill origin**: Both the top skill bar and skill cards visually distinguish **Innate** (emerald), **Basic** (obsidian), **Ultimate** (warm gold), **Aghanim's Shard-granted** (purple), and **Aghanim's Scepter-granted** (sky blue) abilities at a glance.
@@ -29,33 +38,18 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
     - Modified mechanics inside skill and Scepter/Shard descriptions are highlighted inline, while changed cooldowns, mana costs, cast ranges, and stat values show strikethrough regular-mode baselines (`Reg ...`) or `New` tags.
 - **Vertical card flow with hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `555` color-coded 4-tier Skill Augments vertically; hover or focus any tier pill to see its exact rarity (`Common`, `Uncommon`, `Rare`, `Legendary`).
 
-### 3. Souvenirs (`Souvenirs`)
+### 4. Souvenirs (`Souvenirs`)
 
 - Browse all `184` active Souvenirs eligible for the selected hero; each card's top-right icon distinguishes its pool (`Hero`, `Shared`, `Flex`).
 - Each card shows structured stats, full passive/active effects, and inline **Souvenir Augments** with hover rarity tooltips at the bottom.
 
-### 4. Antiques (`Antiques`)
+### 5. Antiques (`Antiques`)
 
 - View every craftable Antique for the selected hero in a flat list with component icons, individual gold prices, recipe cost, and total cost (`component + ... + recipe = total`).
 - **Interactive crafting tree popovers**:
     - Hover any non-scroll item to inspect its attributes, sub-recipe, and `Also builds into` upgrades.
     - Click regular items inside a card or popover to pin the popover and step deeper through multi-level crafting trees.
     - Click an Antique belonging to the current hero to jump directly to its card; click an off-hero Antique under `Also builds into` to view all eligible heroes and jump straight to that hero's Antique card.
-
-### 5. Build Simulator (`Build Sim`)
-
-- Mirrors Dota 2's in-game HUD: **Live Skill Stats** on the left, **Aghanim's Scepter / Shard** toggles in the middle, and the **Inventory & Socket Workbench** on the right.
-- **Build & test live calculations**:
-    - Click any inventory slot to equip an Antique or regular item, and toggle Scepter/Shard to preview their effects.
-    - Click item sockets to inlay Skill Augments or Support/Item Augments, adjust rarity tiers (`C / U / R / L`), and reorder sockets (`↑ / ↓`) to optimize `Adjacent Amplifier` multipliers.
-    - Watch live skill levels, cooldowns, mana costs, cast ranges, and augmented skill values update in real time on the left.
-
-### 6. Achievement Wall (`Trophies` / `成就墙`)
-
-- **Dark Carnival mode poster & live progress**: Displays a custom Dark Carnival poster banner with overall completion (`n / 246`), progress bar, and quick-jump counters for **Heroes** (`31`), **Souvenirs** (`184`), and **Antiques** (`31`).
-- **Fixed-order circular showcase walls**: All circular badges start dimmed in grayscale. Click any badge to light it up in full color (or click again to dim it) without changing badge order; progress persists automatically in `localStorage` across page reloads.
-- **Cross-link hover highlighting**: Hovering a hero highlights all usable Souvenirs and Antiques with a distinct sky-cyan outer halo and corner dot, while hovering a Souvenir or Antique highlights all eligible heroes — visually separate from your collected/lit state.
-- **Export whole-page share image**: Click `Share Image` (`生成分享图`) to render the entire poster and all three walls onto a high-resolution PNG card, preview it in a modal, and download or copy it to the clipboard.
 
 ## Data Sources & Version
 

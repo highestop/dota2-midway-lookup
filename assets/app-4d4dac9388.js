@@ -17,7 +17,6 @@
       tabAntiques: '古董',
       tabSouvenirs: '纪念品',
       tabAugments: '技能强化',
-      tabSimulator: '构筑模拟',
       tabAchievements: '成就墙',
       rarities: ['普通', '罕见', '稀有', '传说'],
       augCountFmt: (n) => (n ? `${n} 条` : '无词条'),
@@ -84,7 +83,6 @@
       tabAntiques: 'Antiques',
       tabSouvenirs: 'Souvenirs',
       tabAugments: 'Augments',
-      tabSimulator: 'Build Sim',
       tabAchievements: 'Trophies',
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
       augCountFmt: (n) => (n ? `${n}` : '0'),
@@ -183,7 +181,7 @@
     data: null,
     lang: detectInitialLang(),
     selectedHeroId: 'legion-commander',
-    subtab: 'augments',
+    subtab: 'achievements',
   };
 
   const dom = {
@@ -198,9 +196,9 @@
     tabAugBtn: null,
     tabAugLabel: null,
     tabAugCount: null,
-    tabSimBtn: null,
-    tabSimLabel: null,
-    simHost: null,
+    tabAchBtn: null,
+    tabAchLabel: null,
+    achHost: null,
     panelCache: new Map(),  // `${lang}:${heroId}:${subtab}` -> { root, cards, emptyEl }
   };
 
@@ -422,8 +420,6 @@
     dom.tabAugBtn = el('tab-aug-btn');
     dom.tabAugLabel = el('tab-aug-label');
     dom.tabAugCount = el('tab-aug-count');
-    dom.tabSimBtn = el('tab-sim-btn');
-    dom.tabSimLabel = el('tab-sim-label');
     dom.tabAchBtn = el('tab-ach-btn');
     dom.tabAchLabel = el('tab-ach-label');
     dom.tabsBound = true;
@@ -1207,7 +1203,6 @@
     dom.tabAntLabel.textContent = tr.tabAntiques;
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
     dom.tabAugLabel.textContent = tr.tabAugments;
-    dom.tabSimLabel.textContent = tr.tabSimulator;
     if (dom.tabAchLabel) dom.tabAchLabel.textContent = tr.tabAchievements;
 
     const heroAnts = heroAntiques(hero);
@@ -1221,7 +1216,6 @@
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
     dom.tabAugBtn.classList.toggle('active', state.subtab === 'augments');
-    dom.tabSimBtn.classList.toggle('active', state.subtab === 'simulator');
     if (dom.tabAchBtn) dom.tabAchBtn.classList.toggle('active', state.subtab === 'achievements');
 
     const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
@@ -1253,18 +1247,6 @@
       }
       return;
     }
-    if (state.subtab === 'simulator') {
-      if (!dom.simHost) {
-        dom.simHost = document.createElement('div');
-      }
-      if (host.firstElementChild !== dom.simHost) {
-        host.replaceChildren(dom.simHost);
-      }
-      if (window.MidwaySim) {
-        window.MidwaySim.render(dom.simHost, { hero, data: state.data, lang: state.lang });
-      }
-      return;
-    }
     const entry = getOrBuildPanel(hero, state.subtab);
     entry.emptyEl.classList.toggle('is-hidden', entry.cards.length > 0);
 
@@ -1276,11 +1258,13 @@
   function readHash() {
     const h = window.location.hash || '';
     const m = /hero=([a-z0-9-]+)/i.exec(h);
-    if (m && state.data.heroes.some((x) => x.id === m[1])) {
+    const hasHero = Boolean(m && state.data.heroes.some((x) => x.id === m[1]));
+    if (hasHero) {
       state.selectedHeroId = m[1];
     }
-    const tm = /tab=(antiques|souvenirs|augments|simulator|achievements)/i.exec(h);
+    const tm = /tab=(antiques|souvenirs|augments|achievements)/i.exec(h);
     if (tm) state.subtab = tm[1].toLowerCase();
+    else if (hasHero) state.subtab = 'augments';
   }
 
   function setLang(nextLang) {
@@ -1329,7 +1313,7 @@
         state.subtab = nextTab;
         const nextHash = nextTab === 'achievements'
           ? '#tab=achievements'
-          : (nextTab === 'augments' ? `#hero=${state.selectedHeroId}` : `#hero=${state.selectedHeroId}&tab=${nextTab}`);
+          : `#hero=${state.selectedHeroId}&tab=${nextTab}`;
         history.replaceState(null, '', nextHash);
         renderStage();
         if (nextTab === 'achievements') {
