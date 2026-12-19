@@ -16,7 +16,7 @@
       loadError: '数据加载失败，请刷新页面重试：',
       tabAntiques: '古董',
       tabSouvenirs: '纪念品',
-      tabAugments: '英雄',
+      tabAugments: '技能',
       tabAchievements: '成就墙',
       rarities: ['普通', '罕见', '稀有', '传说'],
       augCountFmt: (n) => (n ? `${n} 条` : '无词条'),
@@ -82,7 +82,7 @@
       loadError: 'Failed to load data. Please reload the page: ',
       tabAntiques: 'Antiques',
       tabSouvenirs: 'Souvenirs',
-      tabAugments: 'Heroes',
+      tabAugments: 'Skills',
       tabAchievements: 'Trophies',
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
       augCountFmt: (n) => (n ? `${n}` : '0'),
@@ -191,8 +191,8 @@
 
   function normalizeTab(raw) {
     const k = String(raw || '').toLowerCase();
-    if (k === 'achievements' || k === 'heroes' || k === 'souvenirs' || k === 'antiques') return k;
-    if (k === 'augments') return 'heroes';
+    if (k === 'achievements' || k === 'skills' || k === 'souvenirs' || k === 'antiques') return k;
+    if (k === 'heroes' || k === 'augments') return 'skills';
     return 'achievements';
   }
 
@@ -821,7 +821,7 @@
     const { heroId, tab, targetId } = opts;
     const nextHeroId = (heroId && state.data.heroes.some((h) => h.id === heroId)) ? heroId : state.selectedHeroId;
     const normTab = normalizeTab(tab);
-    const nextTab = (normTab === 'souvenirs' || normTab === 'antiques' || normTab === 'heroes') ? normTab : 'heroes';
+    const nextTab = (normTab === 'souvenirs' || normTab === 'antiques' || normTab === 'skills') ? normTab : 'skills';
     pushNavHistory(nextHeroId, nextTab, 0);
     state.selectedHeroId = nextHeroId;
     state.subtab = nextTab;
@@ -1021,7 +1021,7 @@
         root.appendChild(card);
       });
       root.appendChild(emptyEl);
-    } else if (subtab === 'heroes') {
+    } else if (subtab === 'skills') {
       root.className = 'augments-panel';
       const gridEl = document.createElement('div');
       gridEl.className = 'skills-grid';
@@ -1308,7 +1308,7 @@
     dom.tabAugCount.textContent = String(augTotal);
     dom.tabAntBtn.classList.toggle('active', state.subtab === 'antiques');
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
-    dom.tabAugBtn.classList.toggle('active', state.subtab === 'heroes');
+    dom.tabAugBtn.classList.toggle('active', state.subtab === 'skills');
     if (dom.tabAchBtn) dom.tabAchBtn.classList.toggle('active', state.subtab === 'achievements');
 
     const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
@@ -1362,9 +1362,9 @@
     if (hasHero) {
       state.selectedHeroId = m[1];
     }
-    const tm = /tab=(antiques|souvenirs|heroes|augments|achievements)/i.exec(h);
+    const tm = /tab=(antiques|souvenirs|skills|heroes|augments|achievements)/i.exec(h);
     if (tm) state.subtab = normalizeTab(tm[1]);
-    else if (hasHero) state.subtab = 'heroes';
+    else if (hasHero) state.subtab = 'skills';
   }
 
   function setLang(nextLang) {
