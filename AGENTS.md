@@ -33,31 +33,33 @@ Each color family carries a fixed meaning across tabs — do not swap or dilute 
 
 | Accent | Token / Palette | Reserved Role |
 | --- | --- | --- |
-| Gold / Amber | `--gold`, `--gold-bright`, `#ffe399` | Brand mark, active selection, Antique focus, `Legendary` (`t3`), and **Dark Carnival mode differences** (mode-changed cards, inline `<mark class="dc-change">` highlights, `Reg ...` diff highlights, `New` tags) |
-| Emerald | `--emerald` (`#62d3a4`) | `Augments` tab accent, `Uncommon` (`t1`), `Innate` badges, positive simulator deltas, `Flex` Souvenirs |
-| Sky Blue | `--sky` (`#74bff5`) | `Rare` (`t2`), Aghanim's Scepter upgrades, mana cost vitals, magical damage, active simulator picker state |
-| Purple | `--purple` (`#b79cf7`) | Aghanim's Shard upgrades, `Hybrid` Souvenirs |
-| Neutral Slate | `#bcc4d2`, `--text-muted` | `Common` (`t0`), secondary labels, regular-mode strikethrough baselines |
+| Gold / Amber | `--gold`, `--gold-bright`, `#ffe399` | Brand mark, active selection, Antique focus, `Ultimate` (`R`) skill origin accent, `Legendary` (`t3`), and **Dark Carnival mode differences** (mode-changed badges, left-bordered callout banners, inline `<mark class="dc-change">` highlights, `Reg ...` diff highlights, `New` tags) |
+| Emerald | `--emerald` (`#62d3a4`) | `Augments` tab accent, `Uncommon` (`t1`), `Innate` skill origin accent & badges, positive simulator deltas, `Flex` Souvenirs |
+| Sky Blue | `--sky` (`#74bff5`) | `Rare` (`t2`), Aghanim's Scepter-granted skill origin accent & upgrades, mana cost vitals, magical damage, active simulator picker state |
+| Purple | `--purple` (`#b79cf7`) | Aghanim's Shard-granted skill origin accent & upgrades, `Hybrid` Souvenirs |
+| Neutral Slate | `#bcc4d2`, `--text-muted` | `Common` (`t0`), basic (`Q/W/E`) skill cards, secondary labels, regular-mode strikethrough baselines |
 
 ### Typography & Language Purity
 
 - Use the system font stack (`--font`) and `font-variant-numeric: tabular-nums` on all prices, cooldowns, mana costs, cast ranges, stat scales, counts, and tier pills.
-- Maintain strict single-language display per toggle (`中文` / `EN`) — avoid repeating secondary-language subtitles on cards or headings (only the hero stage bar retains the alternate hero name for quick cross-reference).
+- Maintain strict single-language display per toggle (`中文` / `EN`) — avoid repeating secondary-language subtitles on cards or headings.
 
 ## Layout & Interaction Guidelines
 
-- **Hero-first architecture**: Keep the compact `31`-hero portrait roster at the top and a sticky stage bar (`#stage-bar`) pinned cleanly below the sticky top navigation bar (`#main-tabs`).
+- **Hero-first architecture**: Keep the compact `31`-hero portrait roster directly below the sticky top navigation bar (`#main-tabs`), without an extra hero stage banner row so maximum vertical space stays focused on cards.
 - **Top navigation order & default**: Keep the `4` tabs ordered as `Augments (default) → Souvenirs → Antiques → Build Sim`.
 - **In-game Dota 2 HUD fidelity**:
     - Both **Skills & Augments** and **Build Simulator** must order each hero's abilities strictly by the in-game Dota 2 HUD skill bar (`[Innate] → Q → W → E → [D / F] → R → extra stance/invoked/song skills`) with authentic hotkey badges.
-    - **Build Simulator** mirrors the in-game HUD horizontally: Live Skill Stats on the left, Aghanim's Scepter / Shard between skills and items, and the 6-slot inventory + socket workbench on the right.
-- **Deterministic ordered cards without dead whitespace**:
-    - Use full-width horizontal two-column split cards for **Skills & Augments** (skill description, base stats, mode diffs, and Scepter/Shard upgrades on the left; 4-tier skill augments on the right) and **Antiques** (header + recipe flow on the left; effects on the right).
-    - Keep **Souvenirs** in a uniform responsive card grid with inline Souvenir Augments anchored to the bottom.
+    - Visually distinguish skill origins across both the top skill quick-jump bar and skill cards: **Innate** (emerald), **Basic** (neutral obsidian), **Ultimate** (warm gold), **Shard-granted** (purple), and **Scepter-granted** (sky blue).
+    - **Build Simulator** mirrors the in-game HUD horizontally: Live Skill Stats on the left, Aghanim's Scepter / Shard between skills and items, and the Inventory + socket workbench on the right.
+- **Deterministic ordered cards**:
+    - Lay out **Skills & Augments** horizontally left-to-right in exact HUD order (`3` columns on desktop, `2` on tablet, `1` on mobile), with vertical stacking inside each card (skill header → mode-diff callout → description → base stats/vitals → Scepter/Shard upgrades → Skill Augments).
+    - Keep **Antiques** in full-width two-column cards (header + recipe flow on the left; effects on the right) and **Souvenirs** in a uniform responsive card grid with each pool type indicated by its top-right corner icon and Souvenir Augments anchored at the bottom.
 - **Subtle, cursor-free interactivity**:
     - Keep `cursor: default` across interactive controls; signal affordance through subtle elevation (`translateY(-1px/-2px)`), brightness/saturation lift, and border/text glow (`--ease`).
+    - Every rarity tier pill (`.tier-pill`) reveals its tier label (`Common / Uncommon / Rare / Legendary` or `普通 / 罕见 / 稀有 / 传说`) via an inline hover/focus tooltip (`.tier-tip`), eliminating separate rarity legend rows.
     - Item popovers support hover preview and click-to-pin cascading traversal across crafting trees; clicking an on-page Antique jumps smoothly to its card with `.is-flash`, while clicking an off-hero Antique opens an eligible-heroes popover that jumps across heroes.
-    - Quick-jump actions (`jumpToSkill`, `jumpToAntique`) must always account for the combined height of the sticky topbar and sticky stage bar.
+    - Quick-jump actions (`jumpToSkill`, `jumpToAntique`) must always account for the height of the sticky topbar.
 - **Responsive & verification bar**:
     - Maintain zero horizontal overflow across desktop (`1440px`), tablet (`900px–1100px`), and mobile (`390px`) in both `中文` and `EN`, respecting `prefers-reduced-motion: reduce`.
     - Before merging, verify in headless Chromium across desktop and mobile viewports (both languages) that there are zero console errors, zero failed requests, zero broken images, and zero unresolved `%token%` placeholders or raw HTML leaks.
