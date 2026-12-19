@@ -795,6 +795,19 @@
     card._flashTimer = setTimeout(() => card.classList.remove('is-flash'), 1600);
   }
 
+  function jumpToSkill(id) {
+    const card = document.getElementById(`skill-${id}`);
+    if (!card || !el('stage-content').contains(card)) return;
+    const bar = el('stage-bar');
+    const offset = stickyMetrics.stageTop + (bar ? bar.offsetHeight : 0) + 12;
+    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+    card.classList.remove('is-flash');
+    void card.offsetWidth;
+    card.classList.add('is-flash');
+    clearTimeout(card._flashTimer);
+    card._flashTimer = setTimeout(() => card.classList.remove('is-flash'), 1600);
+  }
+
   function isPinnablePageAnchor(node) {
     if (!node || !node.hasAttribute('data-pop-item') || node.hasAttribute('data-jump-antique')) return false;
     return node.matches('.recipe-node, .ant-builds-chip.is-static, .sim-wb-item');
@@ -968,10 +981,36 @@
       root.appendChild(emptyEl);
     } else if (subtab === 'augments') {
       root.className = 'augments-panel';
-      const gridEl = document.createElement('div');
-      gridEl.className = 'augments-grid';
-      emptyEl.style.gridColumn = '1 / -1';
+      const listEl = document.createElement('div');
+      listEl.className = 'skills-list';
       emptyEl.textContent = tr.emptyAugments;
+
+      const augSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
+      const augBySkillId = new Map(augSkills.map((sk) => [sk.id, sk.augments || []]));
+      const abilities = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || augSkills;
+      const scepterIcon = state.data.meta && state.data.meta.scepterIcon;
+      const shardIcon = state.data.meta && state.data.meta.shardIcon;
+
+      // Compact in-game HUD skill-bar strip at the top for instant overview & jump-to-card
+      if (abilities.length) {
+        const nav = document.createElement('nav');
+        nav.className = 'skill-bar-nav';
+        nav.setAttribute('aria-label', tr.tabAugments);
+        nav.innerHTML = abilities.map((sk) => {
+          const md = sk.modeDiff || null;
+          const keyLabel = sk.hotkey || (sk.slot === 'innate' ? tr.skillSlot.innate : '');
+          const keyCls = sk.hotkey ? 'is-key' : 'is-innate';
+          const diffDot = md ? `<span class="skill-bar-dot mode-${esc(md.kind)}" aria-hidden="true"></span>` : '';
+          return `<button type="button" class="skill-bar-btn${md ? ` has-diff mode-${esc(md.kind)}` : ''}" data-jump-skill="${esc(sk.id)}" title="${esc(primaryName(sk))}">
+            <span class="skill-bar-ico"><img src="${esc(sk.icon)}" alt="" decoding="async">${diffDot}</span>
+            <span class="skill-bar-meta">
+              ${keyLabel ? `<span class="skill-bar-key ${keyCls}">${esc(keyLabel)}</span>` : ''}
+              <span class="skill-bar-name">${esc(primaryName(sk))}</span>
+            </span>
+          </button>`;
+        }).join('');
+        root.appendChild(nav);
+      }
 
       const removedList = (state.data.removedAbilities && state.data.removedAbilities[hero.id]) || [];
       if (removedList.length) {
@@ -982,21 +1021,18 @@
         root.appendChild(notice);
       }
 
-      const augSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
-      const augBySkillId = new Map(augSkills.map((sk) => [sk.id, sk.augments || []]));
-      const abilities = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || augSkills;
-      const scepterIcon = state.data.meta && state.data.meta.scepterIcon;
-      const shardIcon = state.data.meta && state.data.meta.shardIcon;
-
       abilities.forEach((sk) => {
         const augments = augBySkillId.get(sk.id) || sk.augments || [];
+        const hasAugs = augments.length > 0;
         const md = sk.modeDiff || null;
         const card = document.createElement('article');
         const diffCls = md ? (md.kind === 'reworked' ? ' has-mode-diff is-reworked' : ' has-mode-diff') : '';
-        card.className = `skill-card${diffCls}`;
+        card.className = `skill-card${diffCls}${hasAugs ? '' : ' no-augments'}`;
+        card.id = `skill-${sk.id}`;
         card.dataset.filterKey = 'all';
 
-        // Header tags (slot + Dark Carnival mode diff badge)
+        // Header tags (hotkey keycap + slot + Dark Carnival mode diff badge)
+        const keycapHtml = sk.hotkey ? `<span class="skill-keycap">${esc(sk.hotkey)}</span>` : '';
         const tags = [];
         if (sk.slot && sk.slot !== 'basic' && tr.skillSlot[sk.slot]) {
           tags.push(`<span class="skill-tag slot-${esc(sk.slot)}">${esc(tr.skillSlot[sk.slot])}</span>`);
@@ -1086,7 +1122,7 @@
         };
         const upgradesHtml = renderUpgrade(sk.scepter, 'scepter', scepterIcon) + renderUpgrade(sk.shard, 'shard', shardIcon);
 
-        // Skill augments section (attached right below each skill's description)
+        // Skill augments section
         const augRowsHtml = augments
           .map((aug) => {
             const statRows = aug.stats
@@ -1106,33 +1142,53 @@
           })
           .join('');
 
-        const augSectionHtml = augRowsHtml
-          ? `<div class="skill-aug-section">
-              <div class="skill-aug-head">${UI_SVGS.sparkle}<span>${esc(tr.skillAugSection)}</span></div>
-              <div class="aug-list">${augRowsHtml}</div>
-            </div>`
-          : '';
-
-        card.innerHTML = `
+        const headHtml = `
           <div class="skill-head">
             <div class="skill-icon"><img src="${esc(sk.icon)}" alt="${esc(primaryName(sk))}" decoding="async"></div>
             <div class="skill-head-text">
-              <div class="item-title">${esc(primaryName(sk))}</div>
+              <div class="skill-title-row">${keycapHtml}<div class="item-title">${esc(primaryName(sk))}</div></div>
               ${tagsHtml}
             </div>
-            <span class="skill-count-pill card-corner${augments.length ? '' : ' is-zero'}">${esc(tr.augCountFmt(augments.length))}</span>
-          </div>
-          ${diffBannerHtml}
-          ${descHtml}
-          ${infoBoxHtml}
-          ${upgradesHtml}
-          ${augSectionHtml}`;
+          </div>`;
+
+        if (hasAugs) {
+          card.innerHTML = `
+            <div class="skill-main">
+              ${headHtml}
+              ${diffBannerHtml}
+              ${descHtml}
+              ${infoBoxHtml}
+              ${upgradesHtml}
+            </div>
+            <div class="skill-side">
+              <div class="skill-aug-section">
+                <div class="skill-aug-head">
+                  <span class="skill-aug-title">${UI_SVGS.sparkle}<span>${esc(tr.skillAugSection)}</span></span>
+                  <span class="skill-count-pill">${esc(tr.augCountFmt(augments.length))}</span>
+                </div>
+                <div class="aug-list">${augRowsHtml}</div>
+              </div>
+            </div>`;
+        } else {
+          // For 0-augment skills (e.g. Invoke, Crystal Clone, Minefield Sign), balance description on left and stats/upgrades on right.
+          card.innerHTML = `
+            <div class="skill-main">
+              ${headHtml}
+              ${diffBannerHtml}
+              ${descHtml}
+              ${upgradesHtml}
+            </div>
+            <div class="skill-side">
+              ${infoBoxHtml}
+            </div>`;
+        }
+
         cards.push(card);
-        gridEl.appendChild(card);
+        listEl.appendChild(card);
       });
-      gridEl.appendChild(emptyEl);
-      root.appendChild(gridEl);
-      const entry = { root, grid: gridEl, cards, emptyEl, subtab, layoutWidth: 0, layoutCols: 0 };
+      listEl.appendChild(emptyEl);
+      root.appendChild(listEl);
+      const entry = { root, cards, emptyEl, subtab };
       dom.panelCache.set(key, entry);
       return entry;
     } else {
@@ -1190,61 +1246,9 @@
       root.appendChild(emptyEl);
     }
 
-    const entry = { root, cards, emptyEl, subtab, layoutWidth: 0, layoutCols: 0 };
+    const entry = { root, cards, emptyEl, subtab };
     dom.panelCache.set(key, entry);
     return entry;
-  }
-
-  const AUG_MIN_COL = 430;
-  const AUG_GAP = 14;
-
-  // Pack skill cards into the shortest flex column at the active viewport width
-  // to eliminate vertical gaps left under shorter cards without stretching them.
-  function layoutAugments(entry) {
-    if (!entry || entry.subtab !== 'augments') return;
-    const grid = entry.grid || entry.root;
-    const { cards, emptyEl } = entry;
-    const width = Math.round(grid.clientWidth);
-    if (!width) return;
-
-    const cols = cards.length > 1
-      ? Math.max(1, Math.floor((width + AUG_GAP) / (AUG_MIN_COL + AUG_GAP)))
-      : 1;
-
-    if (entry.layoutWidth === width && entry.layoutCols === cols) return;
-    entry.layoutWidth = width;
-    entry.layoutCols = cols;
-
-    if (cols <= 1 || !cards.length) {
-      grid.classList.remove('is-masonry');
-      grid.replaceChildren(...cards, emptyEl);
-      return;
-    }
-
-    grid.classList.add('is-masonry');
-    const colEls = Array.from({ length: cols }, () => {
-      const col = document.createElement('div');
-      col.className = 'aug-col';
-      return col;
-    });
-
-    // Measure natural card heights at the exact column width in one layout pass.
-    colEls[0].replaceChildren(...cards);
-    grid.replaceChildren(...colEls, emptyEl);
-    const heights = cards.map((card) => card.offsetHeight);
-
-    const colHeights = new Array(cols).fill(0);
-    const buckets = Array.from({ length: cols }, () => []);
-    cards.forEach((card, i) => {
-      let target = 0;
-      for (let c = 1; c < cols; c += 1) {
-        if (colHeights[c] < colHeights[target]) target = c;
-      }
-      buckets[target].push(card);
-      colHeights[target] += (colHeights[target] > 0 ? AUG_GAP : 0) + heights[i];
-    });
-
-    colEls.forEach((col, c) => col.replaceChildren(...buckets[c]));
   }
 
   function applyPanelFilter(entry) {
@@ -1341,9 +1345,6 @@
     if (host.firstElementChild !== entry.root) {
       host.replaceChildren(entry.root);
     }
-    if (state.subtab === 'augments') {
-      layoutAugments(entry);
-    }
   }
 
   function readHash() {
@@ -1371,6 +1372,11 @@
       const jump = ev.target.closest('[data-jump-antique]');
       if (jump) {
         jumpToAntique(jump.dataset.jumpAntique);
+        return;
+      }
+      const jumpSk = ev.target.closest('[data-jump-skill]');
+      if (jumpSk) {
+        jumpToSkill(jumpSk.dataset.jumpSkill);
         return;
       }
       const langBtn = ev.target.closest('[data-lang]');
@@ -1454,28 +1460,10 @@
       requestAnimationFrame(update);
     };
     measureStickyTopbar();
-    const relayoutAugments = () => {
-      if (state.subtab !== 'augments' || !state.data) return;
-      const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId) || state.data.heroes[0];
-      if (!hero) return;
-      const entry = dom.panelCache.get(`${state.lang}:${hero.id}:augments`);
-      if (entry) layoutAugments(entry);
-    };
-    const stageHost = el('stage-content');
-    let lastStageWidth = stageHost ? Math.round(stageHost.clientWidth) : 0;
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => { measureStickyTopbar(); schedule(); }).observe(topbar);
-      if (stageHost) {
-        new ResizeObserver(() => {
-          const w = Math.round(stageHost.clientWidth);
-          if (w && w !== lastStageWidth) {
-            lastStageWidth = w;
-            relayoutAugments();
-          }
-        }).observe(stageHost);
-      }
     } else {
-      window.addEventListener('resize', () => { measureStickyTopbar(); schedule(); relayoutAugments(); });
+      window.addEventListener('resize', () => { measureStickyTopbar(); schedule(); });
     }
     window.addEventListener('scroll', schedule, { passive: true });
     update();
