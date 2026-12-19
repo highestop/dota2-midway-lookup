@@ -2,11 +2,15 @@
   'use strict';
 
   const STORAGE_KEY = 'midway_ach_v1';
-  const POSTER_URL = './assets/ach-poster-68947373.webp';
+  const POSTER_URL = './assets/ach-poster-52c25154.webp';
+  const EMBLEM_URLS = {
+    zh: './assets/ach-emblem-zh-cf4b7e61.webp',
+    en: './assets/ach-emblem-en-dbece618.webp',
+  };
 
   const I18N = {
     zh: {
-      eyebrowMode: '迷乱奇境 · 暗月奇境模式',
+      eyebrowMode: 'DOTA 2 · 暗黑狂欢 · 迷乱奇境',
       posterTitle: '迷乱奇境 · 成就墙',
       posterSub: '点击任意圆形图标点亮或熄灭收藏，进度自动保存在当前浏览器',
       totalLabel: '总收集进度',
@@ -104,7 +108,16 @@
     linkBadges: { heroes: null, souvenirs: null, antiques: null },
     activeSourceEl: null,
     activeLinkedEls: [],
+    activeSecFocus: new Set(),
+    hoverEnterTimer: 0,
+    hoverLeaveTimer: 0,
+    pendingHoverBadge: null,
+    rafId: 0,
+    rafAction: null,
   };
+
+  const HOVER_ENTER_MS = 140;
+  const HOVER_LEAVE_MS = 100;
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -255,6 +268,7 @@
     const c = getCounts();
     const meta = d.meta || {};
     const datePill = meta.buildDate ? `<span class="ach-meta-pill">${esc(meta.buildDate)}</span>` : '';
+    const emblemUrl = EMBLEM_URLS[state.lang] || EMBLEM_URLS.zh;
 
     state.host.innerHTML = `
       <div class="ach-wall">
@@ -293,13 +307,16 @@
                 </div>
               </div>
             </div>
-            <div class="ach-poster-actions">
-              <button type="button" class="ach-share-btn" data-ach-share>
-                ${SVGS.camera}<span>${esc(t.shareBtn)}</span>
-              </button>
-              <button type="button" class="ach-reset-btn" data-ach-reset ${c.lit === 0 ? 'disabled' : ''}>
-                ${SVGS.reset}<span data-ach-reset-label>${esc(t.resetBtn)}</span>
-              </button>
+            <div class="ach-poster-right">
+              <img class="ach-poster-emblem" src="${emblemUrl}" alt="${esc(t.eyebrowMode)}" decoding="async">
+              <div class="ach-poster-actions">
+                <button type="button" class="ach-share-btn" data-ach-share>
+                  ${SVGS.camera}<span>${esc(t.shareBtn)}</span>
+                </button>
+                <button type="button" class="ach-reset-btn" data-ach-reset ${c.lit === 0 ? 'disabled' : ''}>
+                  ${SVGS.reset}<span data-ach-reset-label>${esc(t.resetBtn)}</span>
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -372,7 +389,31 @@
     });
   }
 
+  function cancelHoverTimers() {
+    if (state.hoverEnterTimer) {
+      clearTimeout(state.hoverEnterTimer);
+      state.hoverEnterTimer = 0;
+    }
+    if (state.hoverLeaveTimer) {
+      clearTimeout(state.hoverLeaveTimer);
+      state.hoverLeaveTimer = 0;
+    }
+    state.pendingHoverBadge = null;
+  }
+
+  function runInRaf(fn) {
+    state.rafAction = fn;
+    if (state.rafId) return;
+    state.rafId = requestAnimationFrame(() => {
+      state.rafId = 0;
+      const act = state.rafAction;
+      state.rafAction = null;
+      if (act) act();
+    });
+  }
+
   function clearCrossHighlight() {
+    cancelHoverTimers();
     if (state.activeSourceEl) {
       state.activeSourceEl.classList.remove('is-hover-source');
       state.activeSourceEl = null;
@@ -383,58 +424,149 @@
       }
       state.activeLinkedEls.length = 0;
     }
-    ['heroes', 'souvenirs', 'antiques'].forEach((cat) => {
-      const sec = state.secEls[cat];
-      if (sec) sec.classList.remove('has-link-focus');
-      const pill = state.linkBadges[cat];
-      if (pill) {
-        pill.hidden = true;
-        pill.textContent = '';
-      }
-    });
+    if (state.activeSecFocus.size) {
+      state.activeSecFocus.forEach((cat) => {
+        const sec = state.secEls[cat];
+        if (sec) sec.classList.remove('has-link-focus');
+        const pill = state.linkBadges[cat];
+        if (pill) {
+          pill.hidden = true;
+          pill.textContent = '';
+        }
+      });
+      state.activeSecFocus.clear();
+    }
   }
 
-  function applyCrossHighlight(badge) {
+  function applyCrossHighlightNow(badge) {
     if (!badge || !state.relations) return;
     if (state.activeSourceEl === badge) return;
-    clearCrossHighlight();
 
     const cat = badge.dataset.achCat;
     const id = badge.dataset.achId;
     if (!cat || !id) return;
 
-    badge.classList.add('is-hover-source');
-    state.activeSourceEl = badge;
     const t = tr();
+    const nextTargets = [];
+    const nextFocusCats = new Set();
 
-    const markTargets = (targetCat, ids, labelText) => {
-      const sec = state.secEls[targetCat];
-      if (sec) sec.classList.add('has-link-focus');
+    if (cat === 'heroes') {
+      nextFocusCats.add('souvenirs');
+      nextFocusCats.add('antiques');
+      nextTargets.push(['souvenirs', state.relations.heroToSouvenirs.get(id) || [], t.linkCountItem]);
+      nextTargets.push(['antiques', state.relations.heroToAntiques.get(id) || [], t.linkCountItem]);
+    } else if (cat === 'souvenirs') {
+      nextFocusCats.add('heroes');
+      nextTargets.push(['heroes', state.relations.souvenirToHeroes.get(id) || [], t.linkCountHero]);
+    } else if (cat === 'antiques') {
+      nextFocusCats.add('heroes');
+      nextTargets.push(['heroes', state.relations.antiqueToHeroes.get(id) || [], t.linkCountHero]);
+    }
+
+    // Build next linked element set and diff against previous set to minimize DOM/style churn.
+    const nextLinkedSet = new Set();
+    const pillUpdates = [];
+    for (let i = 0; i < nextTargets.length; i += 1) {
+      const [targetCat, ids, labelFn] = nextTargets[i];
       const map = state.badgeEls[targetCat];
       let count = 0;
-      for (let i = 0; i < ids.length; i += 1) {
-        const el = map.get(ids[i]);
+      for (let j = 0; j < ids.length; j += 1) {
+        const el = map.get(ids[j]);
         if (el) {
-          el.classList.add('is-linked');
-          state.activeLinkedEls.push(el);
+          nextLinkedSet.add(el);
           count += 1;
         }
       }
-      const pill = state.linkBadges[targetCat];
-      if (pill && count > 0) {
-        pill.textContent = labelText(count);
-        pill.hidden = false;
-      }
-    };
-
-    if (cat === 'heroes') {
-      markTargets('souvenirs', state.relations.heroToSouvenirs.get(id) || [], t.linkCountItem);
-      markTargets('antiques', state.relations.heroToAntiques.get(id) || [], t.linkCountItem);
-    } else if (cat === 'souvenirs') {
-      markTargets('heroes', state.relations.souvenirToHeroes.get(id) || [], t.linkCountHero);
-    } else if (cat === 'antiques') {
-      markTargets('heroes', state.relations.antiqueToHeroes.get(id) || [], t.linkCountHero);
+      pillUpdates.push([targetCat, count > 0 ? labelFn(count) : '']);
     }
+
+    if (state.activeSourceEl) {
+      state.activeSourceEl.classList.remove('is-hover-source');
+    }
+    badge.classList.add('is-hover-source');
+    state.activeSourceEl = badge;
+
+    // Remove .is-linked only from elements no longer linked.
+    const prevLinkedSet = new Set(state.activeLinkedEls);
+    for (let i = 0; i < state.activeLinkedEls.length; i += 1) {
+      const el = state.activeLinkedEls[i];
+      if (!nextLinkedSet.has(el)) el.classList.remove('is-linked');
+    }
+    // Add .is-linked only to newly linked elements.
+    const nextArr = [];
+    nextLinkedSet.forEach((el) => {
+      if (!prevLinkedSet.has(el)) el.classList.add('is-linked');
+      nextArr.push(el);
+    });
+    state.activeLinkedEls = nextArr;
+
+    // Sync section focus classes & header count pills.
+    state.activeSecFocus.forEach((oldCat) => {
+      if (!nextFocusCats.has(oldCat)) {
+        const sec = state.secEls[oldCat];
+        if (sec) sec.classList.remove('has-link-focus');
+        const pill = state.linkBadges[oldCat];
+        if (pill) {
+          pill.hidden = true;
+          pill.textContent = '';
+        }
+      }
+    });
+    nextFocusCats.forEach((newCat) => {
+      if (!state.activeSecFocus.has(newCat)) {
+        const sec = state.secEls[newCat];
+        if (sec) sec.classList.add('has-link-focus');
+      }
+    });
+    state.activeSecFocus = nextFocusCats;
+
+    for (let i = 0; i < pillUpdates.length; i += 1) {
+      const [targetCat, text] = pillUpdates[i];
+      const pill = state.linkBadges[targetCat];
+      if (pill) {
+        pill.textContent = text;
+        pill.hidden = !text;
+      }
+    }
+  }
+
+  function scheduleHoverEnter(badge) {
+    if (!badge) return;
+    if (state.hoverLeaveTimer) {
+      clearTimeout(state.hoverLeaveTimer);
+      state.hoverLeaveTimer = 0;
+    }
+    if (state.activeSourceEl === badge) {
+      if (state.hoverEnterTimer) {
+        clearTimeout(state.hoverEnterTimer);
+        state.hoverEnterTimer = 0;
+      }
+      state.pendingHoverBadge = null;
+      return;
+    }
+    if (state.pendingHoverBadge === badge && state.hoverEnterTimer) return;
+    if (state.hoverEnterTimer) clearTimeout(state.hoverEnterTimer);
+    state.pendingHoverBadge = badge;
+    state.hoverEnterTimer = setTimeout(() => {
+      state.hoverEnterTimer = 0;
+      const target = state.pendingHoverBadge;
+      state.pendingHoverBadge = null;
+      if (target) runInRaf(() => applyCrossHighlightNow(target));
+    }, HOVER_ENTER_MS);
+  }
+
+  function scheduleHoverClear() {
+    if (state.hoverEnterTimer) {
+      clearTimeout(state.hoverEnterTimer);
+      state.hoverEnterTimer = 0;
+    }
+    state.pendingHoverBadge = null;
+    if (!state.activeSourceEl && !state.activeLinkedEls.length) return;
+    if (state.hoverLeaveTimer) return;
+    state.hoverLeaveTimer = setTimeout(() => {
+      state.hoverLeaveTimer = 0;
+      runInRaf(() => clearCrossHighlight());
+    }, HOVER_LEAVE_MS);
   }
 
   function disarmReset() {
@@ -520,29 +652,38 @@
       }
     });
 
-    // Cross-highlight compatible souvenirs/antiques on hero hover and eligible heroes on item hover.
+    // Debounced hover-intent cross-highlighting (avoids DOM/style churn during fast cursor sweeps).
     host.addEventListener('pointerover', (ev) => {
+      if (ev.pointerType === 'touch') return;
       const badge = ev.target.closest('.ach-badge');
-      if (badge) applyCrossHighlight(badge);
+      if (badge) scheduleHoverEnter(badge);
     });
     host.addEventListener('pointerout', (ev) => {
+      if (ev.pointerType === 'touch') return;
       const badge = ev.target.closest('.ach-badge');
       if (!badge) return;
       const next = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('.ach-badge') : null;
       if (next !== badge) {
-        if (next && host.contains(next)) applyCrossHighlight(next);
-        else clearCrossHighlight();
+        if (next && host.contains(next)) scheduleHoverEnter(next);
+        else scheduleHoverClear();
       }
     });
-    host.addEventListener('pointerleave', () => clearCrossHighlight());
+    host.addEventListener('pointerleave', () => scheduleHoverClear());
     host.addEventListener('focusin', (ev) => {
       const badge = ev.target.closest('.ach-badge');
-      if (badge) applyCrossHighlight(badge);
+      if (badge) scheduleHoverEnter(badge);
     });
     host.addEventListener('focusout', (ev) => {
       const next = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('.ach-badge') : null;
-      if (!next || !host.contains(next)) clearCrossHighlight();
+      if (!next || !host.contains(next)) scheduleHoverClear();
     });
+    window.addEventListener('scroll', () => {
+      if (state.hoverEnterTimer) {
+        clearTimeout(state.hoverEnterTimer);
+        state.hoverEnterTimer = 0;
+        state.pendingHoverBadge = null;
+      }
+    }, { passive: true });
   }
 
   /* ==========================================================================
@@ -664,8 +805,9 @@
     const meta = d.meta || {};
     const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif';
 
-    // Preload poster + all 246 icons concurrently
-    const urls = new Set([POSTER_URL]);
+    // Preload poster + official emblem + all 246 icons concurrently
+    const emblemUrl = EMBLEM_URLS[state.lang] || EMBLEM_URLS.zh;
+    const urls = new Set([POSTER_URL, emblemUrl]);
     d.heroes.forEach((x) => urls.add(x.portrait));
     d.souvenirs.forEach((x) => urls.add(x.icon));
     d.antiques.forEach((x) => urls.add(x.icon));
@@ -770,21 +912,36 @@
     ctx.fillRect(PAD, y, CARD_W, POSTER_H);
     const posterImg = imgMap.get(POSTER_URL);
     if (posterImg) {
-      drawCoverImage(ctx, posterImg, PAD, y, CARD_W, POSTER_H, 0.45);
+      drawCoverImage(ctx, posterImg, PAD, y, CARD_W, POSTER_H, 0.24);
     }
     const scrim = ctx.createLinearGradient(PAD, y, PAD + CARD_W, y);
-    scrim.addColorStop(0, 'rgba(9, 8, 14, 0.94)');
-    scrim.addColorStop(0.48, 'rgba(12, 10, 19, 0.8)');
-    scrim.addColorStop(0.82, 'rgba(12, 10, 19, 0.35)');
-    scrim.addColorStop(1, 'rgba(9, 8, 14, 0.28)');
+    scrim.addColorStop(0, 'rgba(9, 8, 14, 0.92)');
+    scrim.addColorStop(0.46, 'rgba(11, 10, 18, 0.78)');
+    scrim.addColorStop(0.76, 'rgba(11, 10, 18, 0.34)');
+    scrim.addColorStop(1, 'rgba(9, 8, 14, 0.24)');
     ctx.fillStyle = scrim;
     ctx.fillRect(PAD, y, CARD_W, POSTER_H);
     const bottomScrim = ctx.createLinearGradient(0, y + POSTER_H * 0.55, 0, y + POSTER_H);
     bottomScrim.addColorStop(0, 'rgba(9, 8, 14, 0)');
-    bottomScrim.addColorStop(1, 'rgba(9, 8, 14, 0.72)');
+    bottomScrim.addColorStop(1, 'rgba(9, 8, 14, 0.76)');
     ctx.fillStyle = bottomScrim;
     ctx.fillRect(PAD, y, CARD_W, POSTER_H);
     ctx.restore();
+
+    // Official Dark Carnival emblem on right side of poster
+    const emblemImg = imgMap.get(emblemUrl);
+    if (emblemImg && emblemImg.naturalWidth && emblemImg.naturalHeight) {
+      const ew = 310;
+      const eh = ew * (emblemImg.naturalHeight / emblemImg.naturalWidth);
+      const ex = PAD + CARD_W - ew - 34;
+      const ey = y + (POSTER_H - eh) / 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      ctx.drawImage(emblemImg, ex, ey, ew, eh);
+      ctx.restore();
+    }
 
     // Poster gold border + top sheen
     ctx.save();
