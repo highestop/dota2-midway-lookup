@@ -18,6 +18,7 @@
       tabSouvenirs: '纪念品',
       tabAugments: '技能强化',
       tabSimulator: '构筑模拟',
+      tabAchievements: '成就墙',
       rarities: ['普通', '罕见', '稀有', '传说'],
       augCountFmt: (n) => (n ? `${n} 条` : '无词条'),
       emptyAugments: '暂无技能强化词条',
@@ -84,6 +85,7 @@
       tabSouvenirs: 'Souvenirs',
       tabAugments: 'Augments',
       tabSimulator: 'Build Sim',
+      tabAchievements: 'Trophies',
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
       augCountFmt: (n) => (n ? `${n}` : '0'),
       emptyAugments: 'No skill augments found',
@@ -422,6 +424,8 @@
     dom.tabAugCount = el('tab-aug-count');
     dom.tabSimBtn = el('tab-sim-btn');
     dom.tabSimLabel = el('tab-sim-label');
+    dom.tabAchBtn = el('tab-ach-btn');
+    dom.tabAchLabel = el('tab-ach-label');
     dom.tabsBound = true;
   }
 
@@ -1204,6 +1208,7 @@
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
     dom.tabAugLabel.textContent = tr.tabAugments;
     dom.tabSimLabel.textContent = tr.tabSimulator;
+    if (dom.tabAchLabel) dom.tabAchLabel.textContent = tr.tabAchievements;
 
     const heroAnts = heroAntiques(hero);
     const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
@@ -1217,6 +1222,7 @@
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
     dom.tabAugBtn.classList.toggle('active', state.subtab === 'augments');
     dom.tabSimBtn.classList.toggle('active', state.subtab === 'simulator');
+    if (dom.tabAchBtn) dom.tabAchBtn.classList.toggle('active', state.subtab === 'achievements');
 
     const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
     preloadUrls(heroAbs.map((sk) => sk.icon));
@@ -1229,7 +1235,24 @@
     if (!hero) return;
 
     updateTopTabs(hero);
+    const roster = el('hero-roster');
+    if (roster) roster.hidden = state.subtab === 'achievements';
+    const stageEl = document.querySelector('.hero-stage');
+    if (stageEl) stageEl.classList.toggle('is-achievements', state.subtab === 'achievements');
+
     const host = el('stage-content');
+    if (state.subtab === 'achievements') {
+      if (!dom.achHost) {
+        dom.achHost = document.createElement('div');
+      }
+      if (host.firstElementChild !== dom.achHost) {
+        host.replaceChildren(dom.achHost);
+      }
+      if (window.MidwayAchievements) {
+        window.MidwayAchievements.render(dom.achHost, { data: state.data, lang: state.lang });
+      }
+      return;
+    }
     if (state.subtab === 'simulator') {
       if (!dom.simHost) {
         dom.simHost = document.createElement('div');
@@ -1256,7 +1279,7 @@
     if (m && state.data.heroes.some((x) => x.id === m[1])) {
       state.selectedHeroId = m[1];
     }
-    const tm = /tab=(antiques|souvenirs|augments|simulator)/i.exec(h);
+    const tm = /tab=(antiques|souvenirs|augments|simulator|achievements)/i.exec(h);
     if (tm) state.subtab = tm[1].toLowerCase();
   }
 
@@ -1292,7 +1315,8 @@
         const nextId = hBtn.dataset.heroId;
         if (nextId === state.selectedHeroId) return;
         state.selectedHeroId = nextId;
-        history.replaceState(null, '', `#hero=${state.selectedHeroId}`);
+        const nextHash = state.subtab === 'augments' ? `#hero=${state.selectedHeroId}` : `#hero=${state.selectedHeroId}&tab=${state.subtab}`;
+        history.replaceState(null, '', nextHash);
         updateHeroRosterState();
         revealActiveHero();
         renderStage();
@@ -1303,7 +1327,15 @@
         const nextTab = tabBtn.dataset.subtab;
         if (nextTab === state.subtab) return;
         state.subtab = nextTab;
+        const nextHash = nextTab === 'achievements'
+          ? '#tab=achievements'
+          : (nextTab === 'augments' ? `#hero=${state.selectedHeroId}` : `#hero=${state.selectedHeroId}&tab=${nextTab}`);
+        history.replaceState(null, '', nextHash);
         renderStage();
+        if (nextTab === 'achievements') {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          return;
+        }
         const stage = document.querySelector('.hero-stage');
         if (stage && stage.getBoundingClientRect().top < stickyMetrics.stageTop) {
           window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY - stickyMetrics.stageTop - 8, behavior: 'instant' });
