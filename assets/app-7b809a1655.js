@@ -19,9 +19,30 @@
       tabAugments: '技能强化',
       tabSimulator: '构筑模拟',
       rarities: ['普通', '罕见', '稀有', '传说'],
-      augCountFmt: (n) => `${n} 条`,
+      augCountFmt: (n) => (n ? `${n} 条` : '无词条'),
       emptyAugments: '暂无技能强化词条',
       svAugTitle: '专属强化',
+      skillAugSection: '技能强化词条',
+      skillSlot: { ultimate: '终极', innate: '先天', scepter: 'A 杖新增', shard: '魔晶新增' },
+      modeBadge: { reworked: '奇境重做', changed: '奇境改动', numeric: '数值调整' },
+      modeReplaces: (name) => `奇境改动 · 替换常规技能「${name}」`,
+      modeNotePrefix: '奇境改动 · ',
+      removedSkillsLabel: '奇境模式移除技能：',
+      regPrefix: '常规',
+      newStatTag: '奇境新增',
+      dmgType: { physical: '物理伤害', magical: '魔法伤害', pure: '纯粹伤害' },
+      pierceYes: '无视减益免疫',
+      pierceNo: '不无视免疫',
+      dispel: { yes: '可驱散', strong: '仅强驱散', no: '不可驱散' },
+      vitalCd: '冷却',
+      vitalMana: '魔法',
+      vitalRange: '距离',
+      vitalCharges: '充能',
+      scepterTitle: '阿哈利姆神杖强化',
+      scepterGranted: '阿哈利姆神杖新增技能',
+      shardTitle: '阿哈利姆魔晶强化',
+      shardGranted: '阿哈利姆魔晶新增技能',
+      upgradeChanged: '奇境改动',
       footerSourceTitle: '公开数据来源：',
       footerSrcSteamDb: 'Valve 客户端解包追踪（SteamDB / Patch 7.42a）',
       footerSrcDotaApi: 'Dota 2 官网公开接口',
@@ -64,9 +85,30 @@
       tabAugments: 'Augments',
       tabSimulator: 'Build Sim',
       rarities: ['Common', 'Uncommon', 'Rare', 'Legendary'],
-      augCountFmt: (n) => `${n}`,
+      augCountFmt: (n) => (n ? `${n}` : '0'),
       emptyAugments: 'No skill augments found',
       svAugTitle: 'Souvenir Augments',
+      skillAugSection: 'Skill Augments',
+      skillSlot: { ultimate: 'Ultimate', innate: 'Innate', scepter: 'Scepter', shard: 'Shard' },
+      modeBadge: { reworked: 'Mode Rework', changed: 'Mode Changed', numeric: 'Mode Tuned' },
+      modeReplaces: (name) => `Mode Change · Replaces ${name}`,
+      modeNotePrefix: 'Mode Change · ',
+      removedSkillsLabel: 'Removed in Dark Carnival: ',
+      regPrefix: 'Reg',
+      newStatTag: 'New',
+      dmgType: { physical: 'Physical', magical: 'Magical', pure: 'Pure' },
+      pierceYes: 'Pierces Debuff Immunity',
+      pierceNo: 'Blocked by Immunity',
+      dispel: { yes: 'Dispellable', strong: 'Strong Dispel Only', no: 'Undispellable' },
+      vitalCd: 'CD',
+      vitalMana: 'Mana',
+      vitalRange: 'Range',
+      vitalCharges: 'Charges',
+      scepterTitle: "Aghanim's Scepter",
+      scepterGranted: "Granted by Aghanim's Scepter",
+      shardTitle: "Aghanim's Shard",
+      shardGranted: "Granted by Aghanim's Shard",
+      upgradeChanged: 'Mode Changed',
       footerSourceTitle: 'Public Data Sources:',
       footerSrcSteamDb: 'Valve Client Tracking (SteamDB / Patch 7.42a)',
       footerSrcDotaApi: 'Official Dota 2 Datafeed',
@@ -104,7 +146,25 @@
   const UI_SVGS = {
     chevron: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>',
     sparkle: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5l1.5 4 4 1.5-4 1.5L8 12.5l-1.5-4-4-1.5 4-1.5L8 1.5z"/><path d="M13 10.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z" opacity=".7"/></svg>',
+    cd: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.6V8l2.4 1.6"/></svg>',
+    mana: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 2.1C8 2.1 3.6 7 3.6 10a4.4 4.4 0 1 0 8.8 0C12.4 7 8 2.1 8 2.1z"/></svg>',
+    range: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M8 1.6v2.2M8 12.2v2.2M1.6 8h2.2M12.2 8h2.2"/></svg>',
+    charges: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="7.5" height="7.5" rx="1.6"/><path d="M6 4.5V3.4A1.4 1.4 0 0 1 7.4 2h5.2A1.4 1.4 0 0 1 14 3.4v5.2A1.4 1.4 0 0 1 12.6 10H10"/></svg>',
   };
+
+  // Safely render skill descriptions while preserving <mark class="dc-change"> and <strong> tags.
+  function formatSkillRichText(raw) {
+    if (!raw) return '';
+    const safe = esc(raw)
+      .replace(/&lt;mark class=&quot;dc-change&quot;&gt;/g, '<mark class="dc-change">')
+      .replace(/&lt;\/mark&gt;/g, '</mark>')
+      .replace(/&lt;strong&gt;/g, '<strong>')
+      .replace(/&lt;\/strong&gt;/g, '</strong>');
+    return safe
+      .split(/\n{2,}/)
+      .map((para) => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+      .join('');
+  }
 
   function detectInitialLang() {
     try {
@@ -907,16 +967,127 @@
       });
       root.appendChild(emptyEl);
     } else if (subtab === 'augments') {
-      root.className = 'augments-grid';
+      root.className = 'augments-panel';
+      const gridEl = document.createElement('div');
+      gridEl.className = 'augments-grid';
       emptyEl.style.gridColumn = '1 / -1';
       emptyEl.textContent = tr.emptyAugments;
-      const skills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
-      skills.forEach((sk) => {
+
+      const removedList = (state.data.removedAbilities && state.data.removedAbilities[hero.id]) || [];
+      if (removedList.length) {
+        const notice = document.createElement('div');
+        notice.className = 'removed-skills-banner';
+        const names = removedList.map((r) => primaryName(r)).join('、');
+        notice.innerHTML = `<span class="removed-skills-dot" aria-hidden="true"></span><span><strong>${esc(tr.removedSkillsLabel)}</strong>${esc(names)}</span>`;
+        root.appendChild(notice);
+      }
+
+      const augSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
+      const augBySkillId = new Map(augSkills.map((sk) => [sk.id, sk.augments || []]));
+      const abilities = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || augSkills;
+      const scepterIcon = state.data.meta && state.data.meta.scepterIcon;
+      const shardIcon = state.data.meta && state.data.meta.shardIcon;
+
+      abilities.forEach((sk) => {
+        const augments = augBySkillId.get(sk.id) || sk.augments || [];
+        const md = sk.modeDiff || null;
         const card = document.createElement('article');
-        card.className = 'skill-card';
+        const diffCls = md ? (md.kind === 'reworked' ? ' has-mode-diff is-reworked' : ' has-mode-diff') : '';
+        card.className = `skill-card${diffCls}`;
         card.dataset.filterKey = 'all';
 
-        const augRowsHtml = sk.augments
+        // Header tags (slot + Dark Carnival mode diff badge)
+        const tags = [];
+        if (sk.slot && sk.slot !== 'basic' && tr.skillSlot[sk.slot]) {
+          tags.push(`<span class="skill-tag slot-${esc(sk.slot)}">${esc(tr.skillSlot[sk.slot])}</span>`);
+        }
+        if (md && tr.modeBadge[md.kind]) {
+          tags.push(`<span class="skill-tag mode-${esc(md.kind)}">${esc(tr.modeBadge[md.kind])}</span>`);
+        }
+        const tagsHtml = tags.length ? `<div class="skill-tags">${tags.join('')}</div>` : '';
+
+        // Mode diff callout (replaces regular skill / summary note)
+        const diffNotes = [];
+        if (md && md.replaces) {
+          const repName = state.lang === 'en' ? (md.replacesEn || md.replaces) : md.replaces;
+          diffNotes.push(tr.modeReplaces(repName));
+        }
+        if (md && md.note) {
+          const noteText = state.lang === 'en' ? (md.noteEn || md.note) : md.note;
+          diffNotes.push(`${tr.modeNotePrefix}${noteText}`);
+        }
+        const diffBannerHtml = diffNotes.length
+          ? `<div class="skill-diff-banner">${diffNotes.map((n) => `<span>${esc(n)}</span>`).join('')}</div>`
+          : '';
+
+        // Skill description with <mark class="dc-change"> highlights
+        const rawDesc = state.lang === 'en' ? (sk.descEn || sk.desc) : (sk.desc || sk.descEn);
+        const descHtml = rawDesc ? `<div class="skill-desc">${formatSkillRichText(rawDesc)}</div>` : '';
+
+        // Meta & vitals & base stats
+        const m = sk.meta || {};
+        const metaChips = [];
+        const behList = state.lang === 'en' ? (m.behaviorEn || []) : (m.behavior || []);
+        if (behList.length) metaChips.push(`<span class="skill-meta-chip">${esc(behList.join(' · '))}</span>`);
+        if (m.damageType && tr.dmgType[m.damageType]) {
+          metaChips.push(`<span class="skill-meta-chip dmg-${esc(m.damageType)}">${esc(tr.dmgType[m.damageType])}</span>`);
+        }
+        if (m.pierceImmunity !== undefined && m.pierceImmunity !== null) {
+          metaChips.push(`<span class="skill-meta-chip${m.pierceImmunity ? ' is-pierce' : ''}">${esc(m.pierceImmunity ? tr.pierceYes : tr.pierceNo)}</span>`);
+        }
+        if (m.dispellable && tr.dispel[m.dispellable]) {
+          metaChips.push(`<span class="skill-meta-chip">${esc(tr.dispel[m.dispellable])}</span>`);
+        }
+
+        const v = sk.vitals || {};
+        const vitalItems = [];
+        const pushVital = (obj, cls, svg, label) => {
+          if (!obj || !obj.val) return;
+          const regHtml = obj.reg ? `<span class="skill-reg-val">${esc(tr.regPrefix)} ${esc(obj.reg)}</span>` : '';
+          vitalItems.push(`<span class="skill-vital ${cls}${obj.reg ? ' is-diff' : ''}" title="${esc(label)}">${svg}<span class="skill-vital-val">${esc(obj.val)}</span>${regHtml}</span>`);
+        };
+        pushVital(v.cooldown, 'v-cd', UI_SVGS.cd, tr.vitalCd);
+        pushVital(v.mana, 'v-mana', UI_SVGS.mana, tr.vitalMana);
+        pushVital(v.castRange, 'v-range', UI_SVGS.range, tr.vitalRange);
+        pushVital(v.charges, 'v-charges', UI_SVGS.charges, tr.vitalCharges);
+
+        const statList = sk.stats || [];
+        const statsRowsHtml = statList.map((st) => {
+          const k = state.lang === 'en' ? (st.labelEn || st.label) : (st.label || st.labelEn);
+          const diffBadge = st.reg
+            ? `<span class="skill-reg-val">${esc(tr.regPrefix)} ${esc(st.reg)}</span>`
+            : (st.isNew ? `<span class="skill-new-tag">${esc(tr.newStatTag)}</span>` : '');
+          const isDiff = Boolean(st.reg || st.isNew);
+          return `<div class="skill-stat-row${isDiff ? ' is-diff' : ''}"><span class="skill-stat-k">${esc(k)}</span><span class="skill-stat-v"><span class="skill-stat-num">${esc(st.val)}</span>${diffBadge}</span></div>`;
+        }).join('');
+
+        const infoBoxHtml = (metaChips.length || vitalItems.length || statsRowsHtml)
+          ? `<div class="skill-info-box">
+              ${metaChips.length ? `<div class="skill-meta-chips">${metaChips.join('')}</div>` : ''}
+              ${vitalItems.length ? `<div class="skill-vitals">${vitalItems.join('')}</div>` : ''}
+              ${statsRowsHtml ? `<div class="skill-stats-list">${statsRowsHtml}</div>` : ''}
+            </div>`
+          : '';
+
+        // Aghanim's Scepter & Aghanim's Shard upgrade blocks
+        const renderUpgrade = (up, kind, iconUrl) => {
+          if (!up) return '';
+          const title = kind === 'scepter'
+            ? (up.granted ? tr.scepterGranted : tr.scepterTitle)
+            : (up.granted ? tr.shardGranted : tr.shardTitle);
+          const upDescRaw = state.lang === 'en' ? (up.descEn || up.desc) : (up.desc || up.descEn);
+          const showBody = Boolean(upDescRaw) && !(up.granted && upDescRaw === rawDesc);
+          const iconHtml = iconUrl ? `<img class="skill-up-icon" src="${esc(iconUrl)}" alt="" decoding="async">` : '';
+          const chgBadge = up.changed ? `<span class="skill-up-chg">${esc(tr.upgradeChanged)}</span>` : '';
+          return `<div class="skill-upgrade is-${kind}${up.changed ? ' is-changed' : ''}">
+            <div class="skill-up-head">${iconHtml}<span class="skill-up-title">${esc(title)}</span>${chgBadge}</div>
+            ${showBody ? `<div class="skill-up-desc">${formatSkillRichText(upDescRaw)}</div>` : ''}
+          </div>`;
+        };
+        const upgradesHtml = renderUpgrade(sk.scepter, 'scepter', scepterIcon) + renderUpgrade(sk.shard, 'shard', shardIcon);
+
+        // Skill augments section (attached right below each skill's description)
+        const augRowsHtml = augments
           .map((aug) => {
             const statRows = aug.stats
               .map((st) => {
@@ -935,19 +1106,35 @@
           })
           .join('');
 
+        const augSectionHtml = augRowsHtml
+          ? `<div class="skill-aug-section">
+              <div class="skill-aug-head">${UI_SVGS.sparkle}<span>${esc(tr.skillAugSection)}</span></div>
+              <div class="aug-list">${augRowsHtml}</div>
+            </div>`
+          : '';
+
         card.innerHTML = `
           <div class="skill-head">
             <div class="skill-icon"><img src="${esc(sk.icon)}" alt="${esc(primaryName(sk))}" decoding="async"></div>
             <div class="skill-head-text">
               <div class="item-title">${esc(primaryName(sk))}</div>
+              ${tagsHtml}
             </div>
-            <span class="skill-count-pill card-corner">${esc(tr.augCountFmt(sk.augments.length))}</span>
+            <span class="skill-count-pill card-corner${augments.length ? '' : ' is-zero'}">${esc(tr.augCountFmt(augments.length))}</span>
           </div>
-          <div class="aug-list">${augRowsHtml}</div>`;
+          ${diffBannerHtml}
+          ${descHtml}
+          ${infoBoxHtml}
+          ${upgradesHtml}
+          ${augSectionHtml}`;
         cards.push(card);
-        root.appendChild(card);
+        gridEl.appendChild(card);
       });
-      root.appendChild(emptyEl);
+      gridEl.appendChild(emptyEl);
+      root.appendChild(gridEl);
+      const entry = { root, grid: gridEl, cards, emptyEl, subtab, layoutWidth: 0, layoutCols: 0 };
+      dom.panelCache.set(key, entry);
+      return entry;
     } else {
       root.className = 'souvenirs-grid';
       emptyEl.style.gridColumn = '1 / -1';
@@ -1015,8 +1202,9 @@
   // to eliminate vertical gaps left under shorter cards without stretching them.
   function layoutAugments(entry) {
     if (!entry || entry.subtab !== 'augments') return;
-    const { root, cards, emptyEl } = entry;
-    const width = Math.round(root.clientWidth);
+    const grid = entry.grid || entry.root;
+    const { cards, emptyEl } = entry;
+    const width = Math.round(grid.clientWidth);
     if (!width) return;
 
     const cols = cards.length > 1
@@ -1028,12 +1216,12 @@
     entry.layoutCols = cols;
 
     if (cols <= 1 || !cards.length) {
-      root.classList.remove('is-masonry');
-      root.replaceChildren(...cards, emptyEl);
+      grid.classList.remove('is-masonry');
+      grid.replaceChildren(...cards, emptyEl);
       return;
     }
 
-    root.classList.add('is-masonry');
+    grid.classList.add('is-masonry');
     const colEls = Array.from({ length: cols }, () => {
       const col = document.createElement('div');
       col.className = 'aug-col';
@@ -1042,7 +1230,7 @@
 
     // Measure natural card heights at the exact column width in one layout pass.
     colEls[0].replaceChildren(...cards);
-    root.replaceChildren(...colEls, emptyEl);
+    grid.replaceChildren(...colEls, emptyEl);
     const heights = cards.map((card) => card.offsetHeight);
 
     const colHeights = new Array(cols).fill(0);
@@ -1114,7 +1302,8 @@
       const idx = Number(pill.dataset.rIdx);
       pill.textContent = tr.rarities[idx] || '';
     });
-    preloadUrls(heroSkills.map((sk) => sk.icon));
+    const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
+    preloadUrls(heroAbs.map((sk) => sk.icon));
 
     const svLabels = { all: tr.all, specific: tr.svSpecific, hybrid: tr.svHybrid, flex: tr.svFlex };
     const svCounts = { all: heroSvs.length, specific: svSpec, hybrid: svHyb, flex: svFlex };
