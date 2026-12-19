@@ -46,8 +46,8 @@ Each color family carries a fixed meaning across tabs — do not swap or dilute 
 
 ## Layout & Interaction Guidelines
 
-- **Hero-first architecture**: Keep the compact `31`-hero portrait roster directly below the sticky top navigation bar (`#main-tabs`), without an extra hero stage banner row so maximum vertical space stays focused on cards.
-- **Top navigation order & default**: Keep the `4` tabs ordered as `Augments (default) → Souvenirs → Antiques → Build Sim`.
+- **Hero-first architecture**: Keep the compact `31`-hero portrait roster directly below the sticky top navigation bar (`#main-tabs`) on hero-scoped tabs (`Augments`, `Souvenirs`, `Antiques`, `Build Sim`), and hide it on the mode-wide `Trophies` (`成就墙`) showcase tab so the Dark Carnival mode poster leads the page.
+- **Top navigation order & default**: Keep the `5` tabs ordered as `Augments (default) → Souvenirs → Antiques → Build Sim → Trophies (成就墙)`.
 - **In-game Dota 2 HUD fidelity**:
     - Both **Skills & Augments** and **Build Simulator** must order each hero's abilities strictly by the in-game Dota 2 HUD skill bar (`[Innate] → Q → W → E → [D / F] → R → extra stance/invoked/song skills`) with authentic hotkey badges.
     - Visually distinguish skill origins across both the top skill quick-jump bar and skill cards: **Innate** (emerald), **Basic** (neutral obsidian), **Ultimate** (warm gold), **Shard-granted** (purple), and **Scepter-granted** (sky blue).
@@ -55,6 +55,7 @@ Each color family carries a fixed meaning across tabs — do not swap or dilute 
 - **Deterministic ordered cards**:
     - Lay out **Skills & Augments** horizontally left-to-right in exact HUD order (`3` columns on desktop, `2` on tablet, `1` on mobile), with vertical stacking inside each card (skill header → mode-diff callout → description → base stats/vitals → Scepter/Shard upgrades → Skill Augments).
     - Keep **Antiques** in full-width two-column cards (header + recipe flow on the left; effects on the right) and **Souvenirs** in a uniform responsive card grid with each pool type indicated by its top-right corner icon and Souvenir Augments anchored at the bottom.
+    - Keep **Achievement Wall** (`成就墙`) circular badges in fixed deterministic order (never re-sort on toggle): **collected/lit** state uses vivid color + semantic inner ring & soft aura vs dimmed grayscale, while **hover cross-linking** (hero ↔ usable souvenirs/antiques) uses a distinct electric sky-cyan outer double-ring, corner dot, and non-matching dimming so the two states never collide visually.
 - **Subtle, cursor-free interactivity**:
     - Keep `cursor: default` across interactive controls; signal affordance through subtle elevation (`translateY(-1px/-2px)`), brightness/saturation lift, and border/text glow (`--ease`).
     - Every rarity tier pill (`.tier-pill`) reveals its tier label (`Common / Uncommon / Rare / Legendary` or `普通 / 罕见 / 稀有 / 传说`) via an inline hover/focus tooltip (`.tier-tip`), eliminating separate rarity legend rows.
