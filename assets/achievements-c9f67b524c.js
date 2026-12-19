@@ -62,14 +62,14 @@
       label: '强化',
       labelEn: 'Power',
       nodes: [
-        { cost: 1, icon: 'attr', zh: '主属性 +3', en: 'Primary Attribute +3' },
-        { cost: 1, icon: 'attr', zh: '主属性 +3', en: 'Primary Attribute +3' },
-        { cost: 1, icon: 'allstat', zh: '全属性 +2', en: 'All Attributes +2' },
-        { cost: 3, icon: 'gear', zh: '起始强化：开局随机获得 1 个常规强化', en: 'Starting Augment: random Common Augment' },
-        { cost: 2, icon: 'attr', zh: '主属性 +3', en: 'Primary Attribute +3' },
-        { cost: 2, icon: 'gearup', zh: '起始强化升级：品质提升 1 阶', en: 'Starting Augment Upgrade (+1 rarity)' },
-        { cost: 2, icon: 'allstat', zh: '全属性 +3', en: 'All Attributes +3' },
-        { cost: 6, icon: 'gearup', zh: '起始强化升级：品质再提升 1 阶', en: 'Starting Augment Upgrade (+1 rarity)' },
+        { cost: 1, icon: 'attr', titleZh: '属性', titleEn: 'Attributes', descZh: '主属性 +3；全才英雄改为全属性各 +1。', descEn: '+3 to your primary attribute, or a third as much to all attributes for Universal heroes.' },
+        { cost: 1, icon: 'attr', titleZh: '属性', titleEn: 'Attributes', descZh: '主属性 +3；全才英雄改为全属性各 +1。', descEn: '+3 to your primary attribute, or a third as much to all attributes for Universal heroes.' },
+        { cost: 1, icon: 'allstat', titleZh: '全属性', titleEn: 'All Attributes', descZh: '全属性 +2。', descEn: '+2 to all attributes.' },
+        { cost: 3, major: true, icon: 'gear', titleZh: '初始强化', titleEn: 'Starting Augment', descZh: '每局游戏开始时随机获得 1 个普通品质的英雄强化。', descEn: 'Start each run with a random common Augment for your hero.' },
+        { cost: 2, icon: 'attr', titleZh: '属性', titleEn: 'Attributes', descZh: '主属性 +3；全才英雄改为全属性各 +1。', descEn: '+3 to your primary attribute, or a third as much to all attributes for Universal heroes.' },
+        { cost: 2, major: true, icon: 'gearup', titleZh: '初始强化升级', titleEn: 'Starting Augment Upgrade', descZh: '随机获得的初始强化品质提升 1 阶。', descEn: 'Your random starting Augment is upgraded one rarity.' },
+        { cost: 2, icon: 'allstat', titleZh: '全属性', titleEn: 'All Attributes', descZh: '全属性 +3。', descEn: '+3 to all attributes.' },
+        { cost: 6, capstone: true, icon: 'gearup', titleZh: '初始强化升级', titleEn: 'Starting Augment Upgrade', descZh: '随机获得的初始强化品质再提升 1 阶。', descEn: 'Your random starting Augment is upgraded one rarity.' },
       ],
     },
     {
@@ -77,14 +77,14 @@
       label: '相关资源',
       labelEn: 'Resources',
       nodes: [
-        { cost: 1, icon: 'hp', zh: '每级最大生命 +3', en: '+3 Max Health per level' },
-        { cost: 1, icon: 'mana', zh: '每级最大魔法 +3', en: '+3 Max Mana per level' },
-        { cost: 1, icon: 'potion', zh: '药水恢复效果 +5%', en: 'Potion Effectiveness +5%' },
-        { cost: 3, icon: 'life', zh: '初始生命 +1', en: 'Extra Starting Life +1' },
-        { cost: 2, icon: 'potion', zh: '药水恢复效果 +10%', en: 'Potion Effectiveness +10%' },
-        { cost: 2, icon: 'mana', zh: '每级最大魔法 +6', en: '+6 Max Mana per level' },
-        { cost: 2, icon: 'hp', zh: '每级最大生命 +6', en: '+6 Max Health per level' },
-        { cost: 6, icon: 'maxlife', zh: '最大生命上限 +1', en: 'Max Lives +1' },
+        { cost: 1, icon: 'hp', titleZh: '生命活力', titleEn: 'Vitality', descZh: '每级最大生命值 +3。', descEn: '+3 max health per level.' },
+        { cost: 1, icon: 'mana', titleZh: '法力充沛', titleEn: 'Energy', descZh: '每级最大魔法值 +3。', descEn: '+3 max mana per level.' },
+        { cost: 1, icon: 'potion', titleZh: '高效药水', titleEn: 'Potent Potions', descZh: '药水效果提升 5%。', descEn: 'Potions are 5% more effective.' },
+        { cost: 3, major: true, icon: 'life', titleZh: '额外生命', titleEn: 'Extra Life', descZh: '每局游戏开始时额外获得 1 条生命。', descEn: 'Start each run with 1 additional life.' },
+        { cost: 2, icon: 'potion', titleZh: '高效药水', titleEn: 'Potent Potions', descZh: '药水效果提升 10%。', descEn: 'Potions are 10% more effective.' },
+        { cost: 2, icon: 'mana', titleZh: '法力充沛', titleEn: 'Energy', descZh: '每级最大魔法值 +6。', descEn: '+6 max mana per level.' },
+        { cost: 2, icon: 'hp', titleZh: '生命活力', titleEn: 'Vitality', descZh: '每级最大生命值 +6。', descEn: '+6 max health per level.' },
+        { cost: 6, capstone: true, icon: 'maxlife', titleZh: '额外最大生命', titleEn: 'Extra Max Life', descZh: '最大生命上限 +1，且每局游戏开始时额外获得 1 条生命。', descEn: '+1 max life, and start each run with 1 additional life.' },
       ],
     },
     {
@@ -92,14 +92,14 @@
       label: '进攻',
       labelEn: 'Attack',
       nodes: [
-        { cost: 1, icon: 'dmg', zh: '攻击力 +4', en: 'Attack Damage +4' },
-        { cost: 1, icon: 'as', zh: '攻击速度 +5', en: 'Attack Speed +5' },
-        { cost: 1, icon: 'dmg', zh: '攻击力 +3', en: 'Attack Damage +3' },
-        { cost: 3, icon: 'range', zh: '攻击距离 +80（近战减半）', en: 'Attack Range +80 (half for melee)' },
-        { cost: 2, icon: 'as', zh: '攻击速度 +10', en: 'Attack Speed +10' },
-        { cost: 2, icon: 'dmg', zh: '攻击力 +8', en: 'Attack Damage +8' },
-        { cost: 2, icon: 'as', zh: '攻击速度 +5%', en: 'Attack Speed +5%' },
-        { cost: 6, icon: 'lifesteal', zh: '攻击吸血 +8%', en: 'Lifesteal +8%' },
+        { cost: 1, icon: 'dmg', titleZh: '攻击力', titleEn: 'Attack Damage', descZh: '攻击力 +4。', descEn: '+4 attack damage.' },
+        { cost: 1, icon: 'as', titleZh: '攻击速度', titleEn: 'Attack Speed', descZh: '攻击速度 +5。', descEn: '+5 attack speed.' },
+        { cost: 1, icon: 'dmg', titleZh: '攻击力', titleEn: 'Attack Damage', descZh: '攻击力 +3。', descEn: '+3 attack damage.' },
+        { cost: 3, major: true, icon: 'range', titleZh: '攻击距离', titleEn: 'Attack Range', descZh: '攻击距离 +80（近战英雄获得一半加成）。', descEn: '+80 attack range. Melee heroes gain half.' },
+        { cost: 2, icon: 'as', titleZh: '攻击速度', titleEn: 'Attack Speed', descZh: '攻击速度 +10。', descEn: '+10 attack speed.' },
+        { cost: 2, icon: 'dmg', titleZh: '攻击力', titleEn: 'Attack Damage', descZh: '攻击力 +8。', descEn: '+8 attack damage.' },
+        { cost: 2, icon: 'as_pct', titleZh: '极速攻击', titleEn: 'Greater Attack Speed', descZh: '攻击速度 +5%。', descEn: '+5% attack speed.' },
+        { cost: 6, capstone: true, icon: 'lifesteal', titleZh: '吸血', titleEn: 'Lifesteal', descZh: '攻击吸血 +8%。', descEn: '+8% lifesteal.' },
       ],
     },
     {
@@ -107,14 +107,14 @@
       label: '技能',
       labelEn: 'Spells',
       nodes: [
-        { cost: 1, icon: 'castrange', zh: '施法距离 +40', en: 'Cast Range +40' },
-        { cost: 1, icon: 'spellamp', zh: '技能增强 +2%', en: 'Spell Amplification +2%' },
-        { cost: 1, icon: 'castrange', zh: '施法距离 +40', en: 'Cast Range +40' },
-        { cost: 3, icon: 'cdr', zh: '冷却时间减少 +5%', en: 'Cooldown Reduction +5%' },
-        { cost: 2, icon: 'spellamp', zh: '技能增强 +2%', en: 'Spell Amplification +2%' },
-        { cost: 4, icon: 'aoe', zh: '技能作用范围 +50', en: 'Area of Effect +50' },
-        { cost: 2, icon: 'spellamp', zh: '技能增强 +2%', en: 'Spell Amplification +2%' },
-        { cost: 6, icon: 'spellls', zh: '技能吸血 +8%', en: 'Spell Lifesteal +8%' },
+        { cost: 1, icon: 'castrange', titleZh: '施法距离', titleEn: 'Cast Range', descZh: '施法距离 +40。', descEn: '+40 cast range.' },
+        { cost: 1, icon: 'spellamp', titleZh: '技能增强', titleEn: 'Spell Amplification', descZh: '技能增强 +2%。', descEn: '+2% spell amplification.' },
+        { cost: 1, icon: 'castrange', titleZh: '施法距离', titleEn: 'Cast Range', descZh: '施法距离 +40。', descEn: '+40 cast range.' },
+        { cost: 3, major: true, icon: 'cdr', titleZh: '冷却时间减少', titleEn: 'Cooldown Reduction', descZh: '冷却时间减少 +5%。', descEn: '+5% cooldown reduction.' },
+        { cost: 2, icon: 'spellamp', titleZh: '技能增强', titleEn: 'Spell Amplification', descZh: '技能增强 +2%。', descEn: '+2% spell amplification.' },
+        { cost: 4, major: true, icon: 'aoe', titleZh: '作用范围', titleEn: 'Area of Effect', descZh: '技能作用范围加成 +50。', descEn: '+50 AoE bonus.' },
+        { cost: 2, icon: 'spellamp', titleZh: '技能增强', titleEn: 'Spell Amplification', descZh: '技能增强 +2%。', descEn: '+2% spell amplification.' },
+        { cost: 6, capstone: true, icon: 'spellls', titleZh: '技能吸血', titleEn: 'Spell Lifesteal', descZh: '技能吸血 +8%。', descEn: '+8% spell lifesteal.' },
       ],
     },
     {
@@ -122,14 +122,14 @@
       label: '生存',
       labelEn: 'Survival',
       nodes: [
-        { cost: 1, icon: 'mres', zh: '魔法抗性 +2%', en: 'Magic Resistance +2%' },
-        { cost: 1, icon: 'ms', zh: '移动速度 +4', en: 'Movement Speed +4' },
-        { cost: 1, icon: 'armor', zh: '护甲 +2', en: 'Armor +2' },
-        { cost: 3, icon: 'evasion', zh: '闪避 +4%', en: 'Evasion +4%' },
-        { cost: 2, icon: 'ms', zh: '移动速度 +4', en: 'Movement Speed +4' },
-        { cost: 2, icon: 'mres', zh: '魔法抗性 +4%', en: 'Magic Resistance +4%' },
-        { cost: 2, icon: 'ms', zh: '移动速度 +4', en: 'Movement Speed +4' },
-        { cost: 6, icon: 'mspct', zh: '移动速度 +5%', en: 'Movement Speed +5%' },
+        { cost: 1, icon: 'mres', titleZh: '魔法抗性', titleEn: 'Magic Resistance', descZh: '魔法抗性 +2%。', descEn: '+2% magic resistance.' },
+        { cost: 1, icon: 'ms', titleZh: '迅捷', titleEn: 'Swiftness', descZh: '移动速度 +4。', descEn: '+4 movement speed.' },
+        { cost: 1, icon: 'armor', titleZh: '护甲', titleEn: 'Armor', descZh: '护甲 +2。', descEn: '+2 armor.' },
+        { cost: 3, major: true, icon: 'evasion', titleZh: '闪避', titleEn: 'Evasion', descZh: '闪避 +4%。', descEn: '+4% evasion.' },
+        { cost: 2, icon: 'ms', titleZh: '迅捷', titleEn: 'Swiftness', descZh: '移动速度 +4。', descEn: '+4 movement speed.' },
+        { cost: 2, icon: 'mres', titleZh: '魔法抗性', titleEn: 'Magic Resistance', descZh: '魔法抗性 +4%。', descEn: '+4% magic resistance.' },
+        { cost: 2, icon: 'ms', titleZh: '迅捷', titleEn: 'Swiftness', descZh: '移动速度 +4。', descEn: '+4 movement speed.' },
+        { cost: 6, capstone: true, icon: 'mspct', titleZh: '极速迅捷', titleEn: 'Greater Swiftness', descZh: '移动速度 +5%。', descEn: '+5% movement speed.' },
       ],
     },
     {
@@ -137,14 +137,14 @@
       label: '商店',
       labelEn: 'Shop',
       nodes: [
-        { cost: 1, icon: 'gold', zh: '初始金币 +25', en: 'Starting Gold +25' },
-        { cost: 1, icon: 'rerollcost', zh: '商店刷新费用 -5%', en: 'Shop Reroll Cost -5%' },
-        { cost: 1, icon: 'gold', zh: '初始金币 +25', en: 'Starting Gold +25' },
-        { cost: 3, icon: 'lto', zh: '限时优惠栏位 +1', en: 'Extra Limited Offer +1' },
-        { cost: 2, icon: 'freereroll', zh: '免费刷新 +1 次', en: 'Free Reroll +1' },
-        { cost: 2, icon: 'gold', zh: '初始金币 +50', en: 'Starting Gold +50' },
-        { cost: 2, icon: 'freereroll', zh: '免费刷新 +1 次', en: 'Free Reroll +1' },
-        { cost: 6, icon: 'shopslot', zh: '商店额外商品栏位 +1', en: 'Extra Shop Slot +1' },
+        { cost: 1, icon: 'gold', titleZh: '初始金钱', titleEn: 'Starting Gold', descZh: '每局游戏开始时额外获得 25 金钱。', descEn: 'Start each run with 25 additional gold.' },
+        { cost: 1, icon: 'rerollcost', titleZh: '低价刷新', titleEn: 'Cheaper Rerolls', descZh: '商店刷新费用降低 5%。', descEn: 'Shop rerolls cost 5% less.' },
+        { cost: 1, icon: 'gold', titleZh: '初始金钱', titleEn: 'Starting Gold', descZh: '每局游戏开始时额外获得 25 金钱。', descEn: 'Start each run with 25 additional gold.' },
+        { cost: 3, major: true, icon: 'lto', titleZh: '额外限时优惠', titleEn: 'Extra Limited Offer', descZh: '商店额外提供 1 个限时优惠栏位。', descEn: 'The shop offers one additional Limited Offer.' },
+        { cost: 2, icon: 'freereroll', titleZh: '免费刷新', titleEn: 'Free Reroll', descZh: '每局游戏获得 1 次免费刷新商店机会。', descEn: 'Gain 1 free shop reroll per run.' },
+        { cost: 2, icon: 'gold', titleZh: '初始金钱', titleEn: 'Starting Gold', descZh: '每局游戏开始时额外获得 50 金钱。', descEn: 'Start each run with 50 additional gold.' },
+        { cost: 2, icon: 'freereroll', titleZh: '免费刷新', titleEn: 'Free Reroll', descZh: '每局游戏获得 1 次免费刷新商店机会。', descEn: 'Gain 1 free shop reroll per run.' },
+        { cost: 6, capstone: true, icon: 'shopslot', titleZh: '额外商品栏位', titleEn: 'Extra Shop Slot', descZh: '商店额外提供 1 件商品。', descEn: 'The shop offers one additional item.' },
       ],
     },
     {
@@ -152,14 +152,14 @@
       label: '折扣',
       labelEn: 'Discounts',
       nodes: [
-        { cost: 1, icon: 'discount', zh: '折扣力度 +1%', en: 'Bigger Discounts +1%' },
-        { cost: 1, icon: 'augcost', zh: '强化费用 -1%', en: 'Cheaper Augments -1%' },
-        { cost: 1, icon: 'discount', zh: '折扣力度 +1%', en: 'Bigger Discounts +1%' },
-        { cost: 3, icon: 'lifecost', zh: '生命费用 -15%', en: 'Cheaper Lives -15%' },
-        { cost: 2, icon: 'augcost', zh: '强化费用 -2%', en: 'Cheaper Augments -2%' },
-        { cost: 2, icon: 'discount', zh: '折扣力度 +3%', en: 'Bigger Discounts +3%' },
-        { cost: 2, icon: 'augcost', zh: '强化费用 -2%', en: 'Cheaper Augments -2%' },
-        { cost: 6, icon: 'moredisc', zh: '额外折扣概率 +50%', en: 'More Discounts +50%' },
+        { cost: 1, icon: 'discount', titleZh: '更大折扣', titleEn: 'Bigger Discounts', descZh: '商店打折商品的折扣力度额外提升 1%。', descEn: 'Discounted shop items are an additional 1% off.' },
+        { cost: 1, icon: 'augcost', titleZh: '低价强化', titleEn: 'Cheaper Augments', descZh: '商店中强化的金钱费用降低 1%。', descEn: 'Augments in the shop cost 1% less gold.' },
+        { cost: 1, icon: 'discount', titleZh: '更大折扣', titleEn: 'Bigger Discounts', descZh: '商店打折商品的折扣力度额外提升 1%。', descEn: 'Discounted shop items are an additional 1% off.' },
+        { cost: 3, major: true, icon: 'lifecost', titleZh: '低价生命', titleEn: 'Cheaper Lives', descZh: '购买生命的费用降低 15%。', descEn: 'Lives cost 15% less.' },
+        { cost: 2, icon: 'augcost', titleZh: '低价强化', titleEn: 'Cheaper Augments', descZh: '商店中强化的金钱费用降低 2%。', descEn: 'Augments in the shop cost 2% less gold.' },
+        { cost: 2, icon: 'discount', titleZh: '更大折扣', titleEn: 'Bigger Discounts', descZh: '商店打折商品的折扣力度额外提升 3%。', descEn: 'Discounted shop items are an additional 3% off.' },
+        { cost: 2, icon: 'augcost', titleZh: '低价强化', titleEn: 'Cheaper Augments', descZh: '商店中强化的金钱费用降低 2%。', descEn: 'Augments in the shop cost 2% less gold.' },
+        { cost: 6, capstone: true, icon: 'moredisc', titleZh: '更多折扣', titleEn: 'More Discounts', descZh: '每次商店刷新有 50% 几率额外使 1 件商品打折。', descEn: '50% chance for each shop roll to discount an additional item.' },
       ],
     },
     {
@@ -167,14 +167,14 @@
       label: '运气',
       labelEn: 'Fortune',
       nodes: [
-        { cost: 1, icon: 'luck', zh: '幸运护符（运气提升）', en: 'Lucky Charm (More luck)' },
-        { cost: 1, icon: 'luck', zh: '幸运护符（运气提升）', en: 'Lucky Charm (More luck)' },
-        { cost: 1, icon: 'luck', zh: '幸运护符（运气提升）', en: 'Lucky Charm (More luck)' },
-        { cost: 3, icon: 'legendary', zh: '传说强化出现概率翻倍', en: 'Doubles chance for Legendary Augments' },
-        { cost: 2, icon: 'luck', zh: '幸运护符（更多运气）', en: 'Lucky Charm (Even more luck)' },
-        { cost: 2, icon: 'luck', zh: '幸运护符（更多运气）', en: 'Lucky Charm (Even more luck)' },
-        { cost: 2, icon: 'luck', zh: '幸运护符（更多运气）', en: 'Lucky Charm (Even more luck)' },
-        { cost: 6, icon: 'extraaug', zh: '商店额外带强化物品 +1', en: 'Extra Augments in shop +1' },
+        { cost: 1, icon: 'luck', titleZh: '幸运护符', titleEn: 'Lucky Charm', descZh: '运气提升。', descEn: 'More luck.' },
+        { cost: 1, icon: 'luck', titleZh: '幸运护符', titleEn: 'Lucky Charm', descZh: '运气提升。', descEn: 'More luck.' },
+        { cost: 1, icon: 'luck', titleZh: '幸运护符', titleEn: 'Lucky Charm', descZh: '运气提升。', descEn: 'More luck.' },
+        { cost: 3, major: true, icon: 'legendary', titleZh: '传说强化', titleEn: 'Legendary Augments', descZh: '强化出现传说品质的概率翻倍。', descEn: 'Doubles chance for Augments to be Legendary.' },
+        { cost: 2, icon: 'luck', titleZh: '幸运护符', titleEn: 'Lucky Charm', descZh: '更多运气提升。', descEn: 'Even more luck.' },
+        { cost: 2, icon: 'luck', titleZh: '幸运护符', titleEn: 'Lucky Charm', descZh: '更多运气提升。', descEn: 'Even more luck.' },
+        { cost: 2, icon: 'luck', titleZh: '幸运护符', titleEn: 'Lucky Charm', descZh: '更多运气提升。', descEn: 'Even more luck.' },
+        { cost: 6, capstone: true, icon: 'extraaug', titleZh: '额外强化', titleEn: 'Extra Augments', descZh: '商店刷新时额外多出 1 件带有强化的物品组件。', descEn: 'Shop rolls 1 additional item component with an Augment.' },
       ],
     },
   ];
@@ -207,6 +207,7 @@
       upgShortFmt: (spent, max) => `${spent} / ${max} 点`,
       upgResetBtn: '重置加点',
       upgCostWord: (c) => `消耗 ${c} 点`,
+      upgNodeFmt: (col) => `节点 ${col} / 8`,
       secHeroes: '英雄',
       secSouvenirs: '纪念品',
       secAntiques: '古董',
@@ -253,6 +254,7 @@
       upgShortFmt: (spent, max) => `${spent} / ${max} PTS`,
       upgResetBtn: 'Reset',
       upgCostWord: (c) => `Cost: ${c}`,
+      upgNodeFmt: (col) => `Node ${col} / 8`,
       secHeroes: 'Heroes',
       secSouvenirs: 'Souvenirs',
       secAntiques: 'Antiques',
@@ -292,43 +294,52 @@
     close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
   };
 
-  // Compact vector silhouettes for the 8x8 upgrade nodes matching in-game iconography.
+  // In-game-faithful filled vector glyphs (24x24) matching Valve's Dark Carnival upgrade icons.
   const NODE_ICONS = {
-    attr: '<circle cx="10" cy="10" r="5.2"/><path d="M10 4.8v10.4M4.8 10h10.4"/>',
-    allstat: '<circle cx="10" cy="6.4" r="2.2"/><circle cx="6.8" cy="12.4" r="2.2"/><circle cx="13.2" cy="12.4" r="2.2"/>',
-    gear: '<circle cx="10" cy="10" r="3"/><path d="M10 3.5v2M10 14.5v2M3.5 10h2M14.5 10h2M5.4 5.4l1.4 1.4M13.2 13.2l1.4 1.4M14.6 5.4l-1.4 1.4M6.8 13.2l-1.4 1.4"/>',
-    gearup: '<circle cx="9.2" cy="10.8" r="2.6"/><path d="M9.2 5.4v1.8M9.2 14.4v1.8M3.8 10.8h1.8M12.8 10.8h1.8M14 4.2v3.6M12.2 6h3.6"/>',
-    hp: '<path d="M10 15.6s-5.4-3.4-5.4-7.4a3.1 3.1 0 0 1 5.4-2.1 3.1 3.1 0 0 1 5.4 2.1c0 4-5.4 7.4-5.4 7.4z"/>',
-    mana: '<path d="M10 3.6c0 0-4.6 5.1-4.6 8.2a4.6 4.6 0 1 0 9.2 0C14.6 8.7 10 3.6 10 3.6z"/>',
-    potion: '<path d="M8.2 3.8h3.6M9 3.8v2.6l-3.6 5.6a2 2 0 0 0 1.7 3.1h5.8a2 2 0 0 0 1.7-3.1L11 6.4V3.8"/>',
-    life: '<path d="M10 15.6s-5.2-3.3-5.2-7.1a3 3 0 0 1 5.2-2 3 3 0 0 1 5.2 2c0 3.8-5.2 7.1-5.2 7.1z"/><path d="M10 7.6v4M8 9.6h4"/>',
-    maxlife: '<path d="M10 15.6s-5.2-3.3-5.2-7.1a3 3 0 0 1 5.2-2 3 3 0 0 1 5.2 2c0 3.8-5.2 7.1-5.2 7.1z"/><path d="M10 6.8v5.2M7.4 9.4h5.2"/>',
-    dmg: '<path d="M4.8 15.2 14.6 5.4M10.8 4.8h4.4v4.4M5.6 11.4l3 3"/>',
-    as: '<path d="M4.6 14.8 14.8 4.6M4.6 10.6l5-5M9.4 15.4l5-5"/>',
-    range: '<path d="M5 15 15 5M9.5 5H15v5.5"/><path d="M4.5 9.5a5.5 5.5 0 0 1 6 6"/>',
-    lifesteal: '<path d="M5 6.4 10 4l5 2.4v4.4c0 2.8-2.2 4.5-5 5.6-2.8-1.1-5-2.8-5-5.6V6.4z"/><path d="M7.5 9.6 10 12.2l2.5-2.6"/>',
-    castrange: '<path d="M4 10h12M4 6.5v7M16 6.5v7M7 7.8 4.8 10 7 12.2M13 7.8 15.2 10 13 12.2"/>',
-    spellamp: '<path d="M10 3.4 11.7 8.3 16.6 10 11.7 11.7 10 16.6 8.3 11.7 3.4 10 8.3 8.3z"/>',
-    cdr: '<path d="M6.2 4.2h7.6M6.2 15.8h7.6M7 4.2c0 3.2 3 4.2 3 5.8s-3 2.6-3 5.8M13 4.2c0 3.2-3 4.2-3 5.8s3 2.6 3 5.8"/>',
-    aoe: '<circle cx="10" cy="10" r="5.6" stroke-dasharray="2.4 2.2"/><circle cx="10" cy="10" r="2.2"/>',
-    spellls: '<path d="M10 3.6c-3.2 1.8-5.2 4.4-5.2 7.4a5.2 5.2 0 1 0 10.4 0c0-3-2-5.6-5.2-7.4z"/><path d="M8.4 10.4h3.2M10 8.8v3.2"/>',
-    mres: '<path d="M10 3.8 15.2 6v4.4c0 3.1-2.2 5-5.2 6.1-3-1.1-5.2-3-5.2-6.1V6L10 3.8z"/><circle cx="10" cy="9.8" r="1.8"/>',
-    ms: '<path d="M5.2 14.4h9.6v-2.2l-3.4-1.4V6.2H7.6v4.6l-2.4 1.6v2z"/>',
-    armor: '<path d="M6.2 4.8 10 3.6l3.8 1.2 1.4 3.2-2 1.2v6H6.8v-6l-2-1.2 1.4-3.2z"/>',
-    evasion: '<path d="M4.6 10a5.4 5.4 0 0 1 9.2-3.8M15.4 10a5.4 5.4 0 0 1-9.2 3.8"/><circle cx="10" cy="10" r="1.8"/>',
-    mspct: '<path d="M4.5 14.6h10.8v-2.2l-3.6-1.4V6H7.8v4.6L4.5 12.4v2.2zM13.5 5.4l2.2-1.6M13.5 8.2l2.4-.8"/>',
-    gold: '<circle cx="8.6" cy="10.4" r="4.2"/><path d="M11.6 6.4a4.2 4.2 0 1 1 0 8"/>',
-    rerollcost: '<path d="M4.4 9.6 10 4h5.4v5.4l-5.6 5.6-5.4-5.4z"/><circle cx="12.6" cy="6.8" r="1"/>',
-    lto: '<path d="M10 3.8 12 7.6l4.2.7-3 3 .7 4.2-3.9-2-3.9 2 .7-4.2-3-3 4.2-.7z"/>',
-    freereroll: '<path d="M14.6 8.2A5.2 5.2 0 0 0 5.4 6.6M5.4 11.8a5.2 5.2 0 0 0 9.2 1.6"/><path d="M5.4 4v2.8h2.8M14.6 16v-2.8h-2.8"/>',
-    shopslot: '<rect x="3.8" y="6.2" width="12.4" height="7.6" rx="1.6"/><path d="M7.6 6.2v7.6M12.4 10h2.4M13.6 8.8v2.4"/>',
-    discount: '<path d="M4.4 10 10 4.4h5.4v5.4L9.8 15.4 4.4 10z"/><path d="M9.6 11.2 12.6 8.2"/>',
-    augcost: '<circle cx="10" cy="10" r="4.4"/><path d="M10 4v1.4M10 14.6V16M4 10h1.4M14.6 10H16M10 7.8v4.4M8.4 10h3.2"/>',
-    lifecost: '<path d="M4.4 10 10 4.4h5.4v5.4L9.8 15.4 4.4 10z"/><path d="M10 8.2v3.6M8.2 10h3.6"/>',
-    moredisc: '<path d="M4 10 9.4 4.6h5v5L9 15 4 10z"/><path d="M11.6 15.2 16 10.8"/>',
-    luck: '<path d="M6.4 6.2a4.6 4.6 0 1 0 7.2 0"/><path d="M6.4 5.2v2.2M13.6 5.2v2.2"/>',
-    legendary: '<path d="M10 3.2 11.8 7.4 16.4 8 13 11.1 13.9 15.6 10 13.4 6.1 15.6 7 11.1 3.6 8 8.2 7.4z"/>',
-    extraaug: '<circle cx="10" cy="10" r="5.4" stroke-dasharray="3 2"/><path d="M10 7.4v5.2M7.4 10h5.2"/>',
+    // Power
+    attr: '<path fill-rule="evenodd" d="M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8zm0 2c1.1 0 2.1.2 3 .7-1.6.4-2.9 1.6-3.4 3.2-.6-1.4-1.8-2.5-3.2-3 .9-.6 2.2-.9 3.6-.9zm5.9 2.9c.9 1.2 1.5 2.7 1.5 4.4-1.2-1.2-2.9-1.7-4.5-1.3 1.1-1.1 2-2.2 3-3.1zm1.2 6.8c-.6 1.5-1.6 2.8-3 3.7.4-1.6-.1-3.4-1.2-4.6 1.5.5 3 .8 4.2.9zm-5.4 5c-1.6.2-3.3-.2-4.6-1 1.7-.4 3-1.6 3.5-3.2.5 1.5 1 2.9 1.1 4.2zm-6.5-2.6c-1.1-1.2-1.8-2.8-1.8-4.6 1.2 1.2 2.9 1.8 4.6 1.4-1.1 1.1-2 2.2-2.8 3.2zM5.6 9.6c.5-1.5 1.5-2.8 2.8-3.6-.4 1.6.1 3.3 1.3 4.5-1.5-.5-2.9-.8-4.1-.9zM12 10.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/>',
+    allstat: '<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2.1a7.4 7.4 0 1 1 0 14.8 7.4 7.4 0 0 1 0-14.8z"/><path d="M12 5.6c2.2 0 3.7 1.6 3.5 3.6-.1 1-.7 1.8-1.5 2.2.3-1.2-.2-2.6-1.5-3.1-1.3-.5-2.6.1-3.4 1.1-.1-2.1 1.1-3.8 2.9-3.8zm5.5 9.5c-1.1 1.9-3.2 2.4-4.9 1.2-.8-.6-1.3-1.4-1.3-2.3 1 .8 2.4 1 3.5.1 1.1-.8 1.3-2.2.9-3.4 1.8.9 2.7 2.8 1.8 4.4zm-11 0c-.9-1.6 0-3.5 1.8-4.4-.4 1.2-.2 2.6.9 3.4 1.1.9 2.5.7 3.5-.1 0 .9-.5 1.7-1.3 2.3-1.7 1.2-3.8.7-4.9-1.2z"/>',
+    gear: '<path fill-rule="evenodd" d="M10.4 2.4h3.2l.8 2.2 2.1.9 2.1-1.1 2.2 2.2-1.1 2.1.9 2.1 2.2.8v3.2l-2.2.8-.9 2.1 1.1 2.1-2.2 2.2-2.1-1.1-2.1.9-.8 2.2h-3.2l-.8-2.2-2.1-.9-2.1 1.1-2.2-2.2 1.1-2.1-.9-2.1-2.2-.8v-3.2l2.2-.8.9-2.1-1.1-2.1 2.2-2.2 2.1 1.1 2.1-.9.8-2.2zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/>',
+    gearup: '<path fill-rule="evenodd" d="M9.6 2.5h2.8l.7 1.9 1.8.8 1.8-.9 1.9 1.9-.9 1.8.7 1.7 1.8.7v2.3a5.4 5.4 0 0 0-2-.4 5.3 5.3 0 0 0-5.3 5.3c0 .7.1 1.4.4 2l-.9.3-.7 1.8H9.6l-.7-1.9-1.8-.8-1.8.9-1.9-1.9.9-1.8-.8-1.8-1.9-.7v-2.8l1.9-.7.8-1.8-.9-1.8 1.9-1.9 1.8.9 1.8-.8.7-1.9zM11 7.2a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6z"/><path fill-rule="evenodd" d="M18.1 13.7a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 1.6 2.4 2.5h-1.5v2.7h-1.8v-2.7h-1.5l2.4-2.5z"/>',
+    // Resources
+    hp: '<path fill-rule="evenodd" d="M9.4 3h5.2v2.2h-1v2.1c2.7.7 4.7 3.1 4.7 6 0 3.5-2.8 6.3-6.3 6.3s-6.3-2.8-6.3-6.3c0-2.9 2-5.3 4.7-6V5.2h-1V3zm2.6 6.2a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2zm-.9 1.7h1.8v1.5h1.5v1.8h-1.5v1.5h-1.8v-1.5H9.6v-1.8h1.5v-1.5z"/>',
+    mana: '<path fill-rule="evenodd" d="M9.2 3h5.6v2h-1v3.7l4.3 9.2c.5 1.1-.3 2.3-1.5 2.3H7.4c-1.2 0-2-1.2-1.5-2.3l4.3-9.2V5h-1V3zm2 7.2L8.4 16h7.2l-2.8-5.8h-1.6z"/>',
+    potion: '<path fill-rule="evenodd" d="M14.7 3.2 18.8 7.3l-1.3 1.3-.7-.7-1.7 1.7.7 6.8c.1 1.1-.8 2-1.9 1.9l-7.2-.8c-1-.1-1.6-1.3-1-2.2l5.2-7.8 2.4-2.4-.7-.7 2.1-1.2zm-2.3 7.1-3.8 5.5 5.1.5-.5-5.2-.8-.8z"/><circle cx="19.6" cy="4.2" r="1.2"/><circle cx="20.4" cy="9.8" r="1"/>',
+    life: '<path fill-rule="evenodd" d="M12 20.6C7 16.9 3.2 13.6 3.2 8.8c0-3 2.3-5.2 5.1-5.2 1.7 0 3.1.8 3.7 2.1.6-1.3 2-2.1 3.7-2.1 2.8 0 5.1 2.2 5.1 5.2 0 4.8-3.8 8.1-8.8 11.8zM8.3 10.6h1.6V9h1.3v1.6h1.6v1.3h-1.6v1.6H9.9v-1.6H8.3v-1.3zm5.9-1.6h1.4v4.5h-1.3v-3.2l-1 .6-.6-1 1.5-.9z"/>',
+    maxlife: '<path d="M11 19.3C6.6 16 3.2 13.1 3.2 8.8c0-2.7 2.1-4.7 4.7-4.7 1.5 0 2.8.8 3.4 1.9.6-1.1 1.9-1.9 3.4-1.9 2.5 0 4.6 1.9 4.7 4.5-1.1-.2-2.3.1-3.3.9-.6-.4-1.3-.6-2.1-.6-2.1 0-3.8 1.7-3.8 3.8 0 2.6 1.7 4.7 3.7 6.5l-2.9.1z"/><path d="M16.5 21.1c-2.6-2-4.6-3.7-4.6-6.2 0-1.6 1.2-2.8 2.7-2.8.9 0 1.6.4 1.9 1.1.3-.7 1-1.1 1.9-1.1 1.5 0 2.7 1.2 2.7 2.8 0 2.5-2 4.2-4.6 6.2z"/>',
+    // Attack
+    dmg: '<path d="M9.6 3.5c-2.5.7-4.7 2.5-5.7 5-.4 1-.6 2.1-.6 3.2l4.8 1 2.4-2.4 7.7 7.7-1.1 1.1 1.9 1.9 2-2-1.9-1.9-1 1-7.7-7.7 2.5-2.5L9.6 3.5z"/>',
+    as: '<path d="M5 4.2 15.8 12.6l1.7-1.7 1.6 1.6-1.9 1.9 3.1 3.1-2.1 2.1-3.1-3.1-1.9 1.9-1.6-1.6 1.7-1.7L4.2 5l.8-.8z"/>',
+    range: '<path d="M14.2 3.2c3.2 2.4 5.1 6.1 5.1 10.1 0 2.5-.8 5-2.2 7l-2.1-1.4c1.2-1.6 1.8-3.6 1.8-5.6 0-3.1-1.4-6-3.9-7.9l1.3-2.2z"/><path d="M4.2 4.2l6.4 1.2-1.7 1.7 10.1 10.1-1.8 1.8L7.1 8.9l-1.7 1.7-1.2-6.4z"/><path d="M13.3 5.2L6.6 18.6l1.5.8 6.7-13.4-1.5-.8z"/>',
+    as_pct: '<path d="M6.4 6.2 15.5 13.4l1.4-1.4 1.5 1.5-1.6 1.6 2.7 2.7-1.9 1.9-2.7-2.7-1.6 1.6-1.5-1.5 1.4-1.4L5.6 7l.8-.8z"/><path d="M10.4 3.2c3.8.3 7.3 2.5 9.2 5.9l-1.9 1c-1.5-2.6-4.2-4.4-7.3-4.7v-2.2zm1.2 3.4c2.4.3 4.6 1.7 5.8 3.8l-1.8 1c-.9-1.5-2.4-2.5-4.1-2.7l.1-2.1z"/>',
+    lifesteal: '<path fill-rule="evenodd" d="M12 3.2c-4.5 0-7.8 3.2-7.8 7.5 0 2.9 1.3 5.2 3.1 6.7l1.4 3.2 1.6-2.4 1.7 2.5 1.7-2.5 1.6 2.4 1.4-3.2c1.8-1.5 3.1-3.8 3.1-6.7 0-4.3-3.3-7.5-7.8-7.5zm-4.5 7.4c1.3-.3 2.6.2 3.3 1.3-1.2.8-2.6.8-3.8-.1l.5-1.2zm9 0 .5 1.2c-1.2.9-2.6.9-3.8.1.7-1.1 2-1.6 3.3-1.3zm-4.5 3.3 1.1 1.9h-2.2L12 13.9z"/>',
+    // Spells
+    castrange: '<path d="M3 6.2h2.2v11.6H3V6.2zm15.8 0H21v11.6h-2.2V6.2zM10.1 8.4v2.4h3.8V8.4l4.1 3.6-4.1 3.6v-2.4h-3.8v2.4L6 12l4.1-3.6z"/>',
+    spellamp: '<path d="M10.2 6.8 11.7 11.2 16.1 12.7 11.7 14.2 10.2 18.6 8.7 14.2 4.3 12.7 8.7 11.2 10.2 6.8zm6.4-3.3.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5zm1.2 10.7.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9z"/>',
+    cdr: '<path fill-rule="evenodd" d="M6.2 3.4h11.6v2.2h-1.1c-.1 2.7-1.5 5-3.4 6.4 1.9 1.4 3.3 3.7 3.4 6.4h1.1v2.2H6.2v-2.2h1.1c.1-2.7 1.5-5 3.4-6.4-1.9-1.4-3.3-3.7-3.4-6.4H6.2V3.4zm3.2 2.2c.2 2.1 1.2 3.8 2.6 4.7 1.4-.9 2.4-2.6 2.6-4.7H9.4zm2.6 8.1c-1.4.9-2.4 2.6-2.6 4.7h5.2c-.2-2.1-1.2-3.8-2.6-4.7z"/>',
+    aoe: '<path fill-rule="evenodd" d="M12 6.8a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 2a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z"/><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.1 2.3"/>',
+    spellls: '<path fill-rule="evenodd" d="M5.2 4.2 8.2 7h2.4l1.4-2.6L13.4 7h2.4l3-2.8-.8 8.3c-.3 3.6-2.6 6.4-6 7.4-3.4-1-5.7-3.8-6-7.4l-.8-8.3zm4.3 5.9a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm5 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-4.7 5.2h4.4l-.9 1.6h-2.6l-.9-1.6z"/>',
+    // Survival
+    mres: '<path fill-rule="evenodd" d="M12 3.2 19.2 6v5.7c0 4.4-3 7.6-7.2 9.1-4.2-1.5-7.2-4.7-7.2-9.1V6L12 3.2zm-1.1 4.1-.8 2.2-2.2.8 2.2.8.8 2.2.8-2.2 2.2-.8-2.2-.8-.8-2.2zm3.7 4.7-.5 1.4-1.4.5 1.4.5.5 1.4.5-1.4 1.4-.5-1.4-.5-.5-1.4z"/>',
+    ms: '<path d="M8.6 4.4h5.4l-.7 6.8 4.4 2.8c1 .6 1.5 1.6 1.5 2.7v2.1H6.2v-3.2l2.1-3.3.3-7.9z"/>',
+    armor: '<path fill-rule="evenodd" d="M7.6 4.4 10 5.4h4l2.4-1 3.2 2.8-2.2 3.6-1.4-.8v9.4H8V10l-1.4.8-2.2-3.6 3.2-2.8zm3.6 3.8v4.2h1.6V8.2h-1.6z"/>',
+    evasion: '<path d="M12 3.4a8.6 8.6 0 0 1 7.6 4.6c-2-.9-4.5-.6-6.2 1-.3-2.1-1.5-3.9-3.4-5.2.6-.3 1.3-.4 2-.4zm8.5 8.1a8.6 8.6 0 0 1-7.8 9c1.9-1.4 2.9-3.7 2.4-6 1.9.8 4.1.6 5.9-.5-.1-.9-.3-1.7-.5-2.5zM10.8 20.5a8.6 8.6 0 0 1-7.1-9.4c1.3 1.9 3.6 3 6 2.8-.8 1.9-.6 4.1.5 5.9l.6.7zM4.2 8.7A8.6 8.6 0 0 1 9.6 3.8c-.9 2-.6 4.5 1 6.2-2.1.3-4.1 1.5-5.3 3.4-.8-1.4-1.2-3-1.1-4.7z"/>',
+    mspct: '<path d="M10.6 4.6h5l-.6 6.4 4.1 2.6c.9.6 1.4 1.5 1.4 2.5V18H8.6v-3l1.8-3 .2-7.4zM3.6 6.2h5.2v1.8H3.6V6.2zm1 3.4h4v1.8h-4V9.6zm-1.4 3.4h4.4v1.8H3.2V13z"/>',
+    // Shop
+    gold: '<ellipse cx="9.6" cy="8.2" rx="4.6" ry="2.5"/><path d="M5 10.4c0 1.4 2.1 2.5 4.6 2.5s4.6-1.1 4.6-2.5v2c0 1.4-2.1 2.5-4.6 2.5S5 13.8 5 12.4v-2z"/><ellipse cx="14.8" cy="13.5" rx="4.4" ry="2.3"/><path d="M10.4 15.6c0 1.3 2 2.3 4.4 2.3s4.4-1 4.4-2.3v1.8c0 1.3-2 2.3-4.4 2.3s-4.4-1-4.4-2.3v-1.8z"/>',
+    rerollcost: '<path fill-rule="evenodd" d="M12 3.2 20.8 12 12 20.8 3.2 12 12 3.2zm-.1 4.4a4.4 4.4 0 0 0-3.8 2.3l1.3.7a2.9 2.9 0 0 1 4.9-.5l-1 .9h3.1V7.9l-1 .9a4.4 4.4 0 0 0-3.5-1.2zm2.7 5.8a2.9 2.9 0 0 1-4.9.5l1-.9H7.6v3.1l1-.9a4.4 4.4 0 0 0 7.3-1.1l-1.3-.7z"/>',
+    lto: '<path fill-rule="evenodd" d="M12 2.4 14.4 5l3.5-.4.6 3.5 3.1 1.7-1.6 3.1 1.6 3.1-3.1 1.7-.6 3.5-3.5-.4L12 21.6 9.6 19l-3.5.4-.6-3.5-3.1-1.7L4 11.1 2.4 8l3.1-1.7.6-3.5 3.5.4L12 2.4zm-1.4 5.2v3H7.6v2.8h3v3h2.8v-3h3v-2.8h-3v-3h-2.8z"/>',
+    freereroll: '<path d="M12 4.2a7.8 7.8 0 0 1 6.7 3.8l1.6-1.5v5.3H15l1.8-1.7a5.2 5.2 0 0 0-9.3 1.1L5 10.1A7.8 7.8 0 0 1 12 4.2zm7 9.7A7.8 7.8 0 0 1 5.3 16l-1.6 1.5v-5.3H9l-1.8 1.7a5.2 5.2 0 0 0 9.3-1.1l2.5 1.1z"/>',
+    shopslot: '<path fill-rule="evenodd" d="M3.4 7.4h2.1v9.2H3.4V7.4zm3.4 0h2.1v9.2H6.8V7.4zm3.4 0h2.1v9.2h-2.1V7.4zm3.4-1.2h7v11.6h-7V6.2zm2.6 2.8v2.1h-1.8v1.8h1.8V15H18v-2.1h1.8v-1.8H18V9h-1.8z"/>',
+    // Discounts
+    discount: '<path fill-rule="evenodd" d="M12.2 4h6.4v6.4l-2.4 2.4a5.1 5.1 0 0 0-5.4 5.2l-1.2 1.2-6-6L12.2 4zm3.2 2.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/><path fill-rule="evenodd" d="M16.9 13.5a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 1.6 2.3 2.4h-1.4v2.6h-1.8v-2.6h-1.4l2.3-2.4z"/>',
+    augcost: '<path fill-rule="evenodd" d="M12.4 3.6h7.2v7.2l-9.2 9.2-7.2-7.2 9.2-9.2zm3.8 2.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm-5.4 3.4-.5 1.2-1.2.4-.7 1.4.8 1 .1 1.3 1.2.4.7 1.1 1.3-.3 1.2.5.9-1 1.2-.4-.1-1.3.7-1.1-.8-1 .2-1.3-1.2-.4-.7-1-1.3.3-1.1-.5-.7.7zm.6 2.2a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/>',
+    lifecost: '<path fill-rule="evenodd" d="M12.4 3.6h7.2v7.2l-9.2 9.2-7.2-7.2 9.2-9.2zm3.8 2.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm-5.3 9.7c-1.8-1.3-3.1-2.5-3.1-4.1 0-1.1.8-1.9 1.8-1.9.6 0 1.1.3 1.3.8.2-.5.7-.8 1.3-.8 1 0 1.8.8 1.8 1.9 0 1.6-1.3 2.8-3.1 4.1z"/>',
+    moredisc: '<path fill-rule="evenodd" d="M11.6 3.6h6.6v6.6l-8.4 8.4-6.6-6.6 8.4-8.4zm3.4 2.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm-4.5 2.7h1.2v.9c.7.1 1.2.5 1.4 1.1l-1 .4c-.1-.3-.4-.5-.8-.5-.5 0-.8.2-.8.5 0 .4.4.5 1.1.7 1 .3 1.6.7 1.6 1.6 0 .8-.5 1.4-1.5 1.6v.9h-1.2v-.9c-.8-.1-1.4-.6-1.6-1.3l1-.4c.2.4.5.7 1 .7.5 0 .9-.2.9-.6 0-.4-.3-.6-1.1-.8-1-.3-1.6-.7-1.6-1.6 0-.8.6-1.3 1.4-1.5v-.8z"/><path d="M19.8 7.8v4.6l-7.8 7.8-1.3-1.3 7.3-7.3V7.8h1.8z"/>',
+    // Fortune
+    luck: '<path fill-rule="evenodd" d="M13.6 3.8l4.8 2.8-.6 3.7-2.1 1.1a6.4 6.4 0 1 1-6.9-5.1l1.2-2.1 3.6-.4zm-.1 2.1-1.7.3-.9 1.6 2.9 1.7 1.6-.9.3-1.7-2.2-1zm-2.8 3.6a3.9 3.9 0 1 0 3.4 6.5 3.9 3.9 0 0 0-3.4-6.5z"/>',
+    legendary: '<path fill-rule="evenodd" d="M10.4 3.4h3.2l.7 2 1.9.8 1.9-1 2 2-1 1.9.8 1.9 2 .7v3.2l-2 .7-.8 1.9 1 1.9-2 2-1.9-1-1.9.8-.7 2h-3.2l-.7-2-1.9-.8-1.9 1-2-2 1-1.9-.8-1.9-2-.7v-3.2l2-.7.8-1.9-1-1.9 2-2 1.9 1 1.9-.8.7-2zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/><path d="M6.4 3.2 7.2 5.4 9.4 6.2 7.2 7 6.4 9.2 5.6 7 3.4 6.2 5.6 5.4 6.4 3.2zm11.8 11.4.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/>',
+    extraaug: '<path fill-rule="evenodd" d="M10.4 2.8h3.2l.8 2.1 2 .8 2-1 2.1 2.1-1 2 .8 2 2.1.8v3.2l-2.1.8-.8 2 1 2-2.1 2.1-2-1-2 .8-.8 2.1h-3.2l-.8-2.1-2-.8-2 1-2.1-2.1 1-2-.8-2-2.1-.8v-3.2l2.1-.8.8-2-1-2 2.1-2.1 2 1 2-.8.8-2.1zM12 7.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6z"/><path d="M12 9a3 3 0 0 1 2.8 4l-2.1-.9A1.2 1.2 0 0 0 11 11l-.9-1.7c.6-.2 1.2-.3 1.9-.3z"/>',
   };
 
   const state = {
@@ -358,6 +369,8 @@
     popOpenTimer: 0,
     popCloseTimer: 0,
     popPendingBadge: null,
+    upgTipEl: null,
+    upgTipAnchor: null,
     grayCache: new Map(),
     grayQueue: [],
     grayRunning: false,
@@ -753,12 +766,14 @@
         const idx = i + 1;
         const lit = idx <= st.level;
         const linkLit = idx < st.level;
-        const isMajor = idx === 4 || idx === 8;
-        const tipText = `${state.lang === 'en' ? node.en : node.zh} (${t.upgCostWord(node.cost)})`;
+        const sizeCls = node.capstone ? ' is-capstone' : (node.major ? ' is-major' : '');
+        const nTitle = state.lang === 'en' ? node.titleEn : node.titleZh;
+        const nDesc = state.lang === 'en' ? node.descEn : node.descZh;
+        const ariaText = `${rowName} · ${nTitle}: ${nDesc} (${t.upgCostWord(node.cost)})`;
         const svgPath = NODE_ICONS[node.icon] || NODE_ICONS.gear;
-        return `<div class="ach-upg-slot${isMajor ? ' is-major' : ''}${lit ? ' is-lit' : ''}${linkLit ? ' is-link-lit' : ''}" data-ach-upg-idx="${idx}">
-          <button type="button" class="ach-upg-node" data-ach-upg-row-id="${row.id}" data-ach-upg-col="${idx}" aria-pressed="${lit ? 'true' : 'false'}" title="${esc(tipText)}">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgPath}</svg>
+        return `<div class="ach-upg-slot${sizeCls}${lit ? ' is-lit' : ''}${linkLit ? ' is-link-lit' : ''}" data-ach-upg-idx="${idx}">
+          <button type="button" class="ach-upg-node" data-ach-upg-row-id="${row.id}" data-ach-upg-col="${idx}" aria-pressed="${lit ? 'true' : 'false'}" aria-label="${esc(ariaText)}">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${svgPath}</svg>
           </button>
           <span class="ach-upg-cost">${node.cost}</span>
         </div>`;
@@ -966,6 +981,56 @@
     state.popPendingBadge = null;
   }
 
+  function hideUpgTip() {
+    state.upgTipAnchor = null;
+    if (state.upgTipEl) {
+      state.upgTipEl.classList.remove('is-open');
+      state.upgTipEl.hidden = true;
+    }
+  }
+
+  function ensureUpgTip() {
+    if (state.upgTipEl) return state.upgTipEl;
+    const tip = document.createElement('div');
+    tip.className = 'ach-upg-tip';
+    tip.hidden = true;
+    tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+    state.upgTipEl = tip;
+    return tip;
+  }
+
+  function showUpgTip(nodeBtn) {
+    if (!nodeBtn) return;
+    const rowId = nodeBtn.dataset.achUpgRowId;
+    const col = parseInt(nodeBtn.dataset.achUpgCol, 10);
+    const row = UPGRADE_ROWS.find((r) => r.id === rowId);
+    const node = row && row.nodes[col - 1];
+    if (!row || !node) return;
+
+    const t = tr();
+    const isLit = (state.upgrades[rowId] || 0) >= col;
+    const rowName = state.lang === 'en' ? row.labelEn : row.label;
+    const title = state.lang === 'en' ? node.titleEn : node.titleZh;
+    const desc = state.lang === 'en' ? node.descEn : node.descZh;
+
+    const tip = ensureUpgTip();
+    tip.innerHTML = `<div class="ach-upg-tip-meta">
+      <span>${esc(rowName)} · ${esc(t.upgNodeFmt(col))}</span>
+      <span class="ach-upg-tip-state${isLit ? ' is-lit' : ''}">${esc(isLit ? t.litWord : t.unlitWord)}</span>
+    </div>
+    <div class="ach-upg-tip-head">
+      <strong class="ach-upg-tip-title">${esc(title)}</strong>
+      <span class="ach-upg-tip-cost">${esc(t.upgCostWord(node.cost))}</span>
+    </div>
+    <p class="ach-upg-tip-desc">${esc(desc)}</p>`;
+
+    state.upgTipAnchor = nodeBtn;
+    tip.hidden = false;
+    positionAchPop(tip, nodeBtn);
+    tip.classList.add('is-open');
+  }
+
   function hideAchPop() {
     clearPopTimers();
     state.popAnchor = null;
@@ -973,6 +1038,7 @@
       state.popEl.classList.remove('is-open');
       state.popEl.hidden = true;
     }
+    hideUpgTip();
   }
 
   function ensureAchPop() {
@@ -1279,6 +1345,7 @@
       const upgNode = ev.target.closest('[data-ach-upg-col]');
       if (upgNode) {
         handleUpgradeNodeClick(upgNode.dataset.achUpgRowId, parseInt(upgNode.dataset.achUpgCol, 10));
+        if (state.upgTipAnchor === upgNode) showUpgTip(upgNode);
         return;
       }
       if (ev.target.closest('[data-ach-upg-reset]')) {
@@ -1304,14 +1371,28 @@
       }
     });
 
-    // Floating icon-only popover on hover (zero wall-wide DOM mutations).
+    // Floating icon-only popover on badge hover + instant rich tooltip on upgrade node hover.
     host.addEventListener('pointerover', (ev) => {
       if (ev.pointerType === 'touch') return;
+      const upgNode = ev.target.closest('.ach-upg-node');
+      if (upgNode) {
+        showUpgTip(upgNode);
+        return;
+      }
       const badge = ev.target.closest('.ach-badge');
       if (badge) schedulePopOpen(badge);
     });
     host.addEventListener('pointerout', (ev) => {
       if (ev.pointerType === 'touch') return;
+      const upgNode = ev.target.closest('.ach-upg-node');
+      if (upgNode) {
+        const nextUpg = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('.ach-upg-node') : null;
+        if (nextUpg !== upgNode) {
+          if (nextUpg && host.contains(nextUpg)) showUpgTip(nextUpg);
+          else hideUpgTip();
+        }
+        return;
+      }
       const badge = ev.target.closest('.ach-badge');
       if (!badge) return;
       const rel = ev.relatedTarget;
@@ -1322,16 +1403,28 @@
         else schedulePopClose();
       }
     });
+    host.addEventListener('focusin', (ev) => {
+      const upgNode = ev.target.closest('.ach-upg-node');
+      if (upgNode) showUpgTip(upgNode);
+    });
+    host.addEventListener('focusout', (ev) => {
+      if (ev.target.closest && ev.target.closest('.ach-upg-node')) hideUpgTip();
+    });
     host.addEventListener('pointerleave', (ev) => {
+      hideUpgTip();
       if (ev.relatedTarget && state.popEl && state.popEl.contains(ev.relatedTarget)) return;
       schedulePopClose();
     });
     window.addEventListener('scroll', () => {
+      if (state.upgTipEl && !state.upgTipEl.hidden) hideUpgTip();
       if (state.popEl && !state.popEl.hidden) hideAchPop();
       else clearPopTimers();
     }, { passive: true });
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && state.popEl && !state.popEl.hidden) hideAchPop();
+      if (ev.key === 'Escape') {
+        if (state.upgTipEl && !state.upgTipEl.hidden) hideUpgTip();
+        if (state.popEl && !state.popEl.hidden) hideAchPop();
+      }
     });
   }
 
