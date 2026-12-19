@@ -37,6 +37,7 @@
       extraChargeTag: (n) => `+${n} 充能`,
       activeBoostTag: (pct) => `主动 +${pct}%`,
       skillsTip: '选择装备并给槽位打上强化词条，这里将实时计算技能效果。',
+      innate: '先天',
     },
     en: {
       loading: 'Loading simulator data…',
@@ -73,6 +74,7 @@
       extraChargeTag: (n) => `+${n} Charge`,
       activeBoostTag: (pct) => `Active +${pct}%`,
       skillsTip: 'Equip items and socket augments to see live skill stat changes here.',
+      innate: 'Innate',
     },
   };
 
@@ -180,10 +182,28 @@
     return mults;
   }
 
+  function orderedHeroSkills(hero, lookupData) {
+    const raw = (lookupData.skillAugments && lookupData.skillAugments[hero.id]) || [];
+    const hud = (lookupData.heroAbilities && lookupData.heroAbilities[hero.id]) || [];
+    if (!hud.length) return raw;
+    const order = new Map(hud.map((ab, idx) => [ab.id, { idx, hotkey: ab.hotkey || '', slot: ab.slot || 'basic' }]));
+    return [...raw]
+      .map((sk, origIdx) => {
+        const meta = order.get(sk.id);
+        return {
+          ...sk,
+          hotkey: meta ? meta.hotkey : '',
+          slot: meta ? meta.slot : 'basic',
+          _ord: meta ? meta.idx : 1000 + origIdx,
+        };
+      })
+      .sort((a, b) => a._ord - b._ord);
+  }
+
   function evaluateBuild(hero, lookupData, build, lang) {
     const itemsById = new Map(simData.items.map((x) => [x.id, x]));
     const supportById = new Map(simData.supportAugments.map((x) => [x.id, x]));
-    const heroSkills = (lookupData.skillAugments && lookupData.skillAugments[hero.id]) || [];
+    const heroSkills = orderedHeroSkills(hero, lookupData);
 
     const augIndex = new Map();
     heroSkills.forEach((sk) => {
@@ -391,7 +411,7 @@
 
     if (window.__hideItemPop) window.__hideItemPop();
     const res = evaluateBuild(hero, lookupData, build, lang);
-    const heroSkills = (lookupData.skillAugments && lookupData.skillAugments[hero.id]) || [];
+    const heroSkills = orderedHeroSkills(hero, lookupData);
     const supportById = new Map(simData.supportAugments.map((x) => [x.id, x]));
     const augMap = new Map();
     heroSkills.forEach((sk) => sk.augments.forEach((a) => augMap.set(a.id, { sk, aug: a })));
@@ -707,10 +727,15 @@
           ? `<span class="pill ach card-corner">${esc(tr.level)} ${sr.baseLvl} → ${sr.effLvl}</span>`
           : `<span class="sim-lvl-tag card-corner">${esc(tr.level)} ${sr.baseLvl}</span>`;
 
+        const keyBadge = sk.hotkey
+          ? `<span class="skill-keycap sim-keycap">${esc(sk.hotkey)}</span>`
+          : (sk.slot === 'innate' ? `<span class="skill-tag slot-innate">${esc(tr.innate)}</span>` : '');
+
         return `
           <article class="sim-skill-card ${sr.changed ? 'changed' : ''}">
             <div class="sim-skill-head">
               <img src="${esc(sk.icon)}" alt="${esc(iName(sk))}">
+              ${keyBadge}
               <div class="item-title">${esc(iName(sk))}</div>
               ${lvlBadge}
             </div>
@@ -732,7 +757,17 @@
     container.innerHTML = `
       <div class="sim-shell">
         <div class="sim-columns">
-          <section class="sim-left-col">
+          <section class="sim-skills-col">
+            <div class="sim-col-head">
+              <div class="sim-title-wrap">
+                <span class="sim-panel-title">${esc(tr.skillsTitle)}</span>
+                ${renderInfoTip(tr.skillsTip)}
+              </div>
+            </div>
+            <div class="sim-skills-grid">${skillCardsHtml}</div>
+          </section>
+
+          <section class="sim-inv-col">
             <div class="sim-col-head">
               <div class="sim-title-wrap">
                 <span class="sim-panel-title">${esc(tr.invTitle)}</span>
@@ -743,21 +778,11 @@
               </div>
             </div>
             <div class="sim-inv-row">
-              <div class="sim-inv-grid">${invHtml}</div>
               ${aghsColHtml}
+              <div class="sim-inv-grid">${invHtml}</div>
             </div>
             ${pickerHtml}
             ${workbenchHtml}
-          </section>
-
-          <section class="sim-right-col">
-            <div class="sim-col-head">
-              <div class="sim-title-wrap">
-                <span class="sim-panel-title">${esc(tr.skillsTitle)}</span>
-                ${renderInfoTip(tr.skillsTip)}
-              </div>
-            </div>
-            <div class="sim-skills-grid">${skillCardsHtml}</div>
           </section>
         </div>
       </div>`;

@@ -2020,7 +2020,7 @@ mark.dc-change {
 }
 .sim-columns {
   display: grid;
-  grid-template-columns: minmax(360px, 500px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 500px);
   gap: 16px;
   align-items: start;
 }
@@ -2115,7 +2115,7 @@ mark.dc-change {
 /* 3x2 Inventory + Right 1x2 Scepter & Shard Column */
 .sim-inv-row {
   display: grid;
-  grid-template-columns: 1fr 84px;
+  grid-template-columns: 84px 1fr;
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -2508,11 +2508,17 @@ mark.dc-change {
   line-height: 1.45;
 }
 
-/* Right Column: Live Skill Panel Only */
+/* Left Column: Live Skill Panel */
 .sim-skills-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 10px;
+}
+.sim-keycap {
+  min-width: 21px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 10.8px;
 }
 .sim-skill-card {
   background: var(--card-bg);
