@@ -1044,6 +1044,13 @@
     let title = '';
     let bodyHtml = '';
 
+    const renderPopImg = (colorSrc, alt, isLit) => {
+      if (isLit) return `<img src="${esc(colorSrc)}" alt="${esc(alt)}" decoding="async">`;
+      const graySrc = state.grayCache.get(colorSrc);
+      if (graySrc) return `<img class="is-baked-gray" src="${esc(graySrc)}" alt="${esc(alt)}" decoding="async">`;
+      return `<img src="${esc(colorSrc)}" alt="${esc(alt)}" decoding="async">`;
+    };
+
     if (cat === 'heroes') {
       const hero = rel.heroById.get(id);
       if (!hero) return;
@@ -1053,23 +1060,31 @@
       if (!svs.length && !ants.length) return;
 
       if (svs.length) {
+        let svLit = 0;
         const icons = svs.map((sv) => {
+          const isLit = state.lit.souvenirs.has(sv.id);
+          if (isLit) svLit += 1;
           const nm = itemName(sv);
           const kindCls = sv.kind ? ` kind-${sv.kind}` : '';
-          return `<button type="button" class="ach-pop-icon is-item${kindCls}" data-ach-nav-tab="souvenirs" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(sv.id)}" title="${esc(nm)}" aria-label="${esc(nm)}"><img src="${esc(sv.icon)}" alt="${esc(nm)}" decoding="async"></button>`;
+          const tip = `${nm} · ${isLit ? t.litWord : t.unlitWord}`;
+          return `<button type="button" class="ach-pop-icon is-item${kindCls}${isLit ? ' is-lit' : ''}" data-ach-nav-tab="souvenirs" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(sv.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(sv.icon, nm, isLit)}</button>`;
         }).join('');
         bodyHtml += `<div class="ach-pop-group">
-          <div class="ach-pop-ghead"><span>${esc(t.popSouvenirs)}</span><strong>${svs.length}</strong></div>
+          <div class="ach-pop-ghead"><span>${esc(t.popSouvenirs)}</span><strong>${svLit} / ${svs.length}</strong></div>
           <div class="ach-pop-icons">${icons}</div>
         </div>`;
       }
       if (ants.length) {
+        let antLit = 0;
         const icons = ants.map((ant) => {
+          const isLit = state.lit.antiques.has(ant.id);
+          if (isLit) antLit += 1;
           const nm = itemName(ant);
-          return `<button type="button" class="ach-pop-icon is-item is-antique" data-ach-nav-tab="antiques" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(ant.id)}" title="${esc(nm)}" aria-label="${esc(nm)}"><img src="${esc(ant.icon)}" alt="${esc(nm)}" decoding="async"></button>`;
+          const tip = `${nm} · ${isLit ? t.litWord : t.unlitWord}`;
+          return `<button type="button" class="ach-pop-icon is-item is-antique${isLit ? ' is-lit' : ''}" data-ach-nav-tab="antiques" data-ach-nav-hero="${esc(id)}" data-ach-nav-target="${esc(ant.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(ant.icon, nm, isLit)}</button>`;
         }).join('');
         bodyHtml += `<div class="ach-pop-group">
-          <div class="ach-pop-ghead"><span>${esc(t.popAntiques)}</span><strong>${ants.length}</strong></div>
+          <div class="ach-pop-ghead"><span>${esc(t.popAntiques)}</span><strong>${antLit} / ${ants.length}</strong></div>
           <div class="ach-pop-icons">${icons}</div>
         </div>`;
       }
@@ -1078,12 +1093,16 @@
       const heroes = (cat === 'souvenirs' ? rel.souvenirToHeroes.get(id) : rel.antiqueToHeroes.get(id)) || [];
       if (!item || !heroes.length) return;
       title = itemName(item);
+      let hLit = 0;
       const icons = heroes.map((h) => {
+        const isLit = state.lit.heroes.has(h.id);
+        if (isLit) hLit += 1;
         const nm = itemName(h);
-        return `<button type="button" class="ach-pop-icon is-hero" data-ach-nav-tab="augments" data-ach-nav-hero="${esc(h.id)}" data-ach-nav-target="${esc(h.id)}" title="${esc(nm)}" aria-label="${esc(nm)}"><img src="${esc(h.portrait)}" alt="${esc(nm)}" decoding="async"></button>`;
+        const tip = `${nm} · ${isLit ? t.litWord : t.unlitWord}`;
+        return `<button type="button" class="ach-pop-icon is-hero${isLit ? ' is-lit' : ''}" data-ach-nav-tab="heroes" data-ach-nav-hero="${esc(h.id)}" data-ach-nav-target="${esc(h.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(h.portrait, nm, isLit)}</button>`;
       }).join('');
       bodyHtml = `<div class="ach-pop-group">
-        <div class="ach-pop-ghead"><span>${esc(t.popHeroes)}</span><strong>${heroes.length}</strong></div>
+        <div class="ach-pop-ghead"><span>${esc(t.popHeroes)}</span><strong>${hLit} / ${heroes.length}</strong></div>
         <div class="ach-pop-icons is-heroes">${icons}</div>
       </div>`;
     } else {
