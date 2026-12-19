@@ -1165,7 +1165,7 @@
         if (isLit) hLit += 1;
         const nm = itemName(h);
         const tip = `${nm} · ${isLit ? t.litWord : t.unlitWord}`;
-        return `<button type="button" class="ach-pop-icon is-hero${isLit ? ' is-lit' : ''}" data-ach-nav-tab="heroes" data-ach-nav-hero="${esc(h.id)}" data-ach-nav-target="${esc(h.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(h.portrait, nm, isLit)}</button>`;
+        return `<button type="button" class="ach-pop-icon is-hero${isLit ? ' is-lit' : ''}" data-ach-nav-tab="skills" data-ach-nav-hero="${esc(h.id)}" data-ach-nav-target="${esc(h.id)}" title="${esc(tip)}" aria-label="${esc(tip)}">${renderPopImg(h.portrait, nm, isLit)}</button>`;
       }).join('');
       bodyHtml = `<div class="ach-pop-group">
         <div class="ach-pop-ghead"><span>${esc(t.popHeroes)}</span><strong>${hLit} / ${heroes.length}</strong></div>
