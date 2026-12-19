@@ -114,10 +114,146 @@
     pendingHoverBadge: null,
     rafId: 0,
     rafAction: null,
+    grayCache: new Map(),
+    grayQueue: [],
+    grayRunning: false,
   };
 
-  const HOVER_ENTER_MS = 140;
-  const HOVER_LEAVE_MS = 100;
+  const HOVER_ENTER_MS = 180;
+  const HOVER_LEAVE_MS = 120;
+
+  // Bake dimmed grayscale bitmaps once on idle so 246 badges require ZERO live CSS filter passes.
+  const bakeCanvas = document.createElement('canvas');
+  bakeCanvas.width = 112;
+  bakeCanvas.height = 112;
+  const bakeCtx = bakeCanvas.getContext('2d', { willReadFrequently: true });
+  let supportsWebpEncode = null;
+
+  function bakeGrayDataUrl(img, alignY) {
+    if (!bakeCtx || !img || !img.naturalWidth || !img.naturalHeight) return '';
+    bakeCtx.clearRect(0, 0, 112, 112);
+    const ir = img.naturalWidth / img.naturalHeight;
+    let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+    if (ir > 1) {
+      sw = img.naturalHeight;
+      sx = (img.naturalWidth - sw) / 2;
+    } else if (ir < 1) {
+      sh = img.naturalWidth;
+      sy = (img.naturalHeight - sh) * alignY;
+    }
+    bakeCtx.drawImage(img, sx, sy, sw, sh, 0, 0, 112, 112);
+    try {
+      const idata = bakeCtx.getImageData(0, 0, 112, 112);
+      const p = idata.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const lum = (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) * 0.42;
+        p[i] = lum;
+        p[i + 1] = lum * 0.98;
+        p[i + 2] = lum * 1.06;
+      }
+      bakeCtx.putImageData(idata, 0, 0);
+      if (supportsWebpEncode === null) {
+        const probe = bakeCanvas.toDataURL('image/webp', 0.8);
+        supportsWebpEncode = probe.startsWith('data:image/webp');
+        if (supportsWebpEncode) return probe;
+      }
+      return supportsWebpEncode
+        ? bakeCanvas.toDataURL('image/webp', 0.8)
+        : bakeCanvas.toDataURL('image/jpeg', 0.8);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function applyBadgeBitmap(btn, isLit) {
+    const img = btn && btn.querySelector('.ach-orb img');
+    if (!img) return;
+    const colorSrc = img.dataset.colorSrc;
+    if (!colorSrc) return;
+    if (isLit) {
+      if (img.getAttribute('src') !== colorSrc) img.src = colorSrc;
+      img.classList.remove('is-baked-gray');
+    } else {
+      const graySrc = state.grayCache.get(colorSrc);
+      if (graySrc) {
+        if (img.getAttribute('src') !== graySrc) img.src = graySrc;
+        img.classList.add('is-baked-gray');
+      }
+    }
+  }
+
+  function drainGrayQueue() {
+    if (!state.grayQueue.length) {
+      state.grayRunning = false;
+      return;
+    }
+    const BATCH = 14;
+    let processed = 0;
+    while (state.grayQueue.length && processed < BATCH) {
+      const item = state.grayQueue.shift();
+      const { img, btn, alignY } = item;
+      const colorSrc = img.dataset.colorSrc;
+      if (!colorSrc) continue;
+      let graySrc = state.grayCache.get(colorSrc);
+      if (!graySrc) {
+        if (!img.complete || !img.naturalWidth) continue;
+        graySrc = bakeGrayDataUrl(img, alignY);
+        if (graySrc) state.grayCache.set(colorSrc, graySrc);
+      }
+      if (graySrc && !btn.classList.contains('is-lit')) {
+        img.src = graySrc;
+        img.classList.add('is-baked-gray');
+      }
+      processed += 1;
+    }
+    if (state.grayQueue.length) {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(drainGrayQueue, { timeout: 250 });
+      } else {
+        setTimeout(drainGrayQueue, 16);
+      }
+    } else {
+      state.grayRunning = false;
+    }
+  }
+
+  function scheduleGrayBake(img, btn, alignY) {
+    state.grayQueue.push({ img, btn, alignY });
+    if (state.grayRunning) return;
+    state.grayRunning = true;
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(drainGrayQueue, { timeout: 250 });
+    } else {
+      setTimeout(drainGrayQueue, 16);
+    }
+  }
+
+  function initGrayscaleBaking() {
+    if (!state.host) return;
+    state.grayQueue.length = 0;
+    state.host.querySelectorAll('.ach-badge').forEach((btn) => {
+      const img = btn.querySelector('.ach-orb img');
+      if (!img) return;
+      const colorSrc = img.dataset.colorSrc;
+      if (!colorSrc) return;
+      const alignY = btn.dataset.achCat === 'heroes' ? 0.18 : 0.5;
+      const cached = state.grayCache.get(colorSrc);
+      if (cached) {
+        if (!btn.classList.contains('is-lit')) {
+          img.src = cached;
+          img.classList.add('is-baked-gray');
+        }
+        return;
+      }
+      if (img.complete && img.naturalWidth) {
+        scheduleGrayBake(img, btn, alignY);
+      } else {
+        img.addEventListener('load', () => {
+          if (!state.grayCache.has(colorSrc)) scheduleGrayBake(img, btn, alignY);
+        }, { once: true });
+      }
+    });
+  }
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -241,7 +377,7 @@
       const kindCls = cat === 'souvenirs' && item.kind ? ` kind-${item.kind}` : '';
       const name = itemName(item);
       return `<button type="button" class="ach-badge ach-cat-${cat}${kindCls}${isLit ? ' is-lit' : ''}" data-ach-cat="${cat}" data-ach-id="${esc(item.id)}" aria-pressed="${isLit ? 'true' : 'false'}" title="${esc(badgeTitle(cat, item, isLit))}">
-        <span class="ach-orb"><img src="${esc(imgUrl)}" alt="${esc(name)}" loading="lazy" decoding="async"></span>
+        <span class="ach-orb"><img src="${esc(imgUrl)}" data-color-src="${esc(imgUrl)}" alt="${esc(name)}" loading="lazy" decoding="async"></span>
         <span class="ach-name">${esc(name)}</span>
       </button>`;
     }).join('');
@@ -251,7 +387,7 @@
         <div class="ach-sec-title-wrap">
           <span class="ach-sec-ico">${iconSvg}</span>
           <h3 class="ach-sec-title">${esc(title)}</h3>
-          <span class="ach-link-pill" data-ach-link-pill="${cat}" hidden></span>
+          <span class="ach-link-pill" data-ach-link-pill="${cat}" aria-live="polite"></span>
         </div>
         <div class="ach-sec-progress">
           <span class="ach-sec-bar-track"><span class="ach-sec-bar-fill" data-ach-sec-bar="${cat}" style="width:${pct.toFixed(1)}%"></span></span>
@@ -329,6 +465,7 @@
     state.built = true;
     state.lastRenderedLang = state.lang;
     indexDomCaches();
+    initGrayscaleBaking();
   }
 
   function buildRelations(data) {
@@ -426,11 +563,9 @@
     }
     if (state.activeSecFocus.size) {
       state.activeSecFocus.forEach((cat) => {
-        const sec = state.secEls[cat];
-        if (sec) sec.classList.remove('has-link-focus');
         const pill = state.linkBadges[cat];
         if (pill) {
-          pill.hidden = true;
+          pill.classList.remove('is-shown');
           pill.textContent = '';
         }
       });
@@ -500,22 +635,14 @@
     });
     state.activeLinkedEls = nextArr;
 
-    // Sync section focus classes & header count pills.
+    // Sync section header count pills without touching section layout or 184 sibling badges.
     state.activeSecFocus.forEach((oldCat) => {
       if (!nextFocusCats.has(oldCat)) {
-        const sec = state.secEls[oldCat];
-        if (sec) sec.classList.remove('has-link-focus');
         const pill = state.linkBadges[oldCat];
         if (pill) {
-          pill.hidden = true;
+          pill.classList.remove('is-shown');
           pill.textContent = '';
         }
-      }
-    });
-    nextFocusCats.forEach((newCat) => {
-      if (!state.activeSecFocus.has(newCat)) {
-        const sec = state.secEls[newCat];
-        if (sec) sec.classList.add('has-link-focus');
       }
     });
     state.activeSecFocus = nextFocusCats;
@@ -525,7 +652,7 @@
       const pill = state.linkBadges[targetCat];
       if (pill) {
         pill.textContent = text;
-        pill.hidden = !text;
+        pill.classList.toggle('is-shown', Boolean(text));
       }
     }
   }
@@ -600,6 +727,7 @@
     state.host.querySelectorAll('.ach-badge.is-lit').forEach((btn) => {
       btn.classList.remove('is-lit');
       btn.setAttribute('aria-pressed', 'false');
+      applyBadgeBitmap(btn, false);
     });
     updateProgressDom();
   }
@@ -614,6 +742,7 @@
     else set.delete(id);
     btn.classList.toggle('is-lit', nextLit);
     btn.setAttribute('aria-pressed', nextLit ? 'true' : 'false');
+    applyBadgeBitmap(btn, nextLit);
 
     const list = state.data[cat] || [];
     const item = list.find((x) => x.id === id);

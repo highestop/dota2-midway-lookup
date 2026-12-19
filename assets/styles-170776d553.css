@@ -2830,15 +2830,12 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   gap: 7px;
   padding: 6px 12px;
   border-radius: 10px;
-  background: rgba(12, 10, 19, 0.74);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  background: rgba(12, 10, 19, 0.84);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   color: var(--text-soft);
   font-size: 12.5px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), color 0.16s var(--ease);
 }
 .ach-stat-pill:hover {
   transform: translateY(-1px);
@@ -2872,7 +2869,6 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   width: clamp(180px, 20vw, 260px);
   height: auto;
   display: block;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.8));
   pointer-events: none;
 }
 .ach-poster-actions {
@@ -2921,11 +2917,8 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   font-size: 12.5px;
   font-weight: 700;
   color: var(--text-soft);
-  background: rgba(14, 12, 22, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(14, 12, 22, 0.84);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-  transition: transform 0.16s var(--ease), background 0.16s var(--ease), box-shadow 0.16s var(--ease), color 0.16s var(--ease);
 }
 .ach-reset-btn:hover:not(:disabled) {
   transform: translateY(-1px);
@@ -2942,7 +2935,6 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 /* Three Showcase Wall Cards */
 .ach-section {
   position: relative;
-  contain: layout style paint;
   padding: 18px 20px 22px;
   border-radius: var(--r-xl, 18px);
   background:
@@ -3003,7 +2995,9 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 .ach-link-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  justify-content: center;
+  width: 72px;
+  height: 20px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 750;
@@ -3011,8 +3005,10 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   color: #b8e7ff;
   background: rgba(94, 200, 255, 0.16);
   box-shadow: inset 0 0 0 1px rgba(94, 200, 255, 0.56);
+  contain: strict;
+  visibility: hidden;
 }
-.ach-link-pill[hidden] { display: none; }
+.ach-link-pill.is-shown { visibility: visible; }
 
 .ach-sec-progress {
   display: inline-flex;
@@ -3063,7 +3059,8 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   appearance: none;
   border: 0;
   background: transparent;
-  padding: 4px 2px;
+  border-radius: 12px;
+  padding: 6px 3px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3086,7 +3083,6 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   height: 62px;
   border-radius: 50%;
   background: #0c0a12;
-  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.78);
 }
 .ach-grid-souvenirs .ach-orb {
   width: 54px;
@@ -3105,6 +3101,10 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   filter: grayscale(1) brightness(0.42) contrast(0.95);
   opacity: 0.78;
 }
+.ach-orb img.is-baked-gray {
+  filter: none;
+  opacity: 1;
+}
 .ach-cat-heroes .ach-orb img {
   object-position: center 18%;
 }
@@ -3117,36 +3117,22 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14);
   pointer-events: none;
 }
-/* Hover-link corner marker (only mounted on cross-linked badges for zero idle layer cost) */
-.ach-badge.is-linked .ach-orb::before {
-  content: "";
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #5ec8ff;
-  border: 2px solid #09080d;
-  pointer-events: none;
-  z-index: 3;
-}
 
 .ach-name {
   width: 100%;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
-  color: rgba(164, 156, 180, 0.62);
+  color: rgba(164, 156, 180, 0.64);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Lightweight hover cue (zero filter/shadow animation so sweeping across 246 badges stays 60fps+) */
-.ach-badge:hover .ach-orb::after {
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.42);
+/* Lightweight hover cue (zero layout, zero filter, zero shadow repaint) */
+.ach-badge:hover {
+  background: rgba(255, 255, 255, 0.045);
 }
 .ach-badge:hover .ach-name {
   color: var(--text-soft);
@@ -3154,9 +3140,7 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 
 /* Lit / Collected state: vivid full-color + luminous semantic inner ring & soft aura */
 .ach-badge.is-lit .ach-orb {
-  box-shadow:
-    0 0 14px -2px rgba(var(--ach-rgb), 0.54),
-    0 6px 14px -6px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 12px -2px rgba(var(--ach-rgb), 0.5);
 }
 .ach-badge.is-lit .ach-orb img {
   filter: none;
@@ -3167,28 +3151,25 @@ a[href], button, [role="link"], [role="button"] { cursor: default; }
 }
 .ach-badge.is-lit .ach-name {
   color: var(--text);
-  font-weight: 700;
 }
 
-/* Cross-Link Hover Highlight: zero-blur crisp sky-cyan outline + corner dot (NEVER alters lit/unlit color!) */
-.ach-section.has-link-focus .ach-badge:not(.is-linked):not(.is-hover-source) {
-  opacity: 0.25;
+/* Cross-Link Hover Highlight: zero-layout, zero-layer-churn cyan spotlight + crisp outline (NEVER touches non-linked siblings or lit/unlit color!) */
+.ach-badge.is-hover-source {
+  background: rgba(255, 227, 153, 0.12);
 }
 .ach-badge.is-hover-source .ach-orb {
   outline: 2.5px solid #ffe399;
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .ach-badge.is-linked {
-  opacity: 1;
-  z-index: 2;
+  background: rgba(76, 201, 255, 0.16);
 }
 .ach-badge.is-linked .ach-orb {
   outline: 2.5px solid #5ec8ff;
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .ach-badge.is-linked .ach-name {
-  color: #a8e1ff;
-  font-weight: 700;
+  color: #8ee4ff;
 }
 
 /* Share Image Preview Modal */
