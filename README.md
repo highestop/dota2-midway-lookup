@@ -14,24 +14,25 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 1. Hero Roster & Navigation
 
-- **Select any hero**: Pick from all `31` playable heroes in the top portrait roster. While scrolling, the selected hero bar pins under the top navigation bar with a `↑ Heroes` button to return to the roster.
+- **Select any hero**: Pick from all `31` playable heroes in the top portrait roster.
 - **Switch tabs**: Navigate across `Augments` (default), `Souvenirs`, `Antiques`, and `Build Sim` from the top bar. Badge numbers update per hero.
 - **Switch language (`中文 / EN`)**: Toggle instantly between official Chinese and English localization; your choice is saved locally.
 - **Share direct links**: URL hashes preserve the active hero and tab (for example, `#hero=timbersaw&tab=augments`).
 
 ### 2. Skills & Augments (`Augments` — Default)
 
-- **In-game skill bar quick jump**: All `191` playable hero skills appear in exact Dota 2 HUD order (`Innate → Q → W → E → D / F → R → extra stance/invoked/song skills`). Click any skill in the top skill bar to jump straight to its card; amber dots mark skills changed in Dark Carnival.
+- **In-game skill bar & horizontal HUD grid**: All `191` playable hero skills appear in exact Dota 2 HUD order (`Innate → Q → W → E → D / F → R → extra stance/invoked/song skills`) across both the top quick-jump skill bar and the horizontal card grid below. Click any skill in the top bar to jump straight to its card; amber dots mark skills changed in Dark Carnival.
+- **Visual distinction by skill origin**: Both the top skill bar and skill cards visually distinguish **Innate** (emerald), **Basic** (obsidian), **Ultimate** (warm gold), **Aghanim's Shard-granted** (purple), and **Aghanim's Scepter-granted** (sky blue) abilities at a glance.
 - **Spot Dark Carnival mode differences at a glance**:
-    - Cards with mode changes carry warm gold accents and a badge (`Mode Rework`, `Mode Changed`, or `Mode Tuned`).
+    - Mode-changed abilities carry warm amber badges (`Mode Rework`, `Mode Changed`, or `Mode Tuned`).
     - Replaced abilities display a top banner naming the regular Dota 2 skill they replace, and heroes with removed skills (such as Oracle and Spirit Breaker) show a top notice banner.
     - Modified mechanics inside skill and Scepter/Shard descriptions are highlighted inline, while changed cooldowns, mana costs, cast ranges, and stat values show strikethrough regular-mode baselines (`Reg ...`) or `New` tags.
-- **Full base data, Scepter/Shard & Augments side by side**: Each horizontal card pairs the skill description, base attributes/vitals, and Aghanim's Scepter/Shard upgrades on the left with all `555` color-coded 4-tier Skill Augments (`Common`, `Uncommon`, `Rare`, `Legendary`) on the right.
+- **Vertical card flow with hover rarity tooltips**: Each card stacks the skill description, base attributes/vitals, Aghanim's Scepter/Shard upgrades, and all `555` color-coded 4-tier Skill Augments vertically; hover or focus any tier pill to see its exact rarity (`Common`, `Uncommon`, `Rare`, `Legendary`).
 
 ### 3. Souvenirs (`Souvenirs`)
 
-- Browse all `184` active Souvenirs eligible for the selected hero and filter by pool (`All`, `Hero`, `Shared`, `Flex`).
-- Each card shows structured stats, full passive/active effects, and dedicated Rare/Legendary **Souvenir Augments** inline at the bottom.
+- Browse all `184` active Souvenirs eligible for the selected hero; each card's top-right icon distinguishes its pool (`Hero`, `Shared`, `Flex`).
+- Each card shows structured stats, full passive/active effects, and inline **Souvenir Augments** with hover rarity tooltips at the bottom.
 
 ### 4. Antiques (`Antiques`)
 
@@ -43,7 +44,7 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 5. Build Simulator (`Build Sim`)
 
-- Mirrors Dota 2's in-game HUD: **Live Skill Stats** on the left, **Aghanim's Scepter / Shard** toggles in the middle, and the **6-Slot Inventory & Socket Workbench** on the right.
+- Mirrors Dota 2's in-game HUD: **Live Skill Stats** on the left, **Aghanim's Scepter / Shard** toggles in the middle, and the **Inventory & Socket Workbench** on the right.
 - **Build & test live calculations**:
     - Click any inventory slot to equip an Antique or regular item, and toggle Scepter/Shard to preview their effects.
     - Click item sockets to inlay Skill Augments or Support/Item Augments, adjust rarity tiers (`C / U / R / L`), and reorder sockets (`↑ / ↓`) to optimize `Adjacent Amplifier` multipliers.

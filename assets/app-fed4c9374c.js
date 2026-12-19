@@ -182,15 +182,11 @@
     lang: detectInitialLang(),
     selectedHeroId: 'legion-commander',
     subtab: 'augments',
-    svFilter: 'all',
   };
 
   const dom = {
     heroTiles: new Map(),   // heroId -> { btn, nameEl, imgEl, hero }
-    stageBuilt: false,
-    stagePortrait: null,
-    stageName: null,
-    stageAlt: null,
+    tabsBound: false,
     tabAntBtn: null,
     tabAntLabel: null,
     tabAntCount: null,
@@ -203,10 +199,6 @@
     tabSimBtn: null,
     tabSimLabel: null,
     simHost: null,
-    augLegend: null,
-    svChipGroup: null,
-    svChips: new Map(),     // filterKey -> { btn, labelEl, countEl }
-    backTopBtn: null,
     panelCache: new Map(),  // `${lang}:${heroId}:${subtab}` -> { root, cards, emptyEl }
   };
 
@@ -417,36 +409,8 @@
     roster.scrollTo({ left: roster.scrollLeft + (b.left - r.left) - (r.width - b.width) / 2, behavior: 'smooth' });
   }
 
-  function buildStageBarOnce() {
-    if (dom.stageBuilt) return;
-    const bar = el('stage-bar');
-    bar.innerHTML = `
-      <div class="stage-hero">
-        <div class="stage-portrait"><img id="stage-hero-img" alt="" decoding="async"></div>
-        <div class="stage-hero-text">
-          <div class="stage-hero-name" id="stage-hero-name"></div>
-          <div class="stage-hero-en" id="stage-hero-alt"></div>
-        </div>
-      </div>
-      <div class="stage-controls">
-        <div class="mini-chips is-hidden" id="sv-chip-group">
-          <button type="button" class="mini-chip sv-chip-all" data-sv-filter="all"><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip sv-chip-specific" data-sv-filter="specific"><span class="sv-chip-ico">${SV_KIND_SVGS.specific}</span><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip sv-chip-hybrid" data-sv-filter="hybrid"><span class="sv-chip-ico">${SV_KIND_SVGS.hybrid}</span><span data-chip-label></span> <span data-chip-count>0</span></button>
-          <button type="button" class="mini-chip sv-chip-flex" data-sv-filter="flex"><span class="sv-chip-ico">${SV_KIND_SVGS.flex}</span><span data-chip-label></span> <span data-chip-count>0</span></button>
-        </div>
-        <div class="rarity-legend is-hidden" id="aug-legend">
-          <span class="rarity-dot-pill t0" data-r-idx="0"></span>
-          <span class="rarity-dot-pill t1" data-r-idx="1"></span>
-          <span class="rarity-dot-pill t2" data-r-idx="2"></span>
-          <span class="rarity-dot-pill t3" data-r-idx="3"></span>
-        </div>
-        <button type="button" class="back-top-btn" id="back-top-btn" data-back-heroes="1"></button>
-      </div>`;
-
-    dom.stagePortrait = el('stage-hero-img');
-    dom.stageName = el('stage-hero-name');
-    dom.stageAlt = el('stage-hero-alt');
+  function bindTabElsOnce() {
+    if (dom.tabsBound) return;
     dom.tabAntBtn = el('tab-ant-btn');
     dom.tabAntLabel = el('tab-ant-label');
     dom.tabAntCount = el('tab-ant-count');
@@ -458,18 +422,7 @@
     dom.tabAugCount = el('tab-aug-count');
     dom.tabSimBtn = el('tab-sim-btn');
     dom.tabSimLabel = el('tab-sim-label');
-    dom.augLegend = el('aug-legend');
-    dom.svChipGroup = el('sv-chip-group');
-    dom.backTopBtn = el('back-top-btn');
-
-    dom.svChipGroup.querySelectorAll('[data-sv-filter]').forEach((btn) => {
-      dom.svChips.set(btn.dataset.svFilter, {
-        btn,
-        labelEl: btn.querySelector('[data-chip-label]'),
-        countEl: btn.querySelector('[data-chip-count]'),
-      });
-    });
-    dom.stageBuilt = true;
+    dom.tabsBound = true;
   }
 
   // ---------------------------------------------------------------------------
@@ -767,7 +720,6 @@
     hidePop();
     state.selectedHeroId = heroId;
     state.subtab = 'antiques';
-    state.svFilter = 'all';
     history.replaceState(null, '', `#hero=${state.selectedHeroId}`);
     updateHeroRosterState();
     revealActiveHero();
@@ -785,8 +737,7 @@
     const card = document.getElementById(`ant-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
     hidePop();
-    const bar = el('stage-bar');
-    const offset = stickyMetrics.stageTop + (bar ? bar.offsetHeight : 0) + 12;
+    const offset = stickyMetrics.stageTop + 12;
     window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
     card.classList.remove('is-flash');
     void card.offsetWidth;
@@ -798,8 +749,7 @@
   function jumpToSkill(id) {
     const card = document.getElementById(`skill-${id}`);
     if (!card || !el('stage-content').contains(card)) return;
-    const bar = el('stage-bar');
-    const offset = stickyMetrics.stageTop + (bar ? bar.offsetHeight : 0) + 12;
+    const offset = stickyMetrics.stageTop + 12;
     window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
     card.classList.remove('is-flash');
     void card.offsetWidth;
@@ -981,8 +931,9 @@
       root.appendChild(emptyEl);
     } else if (subtab === 'augments') {
       root.className = 'augments-panel';
-      const listEl = document.createElement('div');
-      listEl.className = 'skills-list';
+      const gridEl = document.createElement('div');
+      gridEl.className = 'skills-grid';
+      emptyEl.style.gridColumn = '1 / -1';
       emptyEl.textContent = tr.emptyAugments;
 
       const augSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
@@ -991,21 +942,26 @@
       const scepterIcon = state.data.meta && state.data.meta.scepterIcon;
       const shardIcon = state.data.meta && state.data.meta.shardIcon;
 
-      // Compact in-game HUD skill-bar strip at the top for instant overview & jump-to-card
+      // Top HUD skill-bar quick-jump strip with distinct visual styling for Innate / Regular / Shard / Scepter
       if (abilities.length) {
         const nav = document.createElement('nav');
         nav.className = 'skill-bar-nav';
         nav.setAttribute('aria-label', tr.tabAugments);
         nav.innerHTML = abilities.map((sk) => {
           const md = sk.modeDiff || null;
-          const keyLabel = sk.hotkey || (sk.slot === 'innate' ? tr.skillSlot.innate : '');
-          const keyCls = sk.hotkey ? 'is-key' : 'is-innate';
+          const slot = sk.slot || 'basic';
+          const keyLabel = sk.hotkey || (slot === 'innate' ? tr.skillSlot.innate : '');
+          const keyCls = sk.hotkey ? `is-key origin-${esc(slot)}` : 'is-innate';
+          const originBadge = (slot === 'scepter' || slot === 'shard')
+            ? `<span class="skill-bar-origin origin-${esc(slot)}">${esc(tr.skillSlot[slot])}</span>`
+            : '';
           const diffDot = md ? `<span class="skill-bar-dot mode-${esc(md.kind)}" aria-hidden="true"></span>` : '';
-          return `<button type="button" class="skill-bar-btn${md ? ` has-diff mode-${esc(md.kind)}` : ''}" data-jump-skill="${esc(sk.id)}" title="${esc(primaryName(sk))}">
+          return `<button type="button" class="skill-bar-btn origin-${esc(slot)}${md ? ` has-diff mode-${esc(md.kind)}` : ''}" data-jump-skill="${esc(sk.id)}" title="${esc(primaryName(sk))}">
             <span class="skill-bar-ico"><img src="${esc(sk.icon)}" alt="" decoding="async">${diffDot}</span>
             <span class="skill-bar-meta">
               ${keyLabel ? `<span class="skill-bar-key ${keyCls}">${esc(keyLabel)}</span>` : ''}
               <span class="skill-bar-name">${esc(primaryName(sk))}</span>
+              ${originBadge}
             </span>
           </button>`;
         }).join('');
@@ -1023,19 +979,22 @@
 
       abilities.forEach((sk) => {
         const augments = augBySkillId.get(sk.id) || sk.augments || [];
-        const hasAugs = augments.length > 0;
         const md = sk.modeDiff || null;
+        const slot = sk.slot || 'basic';
         const card = document.createElement('article');
         const diffCls = md ? (md.kind === 'reworked' ? ' has-mode-diff is-reworked' : ' has-mode-diff') : '';
-        card.className = `skill-card${diffCls}${hasAugs ? '' : ' no-augments'}`;
+        card.className = `skill-card origin-${slot}${diffCls}`;
         card.id = `skill-${sk.id}`;
         card.dataset.filterKey = 'all';
 
-        // Header tags (hotkey keycap + slot + Dark Carnival mode diff badge)
-        const keycapHtml = sk.hotkey ? `<span class="skill-keycap">${esc(sk.hotkey)}</span>` : '';
+        // Header tags (hotkey keycap + origin slot badge + Dark Carnival mode diff badge)
+        const keycapHtml = sk.hotkey ? `<span class="skill-keycap origin-${esc(slot)}">${esc(sk.hotkey)}</span>` : '';
         const tags = [];
-        if (sk.slot && sk.slot !== 'basic' && tr.skillSlot[sk.slot]) {
-          tags.push(`<span class="skill-tag slot-${esc(sk.slot)}">${esc(tr.skillSlot[sk.slot])}</span>`);
+        if (slot !== 'basic' && tr.skillSlot[slot]) {
+          const originIco = slot === 'scepter' && scepterIcon
+            ? `<img class="skill-tag-ico" src="${esc(scepterIcon)}" alt="" decoding="async">`
+            : (slot === 'shard' && shardIcon ? `<img class="skill-tag-ico" src="${esc(shardIcon)}" alt="" decoding="async">` : '');
+          tags.push(`<span class="skill-tag slot-${esc(slot)}">${originIco}${esc(tr.skillSlot[slot])}</span>`);
         }
         if (md && tr.modeBadge[md.kind]) {
           tags.push(`<span class="skill-tag mode-${esc(md.kind)}">${esc(tr.modeBadge[md.kind])}</span>`);
@@ -1122,7 +1081,7 @@
         };
         const upgradesHtml = renderUpgrade(sk.scepter, 'scepter', scepterIcon) + renderUpgrade(sk.shard, 'shard', shardIcon);
 
-        // Skill augments section
+        // Skill augments section (stacked vertically below skill info inside the card, with hover rarity tooltips)
         const augRowsHtml = augments
           .map((aug) => {
             const statRows = aug.stats
@@ -1132,7 +1091,7 @@
                   .map((val, idx) => {
                     if (!val) return '';
                     const rName = tr.rarities[idx] || '';
-                    return `<span class="tier-pill t${idx}" title="${esc(rName)}">${esc(val)}</span>`;
+                    return `<span class="tier-pill t${idx}" tabindex="0" aria-label="${esc(rName)} ${esc(val)}">${esc(val)}<span class="tier-tip t${idx}" role="tooltip">${esc(rName)}</span></span>`;
                   })
                   .join('');
                 return `<div class="aug-stat-row"><span class="aug-stat-label">${esc(lbl)}</span><div class="tier-pills">${pills}</div></div>`;
@@ -1142,52 +1101,35 @@
           })
           .join('');
 
-        const headHtml = `
+        const augSectionHtml = augRowsHtml
+          ? `<div class="skill-aug-section">
+              <div class="skill-aug-head">
+                <span class="skill-aug-title">${UI_SVGS.sparkle}<span>${esc(tr.skillAugSection)}</span></span>
+                <span class="skill-count-pill">${esc(tr.augCountFmt(augments.length))}</span>
+              </div>
+              <div class="aug-list">${augRowsHtml}</div>
+            </div>`
+          : '';
+
+        card.innerHTML = `
           <div class="skill-head">
             <div class="skill-icon"><img src="${esc(sk.icon)}" alt="${esc(primaryName(sk))}" decoding="async"></div>
             <div class="skill-head-text">
               <div class="skill-title-row">${keycapHtml}<div class="item-title">${esc(primaryName(sk))}</div></div>
               ${tagsHtml}
             </div>
-          </div>`;
-
-        if (hasAugs) {
-          card.innerHTML = `
-            <div class="skill-main">
-              ${headHtml}
-              ${diffBannerHtml}
-              ${descHtml}
-              ${infoBoxHtml}
-              ${upgradesHtml}
-            </div>
-            <div class="skill-side">
-              <div class="skill-aug-section">
-                <div class="skill-aug-head">
-                  <span class="skill-aug-title">${UI_SVGS.sparkle}<span>${esc(tr.skillAugSection)}</span></span>
-                  <span class="skill-count-pill">${esc(tr.augCountFmt(augments.length))}</span>
-                </div>
-                <div class="aug-list">${augRowsHtml}</div>
-              </div>
-            </div>`;
-        } else {
-          // For 0-augment skills (e.g. Invoke, Crystal Clone, Minefield Sign), balance description on left and stats/upgrades on right.
-          card.innerHTML = `
-            <div class="skill-main">
-              ${headHtml}
-              ${diffBannerHtml}
-              ${descHtml}
-              ${upgradesHtml}
-            </div>
-            <div class="skill-side">
-              ${infoBoxHtml}
-            </div>`;
-        }
+          </div>
+          ${diffBannerHtml}
+          ${descHtml}
+          ${infoBoxHtml}
+          ${upgradesHtml}
+          ${augSectionHtml}`;
 
         cards.push(card);
-        listEl.appendChild(card);
+        gridEl.appendChild(card);
       });
-      listEl.appendChild(emptyEl);
-      root.appendChild(listEl);
+      gridEl.appendChild(emptyEl);
+      root.appendChild(gridEl);
       const entry = { root, cards, emptyEl, subtab };
       dom.panelCache.set(key, entry);
       return entry;
@@ -1229,13 +1171,16 @@
             <div class="sv-aug-section">
               <div class="sv-aug-head">
                 <span class="sv-aug-title">${UI_SVGS.sparkle}${esc(tr.svAugTitle)}</span>
-                <span class="sv-aug-legend"><span class="t2">${esc(tr.rarities[2])}</span> / <span class="t3">${esc(tr.rarities[3])}</span></span>
               </div>
               ${sv.augments.map((aug) => `
                 <div class="sv-aug-item">
                   ${aug.stats.map((st) => {
                     const lbl = state.lang === 'en' ? st.labelEn : st.label;
-                    const pills = st.tiers.map((val, idx) => val ? `<span class="tier-pill t${idx}" title="${esc(tr.rarities[idx] || '')}">${esc(val)}</span>` : '').join('');
+                    const pills = st.tiers.map((val, idx) => {
+                      if (!val) return '';
+                      const rName = tr.rarities[idx] || '';
+                      return `<span class="tier-pill t${idx}" tabindex="0" aria-label="${esc(rName)} ${esc(val)}">${esc(val)}<span class="tier-tip t${idx}" role="tooltip">${esc(rName)}</span></span>`;
+                    }).join('');
                     return `<div class="aug-stat-row"><span class="aug-stat-label">${esc(lbl)}</span><div class="tier-pills">${pills}</div></div>`;
                   }).join('')}
                 </div>`).join('')}
@@ -1251,43 +1196,17 @@
     return entry;
   }
 
-  function applyPanelFilter(entry) {
-    const activeFilter = state.subtab === 'souvenirs' ? state.svFilter : 'all';
-    let visible = 0;
-    entry.cards.forEach((card) => {
-      const show = activeFilter === 'all' || card.dataset.filterKey === activeFilter;
-      card.classList.toggle('is-hidden', !show);
-      if (show) visible += 1;
-    });
-    entry.emptyEl.classList.toggle('is-hidden', visible > 0);
-  }
-
-  function updateStageBar(hero) {
-    buildStageBarOnce();
+  function updateTopTabs(hero) {
+    bindTabElsOnce();
     const tr = t();
-
-    if (dom.stagePortrait.getAttribute('src') !== hero.portrait) {
-      dom.stagePortrait.setAttribute('src', hero.portrait);
-      // Resolve against the page: url() inside a custom property resolves relative to the stylesheet.
-      el('stage-bar').style.setProperty('--hero-art', `url("${new URL(hero.portrait, document.baseURI).href}")`);
-    }
-    dom.stagePortrait.alt = primaryName(hero);
-    dom.stageName.textContent = primaryName(hero);
-    dom.stageAlt.textContent = state.lang === 'en' ? hero.name : hero.nameEn;
 
     dom.tabAntLabel.textContent = tr.tabAntiques;
     dom.tabSvLabel.textContent = tr.tabSouvenirs;
     dom.tabAugLabel.textContent = tr.tabAugments;
     dom.tabSimLabel.textContent = tr.tabSimulator;
-    dom.backTopBtn.textContent = tr.backHeroes;
 
     const heroAnts = heroAntiques(hero);
     const heroSvs = state.data.souvenirs.filter((sv) => sv.heroes.includes(hero.name));
-
-    const svSpec = heroSvs.filter((s) => s.kind === 'specific').length;
-    const svHyb = heroSvs.filter((s) => s.kind === 'hybrid').length;
-    const svFlex = heroSvs.filter((s) => s.kind === 'flex').length;
-
     const heroSkills = (state.data.skillAugments && state.data.skillAugments[hero.id]) || [];
     const augTotal = heroSkills.reduce((acc, sk) => acc + sk.augments.length, 0);
 
@@ -1298,25 +1217,9 @@
     dom.tabSvBtn.classList.toggle('active', state.subtab === 'souvenirs');
     dom.tabAugBtn.classList.toggle('active', state.subtab === 'augments');
     dom.tabSimBtn.classList.toggle('active', state.subtab === 'simulator');
-    document.body.classList.toggle('sv-tab-active', state.subtab === 'souvenirs');
 
-    dom.svChipGroup.classList.toggle('is-hidden', state.subtab !== 'souvenirs');
-    dom.augLegend.classList.toggle('is-hidden', state.subtab !== 'augments');
-    dom.augLegend.querySelectorAll('[data-r-idx]').forEach((pill) => {
-      const idx = Number(pill.dataset.rIdx);
-      pill.textContent = tr.rarities[idx] || '';
-    });
     const heroAbs = (state.data.heroAbilities && state.data.heroAbilities[hero.id]) || heroSkills;
     preloadUrls(heroAbs.map((sk) => sk.icon));
-
-    const svLabels = { all: tr.all, specific: tr.svSpecific, hybrid: tr.svHybrid, flex: tr.svFlex };
-    const svCounts = { all: heroSvs.length, specific: svSpec, hybrid: svHyb, flex: svFlex };
-    dom.svChips.forEach(({ btn, labelEl, countEl }, k) => {
-      labelEl.textContent = svLabels[k];
-      countEl.textContent = String(svCounts[k] || 0);
-      btn.classList.toggle('active', state.svFilter === k);
-    });
-
     preloadUrls(heroSvs.map((sv) => sv.icon));
   }
 
@@ -1325,7 +1228,7 @@
     const hero = state.data.heroes.find((h) => h.id === state.selectedHeroId) || state.data.heroes[0];
     if (!hero) return;
 
-    updateStageBar(hero);
+    updateTopTabs(hero);
     const host = el('stage-content');
     if (state.subtab === 'simulator') {
       if (!dom.simHost) {
@@ -1340,7 +1243,7 @@
       return;
     }
     const entry = getOrBuildPanel(hero, state.subtab);
-    applyPanelFilter(entry);
+    entry.emptyEl.classList.toggle('is-hidden', entry.cards.length > 0);
 
     if (host.firstElementChild !== entry.root) {
       host.replaceChildren(entry.root);
@@ -1389,16 +1292,10 @@
         const nextId = hBtn.dataset.heroId;
         if (nextId === state.selectedHeroId) return;
         state.selectedHeroId = nextId;
-        state.svFilter = 'all';
         history.replaceState(null, '', `#hero=${state.selectedHeroId}`);
         updateHeroRosterState();
         revealActiveHero();
         renderStage();
-        return;
-      }
-      const backBtn = ev.target.closest('[data-back-heroes]');
-      if (backBtn) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       const tabBtn = ev.target.closest('[data-subtab]');
@@ -1407,26 +1304,16 @@
         if (nextTab === state.subtab) return;
         state.subtab = nextTab;
         renderStage();
-        const sentinel = el('stage-sentinel');
-        if (sentinel && sentinel.getBoundingClientRect().top < stickyMetrics.stageTop) {
-          sentinel.scrollIntoView({ behavior: 'instant', block: 'start' });
+        const stage = document.querySelector('.hero-stage');
+        if (stage && stage.getBoundingClientRect().top < stickyMetrics.stageTop) {
+          window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY - stickyMetrics.stageTop - 8, behavior: 'instant' });
         }
         return;
       }
-      const sf = ev.target.closest('[data-sv-filter]');
-      if (sf) {
-        const nextFilter = sf.dataset.svFilter;
-        if (nextFilter === state.svFilter) return;
-        state.svFilter = nextFilter;
-        renderStage();
-        return;
-      }
     });
-
-
   }
 
-  // Top bar and stage bar are both sticky; the stage bar pins right below the visible part of the top bar.
+  // Top bar is sticky; measure its visible pinned height for smooth scroll offsets.
   const stickyMetrics = { stageTop: 0 };
 
   function measureStickyTopbar() {
@@ -1445,14 +1332,11 @@
 
   function setupStickyObserver() {
     const topbar = document.querySelector('.topbar');
-    const sentinel = el('stage-sentinel');
-    const bar = el('stage-bar');
-    if (!topbar || !sentinel || !bar) return;
+    if (!topbar) return;
     let queued = false;
     const update = () => {
       queued = false;
       topbar.classList.toggle('is-stuck', window.scrollY > 2);
-      bar.classList.toggle('is-stuck', sentinel.getBoundingClientRect().top < stickyMetrics.stageTop);
     };
     const schedule = () => {
       if (queued) return;
