@@ -14,8 +14,8 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 
 ### 1. Navigation & Language
 
-- **Switch tabs**: Navigate across `Trophies` (`成就墙`, default), `Augments`, `Souvenirs`, and `Antiques` from the single-row top bar. Hero badge counts update per hero on hero-scoped tabs.
-- **Select any hero**: On `Augments`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster.
+- **Switch tabs**: Navigate across `Trophies` (`成就墙`, default), `Heroes` (`英雄`), `Souvenirs`, and `Antiques` from the single-row top bar. Hero badge counts update per hero on hero-scoped tabs.
+- **Select any hero**: On `Heroes`, `Souvenirs`, and `Antiques`, pick from all `31` playable heroes in the top portrait roster.
 - **Switch language (`中文 / EN`)**: Toggle instantly between official Chinese and English localization; your choice is saved locally.
 - **Share direct links**: URL hashes preserve the active tab and hero (for example, `#tab=achievements` or `#hero=timbersaw&tab=augments`).
 
@@ -25,10 +25,10 @@ Midway of Madness introduces mode-specific ability reworks, tuned skill numbers,
 - **Cleared Difficulty (`1–6+`)**: Interactive crimson pentagon shields mirroring the in-game difficulty panel (`Clown`, `Joker`, `Jester`, `Harlequin`, `Puppet King`, and endless `Insanity 6+` with `− / +` stepper).
 - **Upgrade Points (`8×8` Meta-Upgrade Tree)**: All `64` official nodes (`146` max points) across `8` sequential tracks (`Power`, `Resources`, `Attack`, `Spells`, `Survival`, `Shop`, `Discounts`, `Fortune`) with live point totals, per-node effect tooltips, and one-click reset.
 - **Fixed-order circular showcase walls**: All `31` Heroes, `184` Souvenirs, and `31` Antiques start dimmed in pre-baked grayscale. Click any circular badge to light it up in full color (or click again to dim it) without changing order; all progress persists automatically in `localStorage`.
-- **Cross-link hover highlighting**: Hovering a hero highlights all usable Souvenirs and Antiques with a crisp sky-cyan spotlight tile and outline, while hovering a Souvenir or Antique highlights all eligible heroes — visually separate from your collected/lit state.
+- **Icon-only hover popovers & jump-to-card navigation**: Hovering a hero opens a compact icon-only popover of its usable Souvenirs and Antiques; hovering a Souvenir or Antique shows all eligible hero icons. Click any icon inside the popover to jump straight to the `Heroes`, `Souvenirs`, or `Antiques` tab and highlight the target.
 - **Export whole-page share image**: Click `Share Image` (`生成分享图`) to render the poster, Cleared Difficulty, 8×8 Upgrade Points, and all three circular walls onto a high-resolution PNG card, preview it in a modal, and download or copy it to the clipboard.
 
-### 3. Skills & Augments (`Augments`)
+### 3. Heroes & Skill Augments (`Heroes` / `英雄`)
 
 - **In-game skill bar & horizontal HUD grid**: All `191` playable hero skills appear in exact Dota 2 HUD order (`Innate → Q → W → E → D / F → R → extra stance/invoked/song skills`) across both the top quick-jump skill bar and the horizontal card grid below. Click any skill in the top bar to jump straight to its card; amber dots mark skills changed in Dark Carnival.
 - **Visual distinction by skill origin**: Both the top skill bar and skill cards visually distinguish **Innate** (emerald), **Basic** (obsidian), **Ultimate** (warm gold), **Aghanim's Shard-granted** (purple), and **Aghanim's Scepter-granted** (sky blue) abilities at a glance.
